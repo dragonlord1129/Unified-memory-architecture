@@ -152,6 +152,38 @@ The default addition design also routed on `xck24-ubva530-2LV-c` in Vivado 2025.
 
 Execution on a physical KD240 is unverified. The standalone top has five ports with outstanding pin-location and I/O-standard checks. Board bring-up requires a clock and reset connection, a constrained wrapper, and observation of the CPU pass signature after programming.
 
+### LUT utilization
+
+![LUT utilization before and after routing on the XC7Z020 and K24, as a percentage of each device’s LUT capacity](report/figures/lut-utilization.png)
+
+Vivado 2025.2 built the same default addition workload with a 50 MHz clock constraint on each target. The K24 uses more LUTs after routing than the XC7Z020 (11,844 versus 11,405), but a smaller share of the device (16.79% versus 21.44%). Each bar uses the capacity of its own device as the denominator.
+
+### Synthesized circuit on K24
+
+The first diagram shows the hierarchy Vivado retained in the synthesized `uma_soc` netlist. Counts include descendants. Vivado attributes logic to its rebuilt hierarchy, so a gate implementing a top-level control function can appear under a child instance.
+
+```mermaid
+flowchart TB
+    S["uma_soc · 12,020 LUTs · 6,774 flip-flops"] --- C["cpu · 913 LUTs · 361 flip-flops"]
+    S --- G["gpu · 9,889 LUTs · 6,400 flip-flops"]
+    S --- M["memory · 1,218 LUTs · 8 flip-flops · 16 RAMB18E2"]
+    S --- T["Top-level logic · 0 LUTs · 5 flip-flops"]
+```
+
+The gate-level detail below follows the SoC completion signal. Each arrow is a pin connection from the synthesized checkpoint. The six inputs of `done_i_1` feed one LUT6. Its output drives the D pin of the `done_reg` flip-flop. The Q feedback on the left comes from that same register, allowing DONE to remain asserted across clock cycles. The figure shows the data inputs to the register. Clock and constant control pins are omitted for readability.
+
+![Synthesized DONE circuit with the six drivers of the LUT6, its D connection to done_reg, and the registered output](report/figures/k24-synthesized.png)
+
+### Implemented circuit on K24
+
+![K24 tile map showing CPU, GPU, SRAM and top-level cell placement, with a detail view of the worst internal setup path’s routed nets](report/figures/k24-implemented.png)
+
+The left panel locates placed primitives from `post_route.dcp` on Vivado’s device tile grid. A tile can contain cells from multiple hierarchies, so marker area is unsuitable for estimating LUT usage. The right panel zooms in on the routed nets of the worst internal setup path in the GPU memory scheduler. It starts at `queue_pointer_reg[1]` and ends at the clock enable of `sw_line_out_reg[3][15]`. Green marks tiles containing programmable routing switches used by those nets, including branches to other loads.
+
+Of the **10.598 ns** data-path delay, **2.555 ns** came from logic and **8.043 ns** from routing. The path met the 20 ns constraint with **+9.000 ns setup slack** after Vivado accounted for clock timing. These are post-route timing estimates for the K24 device.
+
+To inspect either circuit at full detail, run `make fpga PART=xck24-ubva530-2LV-c CLOCK_MHZ=50`. Open `build/fpga/post_synth.dcp` in Vivado and select cells in **Netlist → Schematic**, or open `build/fpga/post_route.dcp` and select **Device** to inspect physical placement and routing.
+
 ## Whole-system UVM regression
 
 Run `make verify XSIM_BIN=/home/dragonlord/2025.2/Vivado/bin` on this machine. This runs Verilator lint, the six Icarus tests and the XSim UVM 1.2 regression. With Vivado tools on PATH, use `make verify`. For UVM alone use `make uvm`. Set `UVM_SEED` to reproduce a different pair of input matrices per kernel (default 1729). Logs are written under `build/uvm/`.
