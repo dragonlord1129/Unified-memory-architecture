@@ -1,13 +1,17 @@
 // Compile this file first so the legacy clock generator inherits the timescale.
 `timescale 1ns/1ps
-module capture_add;
-    soc_tb test();
+module capture_add #(
+    parameter CPU_IMAGE = "programs/cpu_add.hex",
+    parameter GPU_IMAGE = "programs/gpu_add.hex",
+    parameter VCD_FILE = "report/waveforms/add.vcd"
+);
+    soc_tb #(.CPU_IMAGE(CPU_IMAGE), .GPU_IMAGE(GPU_IMAGE)) test();
     wire clk = test.clk;
     wire cpu_fire = test.dut.cpu_valid && test.dut.cpu_ready;
     wire gpu_fire = test.dut.busy && test.dut.line_valid && test.dut.line_ready;
     wire [31:0] lane3_store = test.dut.line_wdata[3];
     initial begin
-        $dumpfile("report/waveforms/add.vcd");
+        $dumpfile(VCD_FILE);
         $dumpvars(1, capture_add);
         $dumpvars(1, test.dut);
     end

@@ -47,23 +47,97 @@ Sixteen 256-word banks serve either one scalar CPU access or one aligned 16-word
 
 The CPU MEM stage holds younger instructions during a pending access. A single accepted store commits once. A load response can forward directly to the next instruction in EX. A taken branch discards younger instructions. Polling GPU status orders the demo's output reads after GPU completion.
 
-## Demonstration
+## Programs and outputs
 
-Each CPU program writes 16 words of A at 0x0000, 16 words of B at 0x0040, and a sentinel to each of the 16 output words at 0x0080. It starts the GPU, polls status, then loads and compares each output word. It repeats with different inputs and writes 1 (pass) or 0 (fail) to byte address 0x0100. The testbench observes the CPU transactions. The add and dot images perform lane-wise addition and multiplication respectively. The mul image performs a four-warp 4×4 matrix multiplication.
+Each target pairs a CPU instruction ROM with a GPU instruction ROM. The CPU writes 16 words of A starting at byte address `0x0000`, 16 words of B at `0x0040`, and 16 sentinel values (`0xFFFFFFFE`) into C at `0x0080`. It writes START, polls STATUS until DONE, then reads and compares all 16 outputs. It repeats with fresh inputs before writing its final signature to `0x0100`. A signature of 1 means both launches passed. A mismatch branches to firmware that writes 0. [CPU firmware generator](programs/build_demo.py) · [System testbench](tests/soc_tb.sv)
 
-The three directed tests exercise CPU load dependencies and branch flushing under bus stalls, SRAM grant ordering and masked writes, and sparse GPU requests spanning two lines with delayed acceptance and completion.
+| Command | CPU / GPU instruction images | What the GPU computes | Worked output from launch 1 |
+|---|---|---|---|
+| `make add` | [CPU](programs/cpu_add.hex) / [GPU](programs/gpu_add.hex) | Adds corresponding 16-bit elements. Addition firmware sets A[0] to −1 to exercise wraparound. | C[0] = (0xFFFF + 1) mod 65536 = 0. C[3] = 13 + 4 = **17**. |
+| `make dot` | [CPU](programs/cpu_dot.hex) / [GPU](programs/gpu_dot.hex) | Multiplies corresponding elements and stores all 16 products. There is no sum reduction. | C[3] = 13 × 4 = **52**. |
+| `make mul` | [CPU](programs/cpu_mul.hex) / [GPU](programs/gpu_mul.hex) | Multiplies two row-major 4 × 4 matrices. Each output sums four products from a row of A and a column of B. | C[0,3] = 10×4 + 11×3 + 12×2 + 13×1 = **110**. |
 
-## Read the addition waveform
+For launch number `r` (1 or 2), the shipped firmware uses `A[i] = 10*r + i` and `B[i] = r + (i % 5)`, with the A[0] override for addition. For all three programs, the fourth output word is at CPU byte address `0x008C`. Reading that same address in the first launch gives **17**, **52**, or **110** depending on the GPU image.
 
-Open the [captured trace](report/waveforms/add.vcd) locally with `gtkwave report/waveforms/add.vcd`. In the first launch, lane 3 adds 13 and 4. Output word 35 maps to bank 3, row 2, at CPU byte address `0x008C`. The GPU stores 17 at 1,905 ns. The CPU read is accepted at 2,265 ns and the response carries 17 at 2,275 ns. Sample the read data when the response is valid.
+<details>
+<summary>All CPU readbacks from both launches (decimal, in address order)</summary>
 
-To reproduce the trace from the repository root:
+A new line begins every four consecutive words. For matrix multiplication each line is a matrix row.
+
+**add**
+
+```text
+Launch 1                 Launch 2
+  0  13  15  17            1  24  26  28
+ 19  16  18  20           30  27  29  31
+ 22  24  21  23           33  35  32  34
+ 25  27  29  26           36  38  40  37
+```
+
+**dot**
+
+```text
+Launch 1                 Launch 2
+ 10  22  36  52           40  63  88 115
+ 70  15  32  51          144  50  78 108
+ 72  95  20  42          140 174  60  93
+ 66  92 120  25          128 165 204  70
+```
+
+**mul**
+
+```text
+Launch 1                 Launch 2
+152 143 129 110          368 349 325 296
+204 191 173 150          436 413 385 352
+256 239 217 190          504 477 445 408
+308 287 261 230          572 541 505 464
+```
+
+</details>
+
+The simulator prints a summary after the CPU writes its pass signature. For example, `make add` prints:
+
+```text
+PASS programs/gpu_add.hex: two launches, 96 CPU initialization stores, 32 verified results
+```
+
+The counts come from 48 initialization stores (16 each for A, B and C) and 16 verified loads per launch. The other targets print the same counts with their respective GPU image names.
+
+## Read the simulated waveforms
+
+These figures show the first launch of each shipped program. At a rising clock edge, `gpu_fire` marks an accepted line request. If `line_write` is high at that edge, SRAM accepts a store. The dashed markers identify those edges. `line_rsp` acknowledges the transaction. The figures use nanoseconds; the raw VCD files use a 1 ps timescale.
+
+### Addition
+
+![Addition waveform showing lane 3 store data of 17 at the accepted write edge at 1905 ns](report/waveforms/add-store.png)
+
+At **1,905 ns**, the GPU stores the full C line with mask `0xFFFF`. The fourth word carries 17. In the full trace, the CPU requests that word at **2,265 ns** and receives 17 with `cpu_rsp` at **2,275 ns**. The response edge is where the CPU can use the value. [Full addition VCD](report/waveforms/add.vcd)
+
+### Element-wise multiplication
+
+![Element-wise multiplication waveform showing lane 3 store data of 52 at 1905 ns](report/waveforms/dot-store.png)
+
+The first output store uses the same edge and mask as addition, but `lane3_store` carries **52**. Timing alone cannot distinguish the two computations here. The data bus and CPU readback reveal which operation ran. [Full element-wise multiplication VCD](report/waveforms/dot.vcd)
+
+### Matrix multiplication
+
+![Matrix multiplication waveform showing two accepted stores with different word masks](report/waveforms/mul-store.png)
+
+At **3,005 ns** and **3,085 ns**, both stores target GPU line base word 32, the beginning of C. Their masks are hexadecimal **0001** and **0010**. The first enables word 0 of the line (C[0,0] = 152), and the second enables word 4 (C[1,0] = 204). The remaining words retain their previous contents at each write. [Full matrix multiplication VCD](report/waveforms/mul.vcd)
+
+To reproduce a capture from the repository root, set `k` to `add`, `dot`, or `mul`. The command writes the selected VCD and records the values sampled at each rising edge in a text log.
 
 ```sh
+k=add
 mkdir -p build
-iverilog -g2012 -s capture_add -o build/capture_add \
+iverilog -g2012 -s capture_add -o "build/capture_$k" \
+  "-Pcapture_add.CPU_IMAGE=\"programs/cpu_${k}.hex\"" \
+  "-Pcapture_add.GPU_IMAGE=\"programs/gpu_${k}.hex\"" \
+  "-Pcapture_add.VCD_FILE=\"report/waveforms/${k}.vcd\"" \
   report/waveforms/capture_add.sv rtl/cpu/*.v rtl/gpu/*.v rtl/*.sv tests/soc_tb.sv
-vvp build/capture_add
+vvp "build/capture_$k" > "build/capture_$k.log"
+gtkwave "report/waveforms/${k}.vcd"
 ```
 
 ## FPGA synthesis and routed timing
