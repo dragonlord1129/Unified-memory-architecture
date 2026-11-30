@@ -25,7 +25,7 @@ The CPU fetches, decodes, executes, accesses memory and writes back. The memory 
 | Pipeline stages, hazards and forwarding | [CPU top](rtl/cpu/pipeline_top.v) |
 | Warp scheduling, arithmetic and load writeback | [GPU top](rtl/gpu/gpu_top.v) |
 | Bank selection, arbitration and masked writes | [Shared SRAM](rtl/shared_sram.sv) |
-| Every instance and pin, including generated GPU lanes | [Interactive RTL diagram](report/UMA%20RTL%20Signal%20Flow.html) · open the file locally after cloning |
+| Module interfaces, widths and child instances | [RTL module reference](#rtl-module-reference) |
 
 ## Run the design
 
@@ -59,8 +59,7 @@ Each target pairs a CPU instruction ROM with a GPU instruction ROM. The CPU writ
 
 For launch number `r` (1 or 2), the shipped firmware uses `A[i] = 10*r + i` and `B[i] = r + (i % 5)`, with the A[0] override for addition. For all three programs, the fourth output word is at CPU byte address `0x008C`. Reading that same address in the first launch gives **17**, **52**, or **110** depending on the GPU image.
 
-<details>
-<summary>All CPU readbacks from both launches (decimal, in address order)</summary>
+### All CPU readbacks from both launches (decimal, in address order)
 
 A new line begins every four consecutive words. For matrix multiplication each line is a matrix row.
 
@@ -94,7 +93,6 @@ Launch 1                 Launch 2
 308 287 261 230          572 541 505 464
 ```
 
-</details>
 
 The simulator prints a summary after the CPU writes its pass signature. For example, `make add` prints:
 
@@ -172,3 +170,626 @@ Six positive UVM cases checked 192 output words across twelve completed launches
 - **Lane mapping.** Compare the shipped matrix multiply with a mapping that assigns distinct output cells to lanes. Hold inputs, clock and SRAM capacity constant.
 - **Cost of sharing.** Compare against equal-capacity private memories and include input and output copy time. Record launch-to-result cycles, CPU wait cycles, useful words per granted line, and FPGA area.
 - **Hardware evidence.** Capture accepted START, GPU writes, DONE and the CPU signature on the KD240. Archive firmware, tool version, clock constraints and waveform alongside measurements.
+
+## RTL module reference
+
+[System modules](#system-modules) · [CPU modules](#cpu-modules) · [GPU modules](#gpu-modules)
+
+Read each diagram from left to right. Yellow groups are input pins, red groups are output pins, and blue blocks show the operation inside the module. The small green labels give the width **of each named pin** in its group. For an array, 16 × 32 bits means sixteen 32-bit elements. Widths follow the default integrated SoC configuration. Child links lead to the next level of the hierarchy.
+
+### System modules
+
+[uma_soc](#uma_soc) · [shared_sram](#shared_sram)
+
+#### uma_soc
+
+An accepted CPU store of 1 to byte address 0x4000 starts the GPU when idle. The top routes ordinary data accesses to shared SRAM, returns status reads locally and holds the GPU in reset between jobs. When the running GPU reports all warps finished, the top clears busy and latches done. [RTL](rtl/uma_soc.sv#L1)
+
+```mermaid
+flowchart LR
+    M["uma_soc · MMIO and SRAM routing"]:::logic
+    P1["clk, reset"]:::inputPin --- W1("1 bit"):::width --> M
+    M --- W2("1 bit"):::width --> P2["busy, done, fault"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [pipeline_top](#pipeline_top) · [gpu_top](#gpu_top) · [shared_sram](#shared_sram)
+
+#### shared_sram
+
+Sixteen banks hold 256 words each. A CPU address selects one bank and row. A GPU request selects an aligned line and uses one mask bit per word on a store. When both ports request service, the arbiter selects a requester and sends the response to the owner of that transfer. Invalid accesses set a sticky fault. [RTL](rtl/shared_sram.sv#L2)
+
+```mermaid
+flowchart LR
+    M["shared_sram · Grant → bank select → response"]:::logic
+    P1["clk, reset, cpu_valid"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["cpu_write, gpu_valid, gpu_write"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["cpu_addr, cpu_wdata"]:::inputPin --- W3("32 bits"):::width --> M
+    P4["gpu_addr, gpu_mask"]:::inputPin --- W4("16 bits"):::width --> M
+    P5["gpu_wdata"]:::inputPin --- W5("16 × 32 bits"):::width --> M
+    M --- W6("1 bit"):::width --> P6["cpu_ready, cpu_rsp, gpu_ready"]:::outputPin
+    M --- W7("1 bit"):::width --> P7["gpu_rsp, fault"]:::outputPin
+    M --- W8("32 bits"):::width --> P8["cpu_rdata"]:::outputPin
+    M --- W9("16 × 32 bits"):::width --> P9["gpu_rdata"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+### CPU modules
+
+[pipeline_top](#pipeline_top) · [fetch_cycle](#fetch_cycle) · [PC](#pc) · [pc_adder](#pc_adder) · [cpu_instruction_memory](#cpu_instruction_memory) · [decode_cycle](#decode_cycle) · [control_unit](#control_unit) · [cpu_main_decoder](#cpu_main_decoder) · [alu_decoder](#alu_decoder) · [registerFile](#registerfile) · [sign_extend](#sign_extend) · [execute_cycle](#execute_cycle) · [mux](#mux) · [mux_3_by_1](#mux_3_by_1) · [cpu_alu](#cpu_alu) · [hazard_unit](#hazard_unit) · [memory_cycle](#memory_cycle) · [writeback_cycle](#writeback_cycle)
+
+#### pipeline_top
+
+Connects the five CPU stages and bypass network. A load or store in MEM holds pipeline advancement until a response arrives. The issued flag suppresses duplicate bus requests during the wait, and wb_retired prevents repeated register writes. A returning load value can feed EX through the memory bypass. [RTL](rtl/cpu/pipeline_top.v#L1)
+
+```mermaid
+flowchart LR
+    M["pipeline_top · Stage advance and request tracking"]:::logic
+    P1["clk, rst, req_ready"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["rsp_valid"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["rsp_data"]:::inputPin --- W3("32 bits"):::width --> M
+    M --- W4("1 bit"):::width --> P4["req_valid, req_write"]:::outputPin
+    M --- W5("32 bits"):::width --> P5["req_addr, req_wdata"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [fetch_cycle](#fetch_cycle) · [decode_cycle](#decode_cycle) · [execute_cycle](#execute_cycle) · [memory_cycle](#memory_cycle) · [writeback_cycle](#writeback_cycle) · [hazard_unit](#hazard_unit)
+
+#### fetch_cycle
+
+Chooses the sequential PC or the target calculated in EX, fetches the instruction and latches its PC and PC+4 for decode. When an enabled redirect occurs, it clears the buffered instruction so a wrong-path instruction cannot advance. [RTL](rtl/cpu/fetch_cycle.v#L1)
+
+```mermaid
+flowchart LR
+    M["fetch_cycle · Next PC → ROM → IF/ID"]:::logic
+    P1["enable, clk, rst"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["PCSrcE"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["PCTargetE"]:::inputPin --- W3("32 bits"):::width --> M
+    M --- W4("32 bits"):::width --> P4["InstrD, PCD, PCPlus4D"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [mux](#mux) · [PC](#pc) · [pc_adder](#pc_adder) · [cpu_instruction_memory](#cpu_instruction_memory)
+
+#### PC
+
+Samples PC_next on a rising edge when enabled. Active-low synchronous reset sets PC to zero. A disabled clock edge preserves the current fetch address during a stall. [RTL](rtl/cpu/PC.v#L4)
+
+```mermaid
+flowchart LR
+    M["PC · Enabled PC register"]:::logic
+    P1["enable, clk, rst"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["PC_next"]:::inputPin --- W2("32 bits"):::width --> M
+    M --- W3("32 bits"):::width --> P3["PC"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### pc_adder
+
+Computes a + b combinationally. Fetch ties b to four to find the next instruction byte address. Execute reuses the same module with an immediate to form a PC-relative target. [RTL](rtl/cpu/pc_adder.v#L4)
+
+```mermaid
+flowchart LR
+    M["pc_adder · 32-bit addition"]:::logic
+    P1["a, b"]:::inputPin --- W1("32 bits"):::width --> M
+    M --- W2("32 bits"):::width --> P2["c"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### cpu_instruction_memory
+
+Loads the CPU firmware into a 1,024-word ROM. Bits 11 through 2 of the byte address select an instruction. Reset or a nonzero upper address returns zero. [RTL](rtl/cpu/instruction_memory.v#L4)
+
+```mermaid
+flowchart LR
+    M["cpu_instruction_memory · Word-indexed firmware ROM"]:::logic
+    P1["rst"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["A"]:::inputPin --- W2("32 bits"):::width --> M
+    M --- W3("32 bits"):::width --> P3["RD"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### decode_cycle
+
+Decodes the instruction, reads both source operands and reconstructs the immediate. When enabled, it latches operand values, register IDs, PC values and execution controls for EX. It also identifies JALR so EX can use a register-relative target. [RTL](rtl/cpu/decode_cycle.v#L1)
+
+```mermaid
+flowchart LR
+    M["decode_cycle · Instruction fields → ID/EX registers"]:::logic
+    P1["enable, clk, rst"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["RegWriteW"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["InstrD, PCD, PCPlus4D"]:::inputPin --- W3("32 bits"):::width --> M
+    P4["ResultW"]:::inputPin --- W4("32 bits"):::width --> M
+    P5["RDW"]:::inputPin --- W5("5 bits"):::width --> M
+    M --- W6("1 bit"):::width --> P6["jalrE, RegWriteE, ALUSrcE"]:::outputPin
+    M --- W7("1 bit"):::width --> P7["MemWriteE, JumpE, BranchE"]:::outputPin
+    M --- W8("2 bits"):::width --> P8["ResultSrcE"]:::outputPin
+    M --- W9("3 bits"):::width --> P9["ALUControlE"]:::outputPin
+    M --- W10("32 bits"):::width --> P10["RD1_E, RD2_E, Imm_Ext_E"]:::outputPin
+    M --- W11("32 bits"):::width --> P11["PCE, PCPlus4E"]:::outputPin
+    M --- W12("5 bits"):::width --> P12["RD_E, RS1_E, RS2_E"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [control_unit](#control_unit) · [registerFile](#registerfile) · [sign_extend](#sign_extend)
+
+#### control_unit
+
+Combines a main opcode decoder with a function-field decoder. The first produces broad controls and ALUOp. The second resolves ALUOp and instruction fields into the three-bit ALUControl passed to execute. [RTL](rtl/cpu/control_unit.v#L4)
+
+```mermaid
+flowchart LR
+    M["control_unit · Opcode class → ALU operation"]:::logic
+    P1["opcode, funct7"]:::inputPin --- W1("7 bits"):::width --> M
+    P2["funct3"]:::inputPin --- W2("3 bits"):::width --> M
+    M --- W3("1 bit"):::width --> P3["RegWrite, ALUSrc, MemWrite"]:::outputPin
+    M --- W4("1 bit"):::width --> P4["Branch, Jump"]:::outputPin
+    M --- W5("2 bits"):::width --> P5["ImmSrc, ResultSrc"]:::outputPin
+    M --- W6("3 bits"):::width --> P6["ALUControl"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [cpu_main_decoder](#cpu_main_decoder) · [alu_decoder](#alu_decoder)
+
+#### cpu_main_decoder
+
+Maps the supported opcode classes to register-write, memory-write, jump and branch controls. ResultSrc chooses ALU, load or link data, while ImmSrc selects the immediate encoding. Load and store select addition for effective-address calculation. [RTL](rtl/cpu/main_decoder.v#L4)
+
+```mermaid
+flowchart LR
+    M["cpu_main_decoder · Opcode-to-control logic"]:::logic
+    P1["opcode"]:::inputPin --- W1("7 bits"):::width --> M
+    M --- W2("1 bit"):::width --> P2["RegWrite, MemWrite, ALUSrc"]:::outputPin
+    M --- W3("1 bit"):::width --> P3["Branch, Jump"]:::outputPin
+    M --- W4("2 bits"):::width --> P4["ImmSrc, ResultSrc, ALUOp"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### alu_decoder
+
+Selects addition for address calculations and subtraction for the branch equality test. For register arithmetic it uses funct3, opcode bit 5 and funct7 bit 5 to select add, subtract, set-less-than, OR or AND. [RTL](rtl/cpu/alu_decoder.v#L4)
+
+```mermaid
+flowchart LR
+    M["alu_decoder · ALUOp and function decode"]:::logic
+    P1["ALUOp"]:::inputPin --- W1("2 bits"):::width --> M
+    P2["funct7, opcode"]:::inputPin --- W2("7 bits"):::width --> M
+    P3["funct3"]:::inputPin --- W3("3 bits"):::width --> M
+    M --- W4("3 bits"):::width --> P4["ALUControl"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### registerFile
+
+Supplies two combinational reads and one rising-edge write. Writes to x0 are suppressed. If a read and enabled write target the same nonzero register, the read port forwards writeData. Reset gates the read outputs to zero. [RTL](rtl/cpu/registerFile.v#L4)
+
+```mermaid
+flowchart LR
+    M["registerFile · 32 × 32-bit register bank"]:::logic
+    P1["clk, rst, writeEnable"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["rs1, rs2, rd"]:::inputPin --- W2("5 bits"):::width --> M
+    P3["writeData"]:::inputPin --- W3("32 bits"):::width --> M
+    M --- W4("32 bits"):::width --> P4["readData1, readData2"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### sign_extend
+
+Selects the I, S, B or J immediate layout and replicates the instruction sign bit to form a 32-bit value. For B and J offsets it restores the implicit low zero bit so the result can be added to a byte-addressed PC. [RTL](rtl/cpu/sign_extend.v#L4)
+
+```mermaid
+flowchart LR
+    M["sign_extend · Immediate field assembly"]:::logic
+    P1["In"]:::inputPin --- W1("32 bits"):::width --> M
+    P2["ImmSrc"]:::inputPin --- W2("2 bits"):::width --> M
+    M --- W3("32 bits"):::width --> P3["Imm_Ext"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### execute_cycle
+
+Selects forwarded operands, chooses register or immediate for ALU input B, and registers the result and store data on advance. The zero flag participates in the branch decision. JALR uses the forwarded base plus immediate and clears target bit zero. [RTL](rtl/cpu/execute_cycle.v#L1)
+
+```mermaid
+flowchart LR
+    M["execute_cycle · Forwarding → ALU → EX/MEM"]:::logic
+    P1["enable, jalrE, clk"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["rst, RegWriteE, ALUSrcE"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["MemWriteE, BranchE, JumpE"]:::inputPin --- W3("1 bit"):::width --> M
+    P4["RD1_E, RD2_E, PCE"]:::inputPin --- W4("32 bits"):::width --> M
+    P5["PCPlus4E, Imm_Ext_E, ResultW"]:::inputPin --- W5("32 bits"):::width --> M
+    P6["ALUResultM_E"]:::inputPin --- W6("32 bits"):::width --> M
+    P7["ResultSrcE, ForwardAE, ForwardBE"]:::inputPin --- W7("2 bits"):::width --> M
+    P8["ALUControlE"]:::inputPin --- W8("3 bits"):::width --> M
+    P9["RS1_E, RS2_E, RD_E"]:::inputPin --- W9("5 bits"):::width --> M
+    M --- W10("32 bits"):::width --> P10["ALUResultM, WriteDataM, PCTargetE"]:::outputPin
+    M --- W11("32 bits"):::width --> P11["PCPlus4M"]:::outputPin
+    M --- W12("5 bits"):::width --> P12["RD_M, RS1_E_H, RS2_E_H"]:::outputPin
+    M --- W13("1 bit"):::width --> P13["RegWriteM, MemWriteM, PCSrcE"]:::outputPin
+    M --- W14("2 bits"):::width --> P14["ResultSrcM"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [mux_3_by_1](#mux_3_by_1) × 2 · [mux](#mux) · [cpu_alu](#cpu_alu) · [pc_adder](#pc_adder)
+
+#### mux
+
+Selects a for s = 0 and b for s = 1. The core instantiates it both for fetch redirection and for the execute-stage ALU operand. [RTL](rtl/cpu/mux.v#L1)
+
+```mermaid
+flowchart LR
+    M["mux · Two-input selector"]:::logic
+    P1["a, b"]:::inputPin --- W1("32 bits"):::width --> M
+    P2["s"]:::inputPin --- W2("1 bit"):::width --> M
+    M --- W3("32 bits"):::width --> P3["c"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### mux_3_by_1
+
+Selects a, b or c for select values 00, 01 or 10. Select 11 yields zero. Separate instances choose forwarded operands in EX and the result in WB. [RTL](rtl/cpu/mux.v#L14)
+
+```mermaid
+flowchart LR
+    M["mux_3_by_1 · Three-input selector"]:::logic
+    P1["a, b, c"]:::inputPin --- W1("32 bits"):::width --> M
+    P2["s"]:::inputPin --- W2("2 bits"):::width --> M
+    M --- W3("32 bits"):::width --> P3["d"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### cpu_alu
+
+Computes add, subtract, AND, OR and a less-than result. Subtraction complements B and adds one. The zero flag supports branch equality. Less-than uses the subtraction sign bit, so signed-overflow cases require care. [RTL](rtl/cpu/alu.v#L4)
+
+```mermaid
+flowchart LR
+    M["cpu_alu · Adder and logic result select"]:::logic
+    P1["A, B"]:::inputPin --- W1("32 bits"):::width --> M
+    P2["ALUControl"]:::inputPin --- W2("3 bits"):::width --> M
+    M --- W3("32 bits"):::width --> P3["result"]:::outputPin
+    M --- W4("1 bit"):::width --> P4["carry, zero, overflow"]:::outputPin
+    M --- W5("1 bit"):::width --> P5["negative"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### hazard_unit
+
+Compares each EX source ID with the MEM and WB destination IDs. An enabled nonzero MEM match takes priority over a WB match. Two independent select outputs control forwarding for operands A and B. [RTL](rtl/cpu/hazard_unit.v#L1)
+
+```mermaid
+flowchart LR
+    M["hazard_unit · Source/destination comparison"]:::logic
+    P1["rst, RegWriteW, RegWriteM"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["RS1_E, RS2_E, RD_M"]:::inputPin --- W2("5 bits"):::width --> M
+    P3["RD_W"]:::inputPin --- W3("5 bits"):::width --> M
+    M --- W4("2 bits"):::width --> P4["ForwardAE, ForwardBE"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### memory_cycle
+
+On advance, captures the shared-bus read data together with the ALU result, destination ID, PC+4 and writeback controls. While the bus is waiting, the registers retain their values. The parent pipeline module issues the actual memory request. [RTL](rtl/cpu/memory_cycle.v#L1)
+
+```mermaid
+flowchart LR
+    M["memory_cycle · MEM/WB registers"]:::logic
+    P1["clk, rst, advance"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["RegWriteM, MemWriteM"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["read_data, ALUResultM, WriteDataM"]:::inputPin --- W3("32 bits"):::width --> M
+    P4["PCPlus4M"]:::inputPin --- W4("32 bits"):::width --> M
+    P5["ResultSrcM"]:::inputPin --- W5("2 bits"):::width --> M
+    P6["RD_M"]:::inputPin --- W6("5 bits"):::width --> M
+    M --- W7("1 bit"):::width --> P7["RegWriteW"]:::outputPin
+    M --- W8("2 bits"):::width --> P8["ResultSrcW"]:::outputPin
+    M --- W9("32 bits"):::width --> P9["ALUResultW, ReadDataW, PCPlus4W"]:::outputPin
+    M --- W10("5 bits"):::width --> P10["RD_W"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### writeback_cycle
+
+Selects ALUResultW, ReadDataW or PCPlus4W and drives ResultW combinationally. The destination ID and register-write enable travel alongside the data elsewhere in the pipeline. [RTL](rtl/cpu/writeback_cycle.v#L4)
+
+```mermaid
+flowchart LR
+    M["writeback_cycle · ResultSrcW selects writeback"]:::logic
+    P1["clk, rst, RegWriteW"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["ResultSrcW"]:::inputPin --- W2("2 bits"):::width --> M
+    P3["RD_W"]:::inputPin --- W3("5 bits"):::width --> M
+    P4["ALUResultW, ReadDataW, PCPlus4W"]:::inputPin --- W4("32 bits"):::width --> M
+    M --- W5("32 bits"):::width --> P5["ResultW"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [mux_3_by_1](#mux_3_by_1)
+
+### GPU modules
+
+[gpu_top](#gpu_top) · [warp_scheduler](#warp_scheduler) · [gpu_instruction_memory](#gpu_instruction_memory) · [instruction_decoder](#instruction_decoder) · [gpu_main_decoder](#gpu_main_decoder) · [imm_gen](#imm_gen) · [reg_file_simt](#reg_file_simt) · [simt_alu](#simt_alu) · [gpu_alu](#gpu_alu) · [booth_multiplier](#booth_multiplier) · [non_restoring_divider_comb](#non_restoring_divider_comb) · [memory_scheduler](#memory_scheduler)
+
+#### gpu_top
+
+Uses the selected warp PC to fetch an instruction, decodes it and reads the lane operands. ALU results feed register writeback or become lane addresses for the memory scheduler. Returning loads use the second register write port. A jump or a satisfied branch redirects the warp PC. [RTL](rtl/gpu/gpu_top.v#L1)
+
+```mermaid
+flowchart LR
+    M["gpu_top · Warp fetch → lane execution → writeback"]:::logic
+    P1["clk, rst, line_ready"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["line_rsp_valid"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["line_rdata"]:::inputPin --- W3("16 × 32 bits"):::width --> M
+    M --- W4("1 bit"):::width --> P4["line_valid, line_write, done"]:::outputPin
+    M --- W5("16 bits"):::width --> P5["line_addr, line_mask"]:::outputPin
+    M --- W6("16 × 32 bits"):::width --> P6["line_wdata"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [warp_scheduler](#warp_scheduler) · [gpu_instruction_memory](#gpu_instruction_memory) · [instruction_decoder](#instruction_decoder) · [gpu_main_decoder](#gpu_main_decoder) · [imm_gen](#imm_gen) · [reg_file_simt](#reg_file_simt) · [simt_alu](#simt_alu) · [memory_scheduler](#memory_scheduler)
+
+#### warp_scheduler
+
+Stores a PC, active mask, stall bit and finished bit per warp. Reset starts the four warps at word addresses 0, 64, 128 and 192. A memory issue stalls its warp, a completion releases that warp, and round-robin selection skips stalled or halted warps. Done rises when all warps have halted. [RTL](rtl/gpu/warp_scheduler.v#L1)
+
+```mermaid
+flowchart LR
+    M["warp_scheduler · Per-warp PC and runnable state"]:::logic
+    P1["clk, rst, mem_req"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["mem_done, halt, hold"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["redirect"]:::inputPin --- W3("1 bit"):::width --> M
+    P4["warp_id_from_ms"]:::inputPin --- W4("2 bits"):::width --> M
+    P5["pc_target"]:::inputPin --- W5("16 bits"):::width --> M
+    M --- W6("2 bits"):::width --> P6["warp_id_to_ms, current_warp_id"]:::outputPin
+    M --- W7("16 bits"):::width --> P7["warp_ready, warp_ready_mask"]:::outputPin
+    M --- W8("1 bit"):::width --> P8["running, done"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### gpu_instruction_memory
+
+Fetches a 32-bit GPU instruction using the low 15 bits of the word PC. Initialization fills 32,768 entries with the HALT encoding before loading the selected kernel image, so unfilled locations retain HALT. [RTL](rtl/gpu/instruction_memory.v#L1)
+
+```mermaid
+flowchart LR
+    M["gpu_instruction_memory · Word-indexed kernel ROM"]:::logic
+    P1["A"]:::inputPin --- W1("16 bits"):::width --> M
+    M --- W2("32 bits"):::width --> P2["RD"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### instruction_decoder
+
+Splits a GPU instruction into opcode, destination, two source register IDs and the low 16-bit immediate. This is a combinational bit slice. The main decoder interprets the opcode. [RTL](rtl/gpu/instruction_decoder.v#L1)
+
+```mermaid
+flowchart LR
+    M["instruction_decoder · Instruction field split"]:::logic
+    P1["instruction"]:::inputPin --- W1("32 bits"):::width --> M
+    M --- W2("4 bits"):::width --> P2["opcode, rd, rs1"]:::outputPin
+    M --- W3("4 bits"):::width --> P3["rs2"]:::outputPin
+    M --- W4("16 bits"):::width --> P4["imm"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### gpu_main_decoder
+
+Translates the four-bit opcode into register, memory, branch, jump and halt controls. ALUSrc and ALUControl select lane arithmetic. The memory controls also determine which instructions issue requests and which can write the ordinary ALU result. [RTL](rtl/gpu/main_decoder.v#L1)
+
+```mermaid
+flowchart LR
+    M["gpu_main_decoder · GPU opcode-to-control logic"]:::logic
+    P1["opcode"]:::inputPin --- W1("4 bits"):::width --> M
+    M --- W2("1 bit"):::width --> P2["RegWrite, MemRead, MemWrite"]:::outputPin
+    M --- W3("1 bit"):::width --> P3["ALUSrc, Branch, Jump"]:::outputPin
+    M --- W4("1 bit"):::width --> P4["Halt"]:::outputPin
+    M --- W5("4 bits"):::width --> P5["ALUControl"]:::outputPin
+    M --- W6("2 bits"):::width --> P6["ResultSrc"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### imm_gen
+
+Passes the 16-bit immediate unchanged in this SoC because DATA_WIDTH is 16. If configured wider, the RTL fills the extra high bits with ones. [RTL](rtl/gpu/imm_gen.v#L1)
+
+```mermaid
+flowchart LR
+    M["imm_gen · Immediate sizing"]:::logic
+    P1["imm"]:::inputPin --- W1("16 bits"):::width --> M
+    M --- W2("16 bits"):::width --> P2["imm_out"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### reg_file_simt
+
+Reads two operands for each lane in the selected warp. Register 0 reads zero and register 15 reads the lane ID. The ALU and returning loads have distinct write ports, each with its own warp, destination and active-lane mask. [RTL](rtl/gpu/reg_file_simt.v#L1)
+
+```mermaid
+flowchart LR
+    M["reg_file_simt · Warp × lane × register storage"]:::logic
+    P1["clk, rst, reg_write"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["wb2_reg_write"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["rs1_addr, rs2_addr, rd_addr"]:::inputPin --- W3("4 bits"):::width --> M
+    P4["wb2_rd_addr"]:::inputPin --- W4("4 bits"):::width --> M
+    P5["read_warp_id, write_warp_id, wb2_warp_id"]:::inputPin --- W5("2 bits"):::width --> M
+    P6["active_mask, wb2_active_mask"]:::inputPin --- W6("16 bits"):::width --> M
+    P7["write_data"]:::inputPin --- W7("16 × 16 bits"):::width --> M
+    P8["wb2_write_data"]:::inputPin --- W8("256 bits"):::width --> M
+    M --- W9("16 × 16 bits"):::width --> P9["rs1_data, rs2_data"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### simt_alu
+
+Broadcasts one four-bit operation to sixteen gpu_alu instances. Lane i consumes A[i] and B[i] and drives Result[i]. The wrapper exposes the result vector and leaves the individual lane status flags open. [RTL](rtl/gpu/simt_alu.v#L1)
+
+```mermaid
+flowchart LR
+    M["simt_alu · 16 parallel lane ALUs"]:::logic
+    P1["A, B"]:::inputPin --- W1("16 × 16 bits"):::width --> M
+    P2["ALUControl"]:::inputPin --- W2("4 bits"):::width --> M
+    M --- W3("16 × 16 bits"):::width --> P3["Result"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [gpu_alu](#gpu_alu) × 16
+
+#### gpu_alu
+
+Each lane combines add/subtract and bitwise logic with a Booth multiplier and a combinational divider. ALUControl selects the result, including a product half, quotient or remainder. Divide-by-zero is a separate output at the lane boundary. [RTL](rtl/gpu/alu.v#L5)
+
+```mermaid
+flowchart LR
+    M["gpu_alu · Lane arithmetic and result mux"]:::logic
+    P1["A, B"]:::inputPin --- W1("16 bits"):::width --> M
+    P2["ALUControl"]:::inputPin --- W2("4 bits"):::width --> M
+    M --- W3("16 bits"):::width --> P3["result"]:::outputPin
+    M --- W4("1 bit"):::width --> P4["carry, zero, overflow"]:::outputPin
+    M --- W5("1 bit"):::width --> P5["negative, divide_by_zero"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+**Child modules** · [booth_multiplier](#booth_multiplier) · [non_restoring_divider_comb](#non_restoring_divider_comb)
+
+#### booth_multiplier
+
+Forms a double-width product from two signed operands. The combinational loop inspects the current and previous multiplier bits, conditionally adds or subtracts the multiplicand, then shifts the partial product. The lane ALU can select either half. [RTL](rtl/gpu/alu.v#L134)
+
+```mermaid
+flowchart LR
+    M["booth_multiplier · Booth recoding and arithmetic shifts"]:::logic
+    P1["multiplicand, multiplier"]:::inputPin --- W1("16 bits"):::width --> M
+    M --- W2("32 bits"):::width --> P2["product"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### non_restoring_divider_comb
+
+Runs a width-step combinational divide and corrects the final remainder. Signed mode takes operand magnitudes and reapplies quotient and remainder signs. A zero divisor raises divide_by_zero and leaves quotient and remainder at zero. [RTL](rtl/gpu/alu.v#L189)
+
+```mermaid
+flowchart LR
+    M["non_restoring_divider_comb · Magnitude divide and sign correction"]:::logic
+    P1["dividend, divisor"]:::inputPin --- W1("16 bits"):::width --> M
+    P2["signed_mode"]:::inputPin --- W2("1 bit"):::width --> M
+    M --- W3("16 bits"):::width --> P3["quotient, remainder"]:::outputPin
+    M --- W4("1 bit"):::width --> P4["divide_by_zero"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
+
+#### memory_scheduler
+
+Queues warp requests with lane addresses, values, mask and destination. It picks an unfinished lane, groups active lanes on the same line and holds the line request until accepted. A load response is scattered back to the requesting lanes. Completion returns the warp ID after the request’s lines have been serviced. [RTL](rtl/gpu/memory_scheduler.v#L1)
+
+```mermaid
+flowchart LR
+    M["memory_scheduler · Queue → line request → lane completion"]:::logic
+    P1["line_ready, line_rsp_valid, clk"]:::inputPin --- W1("1 bit"):::width --> M
+    P2["rst, mem_req"]:::inputPin --- W2("1 bit"):::width --> M
+    P3["request, lw_destination"]:::inputPin --- W3("4 bits"):::width --> M
+    P4["active_mask"]:::inputPin --- W4("16 bits"):::width --> M
+    P5["addr_in"]:::inputPin --- W5("16 × 16 bits"):::width --> M
+    P6["sw_out, lw_line_in"]:::inputPin --- W6("16 × 32 bits"):::width --> M
+    P7["warp_id_from_ws"]:::inputPin --- W7("2 bits"):::width --> M
+    M --- W8("1 bit"):::width --> P8["line_valid, stall, mem_write"]:::outputPin
+    M --- W9("1 bit"):::width --> P9["mem_done, lw_ready"]:::outputPin
+    M --- W10("16 × 32 bits"):::width --> P10["lw_out, sw_line_out"]:::outputPin
+    M --- W11("2 bits"):::width --> P11["warp_id_to_ws, lw_warp_id"]:::outputPin
+    M --- W12("4 bits"):::width --> P12["lw_destination_out"]:::outputPin
+    M --- W13("16 bits"):::width --> P13["addr_out, sw_word_mask"]:::outputPin
+    classDef inputPin fill:#fff1ab,stroke:#9e7b00,color:#302600
+    classDef outputPin fill:#ffdbdf,stroke:#ae3743,color:#5a1520
+    classDef logic fill:#deecff,stroke:#356fa5,color:#123454
+    classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
+```
