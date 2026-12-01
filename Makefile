@@ -1,4 +1,4 @@
-RTL := $(sort $(wildcard rtl/cpu/*.v rtl/gpu/*.v rtl/*.sv))
+RTL := $(sort $(wildcard rtl/cpu/*.v rtl/gpu/*.v rtl/gpu/*.sv rtl/*.sv))
 KERNELS := add dot mul
 .PHONY: test firmware $(KERNELS)
 test: $(KERNELS)

@@ -23,7 +23,7 @@ The CPU fetches, decodes, executes, accesses memory and writes back. The memory 
 |---|---|
 | Launch logic, status and bus routing | [SoC top](rtl/uma_soc.sv) |
 | Pipeline stages, hazards and forwarding | [CPU top](rtl/cpu/pipeline_top.v) |
-| Warp scheduling, arithmetic and load writeback | [GPU top](rtl/gpu/gpu_top.v) |
+| Warp scheduling, arithmetic and load writeback | [GPU top](rtl/gpu/gpu_top.sv) |
 | Bank selection, arbitration and masked writes | [Shared SRAM](rtl/shared_sram.sv) |
 | Module interfaces, widths and child instances | [RTL module reference](#rtl-module-reference) |
 
@@ -133,10 +133,16 @@ iverilog -g2012 -s capture_add -o "build/capture_$k" \
   "-Pcapture_add.CPU_IMAGE=\"programs/cpu_${k}.hex\"" \
   "-Pcapture_add.GPU_IMAGE=\"programs/gpu_${k}.hex\"" \
   "-Pcapture_add.VCD_FILE=\"report/waveforms/${k}.vcd\"" \
-  report/waveforms/capture_add.sv rtl/cpu/*.v rtl/gpu/*.v rtl/*.sv tests/soc_tb.sv
+  report/waveforms/capture_add.sv rtl/cpu/*.v rtl/gpu/*.v rtl/gpu/*.sv rtl/*.sv tests/soc_tb.sv
 vvp "build/capture_$k" > "build/capture_$k.log"
 gtkwave "report/waveforms/${k}.vcd"
 ```
+
+### Import into an existing Vivado project
+
+1. In **Add Sources → Add or Create Design Sources**, add the files under `rtl/`, including the `cpu` and `gpu` subdirectories. Set `uma_soc` as the design top. Testbenches belong under **Simulation Sources**.
+2. Vivado infers SystemVerilog from `.sv`. If your project already contains the earlier `.v` copies of `warp_scheduler`, `gpu_top`, `memory_scheduler`, `reg_file_simt` and `simt_alu`, select those five files in **Sources → Source File Properties** and set **File Type** to **SystemVerilog**. Alternatively, remove the old project entries and add their updated `.sv` counterparts once.
+3. Run **Open Elaborated Design**. For a firmware-backed build, the ROM parameters refer to `programs/cpu_add.hex` and `programs/gpu_add.hex`. The supplied FPGA build script reads these from the repository root. If your GUI run uses a separate run directory, point the two image parameters at the corresponding accessible files.
 
 ## FPGA synthesis and routed timing
 
@@ -602,7 +608,7 @@ flowchart LR
 
 #### gpu_top
 
-Uses the selected warp PC to fetch an instruction, decodes it and reads the lane operands. ALU results feed register writeback or become lane addresses for the memory scheduler. Returning loads use the second register write port. A jump or a satisfied branch redirects the warp PC. [RTL](rtl/gpu/gpu_top.v#L1)
+Uses the selected warp PC to fetch an instruction, decodes it and reads the lane operands. ALU results feed register writeback or become lane addresses for the memory scheduler. Returning loads use the second register write port. A jump or a satisfied branch redirects the warp PC. [RTL](rtl/gpu/gpu_top.sv#L1)
 
 ```mermaid
 flowchart LR
@@ -623,7 +629,7 @@ flowchart LR
 
 #### warp_scheduler
 
-Stores a PC, active mask, stall bit and finished bit per warp. Reset starts the four warps at word addresses 0, 64, 128 and 192. A memory issue stalls its warp, a completion releases that warp, and round-robin selection skips stalled or halted warps. Done rises when all warps have halted. [RTL](rtl/gpu/warp_scheduler.v#L1)
+Stores a PC, active mask, stall bit and finished bit per warp. Reset starts the four warps at word addresses 0, 64, 128 and 192. A memory issue stalls its warp, a completion releases that warp, and round-robin selection skips stalled or halted warps. Done rises when all warps have halted. [RTL](rtl/gpu/warp_scheduler.sv#L1)
 
 ```mermaid
 flowchart LR
@@ -710,7 +716,7 @@ flowchart LR
 
 #### reg_file_simt
 
-Reads two operands for each lane in the selected warp. Register 0 reads zero and register 15 reads the lane ID. The ALU and returning loads have distinct write ports, each with its own warp, destination and active-lane mask. [RTL](rtl/gpu/reg_file_simt.v#L1)
+Reads two operands for each lane in the selected warp. Register 0 reads zero and register 15 reads the lane ID. The ALU and returning loads have distinct write ports, each with its own warp, destination and active-lane mask. [RTL](rtl/gpu/reg_file_simt.sv#L1)
 
 ```mermaid
 flowchart LR
@@ -732,7 +738,7 @@ flowchart LR
 
 #### simt_alu
 
-Broadcasts one four-bit operation to sixteen gpu_alu instances. Lane i consumes A[i] and B[i] and drives Result[i]. The wrapper exposes the result vector and leaves the individual lane status flags open. [RTL](rtl/gpu/simt_alu.v#L1)
+Broadcasts one four-bit operation to sixteen gpu_alu instances. Lane i consumes A[i] and B[i] and drives Result[i]. The wrapper exposes the result vector and leaves the individual lane status flags open. [RTL](rtl/gpu/simt_alu.sv#L1)
 
 ```mermaid
 flowchart LR
@@ -802,7 +808,7 @@ flowchart LR
 
 #### memory_scheduler
 
-Queues warp requests with lane addresses, values, mask and destination. It picks an unfinished lane, groups active lanes on the same line and holds the line request until accepted. A load response is scattered back to the requesting lanes. Completion returns the warp ID after the request’s lines have been serviced. [RTL](rtl/gpu/memory_scheduler.v#L1)
+Queues warp requests with lane addresses, values, mask and destination. It picks an unfinished lane, groups active lanes on the same line and holds the line request until accepted. A load response is scattered back to the requesting lanes. Completion returns the warp ID after the request’s lines have been serviced. [RTL](rtl/gpu/memory_scheduler.sv#L1)
 
 ```mermaid
 flowchart LR

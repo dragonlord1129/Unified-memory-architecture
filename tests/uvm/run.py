@@ -31,7 +31,7 @@ def main():
         if not path:
             raise SystemExit(f"{name} not found. Set XSIM_BIN to your Vivado bin directory.")
         return path
-    files = sorted((ROOT / "rtl").rglob("*.v")) + sorted((ROOT / "rtl").glob("*.sv"))
+    files = sorted((ROOT / "rtl").rglob("*.v")) + sorted((ROOT / "rtl").rglob("*.sv"))
     bench = ROOT / "tests" / "uvm"
     files += [bench / f for f in ("system_bus.sv", "system_tests.sv", "system_tb.sv")]
     run([tool("xvlog"), "--sv", "-L", "uvm", *files], "compile.log")
