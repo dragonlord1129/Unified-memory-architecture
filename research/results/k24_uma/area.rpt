@@ -1,0 +1,241 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date         : Tue Dec  1 20:16:52 2026
+| Host         : dragonlord-Legion-5-15ARH7H running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_utilization -file /home/dragonlord/UMA_Vivado_K24/research/k24_uma/area.rpt
+| Design       : uma_soc
+| Device       : xck24-ubva530-2LV-c
+| Speed File   : -2LV
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. CLB Logic
+1.1 Summary of Registers by Type
+2. CLB Logic Distribution
+3. BLOCKRAM
+4. ARITHMETIC
+5. I/O
+6. CLOCK
+7. ADVANCED
+8. CONFIGURATION
+9. Primitives
+10. Black Boxes
+11. Instantiated Netlists
+
+1. CLB Logic
+------------
+
++----------------------------+-------+-------+------------+-----------+-------+
+|          Site Type         |  Used | Fixed | Prohibited | Available | Util% |
++----------------------------+-------+-------+------------+-----------+-------+
+| CLB LUTs                   | 10333 |     0 |          0 |     70560 | 14.64 |
+|   LUT as Logic             | 10293 |     0 |          0 |     70560 | 14.59 |
+|   LUT as Memory            |    40 |     0 |          0 |     28800 |  0.14 |
+|     LUT as Distributed RAM |    40 |     0 |            |           |       |
+|     LUT as Shift Register  |     0 |     0 |            |           |       |
+| CLB Registers              |  7305 |     0 |          0 |    141120 |  5.18 |
+|   Register as Flip Flop    |  7305 |     0 |          0 |    141120 |  5.18 |
+|   Register as Latch        |     0 |     0 |          0 |    141120 |  0.00 |
+| CARRY8                     |    46 |     0 |          0 |      8820 |  0.52 |
+| F7 Muxes                   |   742 |     0 |          0 |     35280 |  2.10 |
+| F8 Muxes                   |   286 |     0 |          0 |     17640 |  1.62 |
+| F9 Muxes                   |     0 |     0 |          0 |      8820 |  0.00 |
+| Unique Control Sets        |   151 |       |          0 |     17640 |  0.86 |
++----------------------------+-------+-------+------------+-----------+-------+
+* Warning! LUT value is adjusted to account for LUT combining.
+** Note: Available Control Sets calculated as Slices * 2, Review the Control Sets Report for more information regarding control sets.
+
+
+1.1 Summary of Registers by Type
+--------------------------------
+
++-------+--------------+-------------+--------------+
+| Total | Clock Enable | Synchronous | Asynchronous |
++-------+--------------+-------------+--------------+
+| 0     |            _ |           - |            - |
+| 0     |            _ |           - |          Set |
+| 0     |            _ |           - |        Reset |
+| 0     |            _ |         Set |            - |
+| 0     |            _ |       Reset |            - |
+| 0     |          Yes |           - |            - |
+| 0     |          Yes |           - |          Set |
+| 0     |          Yes |           - |        Reset |
+| 8     |          Yes |         Set |            - |
+| 7297  |          Yes |       Reset |            - |
++-------+--------------+-------------+--------------+
+
+
+2. CLB Logic Distribution
+-------------------------
+
++--------------------------------------------+-------+-------+------------+-----------+-------+
+|                  Site Type                 |  Used | Fixed | Prohibited | Available | Util% |
++--------------------------------------------+-------+-------+------------+-----------+-------+
+| CLB                                        |  2127 |     0 |          0 |      8820 | 24.12 |
+|   CLBL                                     |  1211 |     0 |            |           |       |
+|   CLBM                                     |   916 |     0 |            |           |       |
+| LUT as Logic                               | 10293 |     0 |          0 |     70560 | 14.59 |
+|   using O5 output only                     |    44 |       |            |           |       |
+|   using O6 output only                     |  8673 |       |            |           |       |
+|   using O5 and O6                          |  1576 |       |            |           |       |
+| LUT as Memory                              |    40 |     0 |          0 |     28800 |  0.14 |
+|   LUT as Distributed RAM                   |    40 |     0 |            |           |       |
+|     using O5 output only                   |     0 |       |            |           |       |
+|     using O6 output only                   |     0 |       |            |           |       |
+|     using O5 and O6                        |    40 |       |            |           |       |
+|   LUT as Shift Register                    |     0 |     0 |            |           |       |
+|     using O5 output only                   |     0 |       |            |           |       |
+|     using O6 output only                   |     0 |       |            |           |       |
+|     using O5 and O6                        |     0 |       |            |           |       |
+| CLB Registers                              |  7305 |     0 |          0 |    141120 |  5.18 |
+|   Register driven from within the CLB      |  4960 |       |            |           |       |
+|   Register driven from outside the CLB     |  2345 |       |            |           |       |
+|     LUT in front of the register is unused |  1114 |       |            |           |       |
+|     LUT in front of the register is used   |  1231 |       |            |           |       |
++--------------------------------------------+-------+-------+------------+-----------+-------+
+
+
+3. BLOCKRAM
+-----------
+
++-------------------+------+-------+------------+-----------+-------+
+|     Site Type     | Used | Fixed | Prohibited | Available | Util% |
++-------------------+------+-------+------------+-----------+-------+
+| Block RAM Tile    |    8 |     0 |          0 |       216 |  3.70 |
+|   RAMB36/FIFO*    |    0 |     0 |          0 |       216 |  0.00 |
+|   RAMB18          |   16 |     0 |          0 |       432 |  3.70 |
+|     RAMB18E2 only |   16 |       |            |           |       |
++-------------------+------+-------+------------+-----------+-------+
+* Note: Each Block RAM Tile only has one FIFO logic available and therefore can accommodate only one FIFO36E2 or one FIFO18E2. However, if a FIFO18E2 occupies a Block RAM Tile, that tile can still accommodate a RAMB18E2
+
+
+4. ARITHMETIC
+-------------
+
++-----------+------+-------+------------+-----------+-------+
+| Site Type | Used | Fixed | Prohibited | Available | Util% |
++-----------+------+-------+------------+-----------+-------+
+| DSPs      |    0 |     0 |          0 |       360 |  0.00 |
++-----------+------+-------+------------+-----------+-------+
+
+
+5. I/O
+------
+
++------------------+------+-------+------------+-----------+-------+
+|     Site Type    | Used | Fixed | Prohibited | Available | Util% |
++------------------+------+-------+------------+-----------+-------+
+| Bonded IOB       |    5 |     0 |          0 |        81 |  6.17 |
+|   HPIOB_M        |    2 |     0 |          0 |        26 |  7.69 |
+|     INPUT        |    1 |       |            |           |       |
+|     OUTPUT       |    1 |       |            |           |       |
+|     BIDIR        |    0 |       |            |           |       |
+|   HPIOB_S        |    2 |     0 |          0 |        26 |  7.69 |
+|     INPUT        |    0 |       |            |           |       |
+|     OUTPUT       |    2 |       |            |           |       |
+|     BIDIR        |    0 |       |            |           |       |
+|   HDIOB_M        |    0 |     0 |          0 |        12 |  0.00 |
+|   HDIOB_S        |    0 |     0 |          0 |        11 |  0.00 |
+|   HPIOB_SNGL     |    1 |     0 |          0 |         6 | 16.67 |
+|     INPUT        |    1 |       |            |           |       |
+|     OUTPUT       |    0 |       |            |           |       |
+|     BIDIR        |    0 |       |            |           |       |
+| HPIOBDIFFINBUF   |    0 |     0 |          0 |        72 |  0.00 |
+| HPIOBDIFFOUTBUF  |    0 |     0 |          0 |        72 |  0.00 |
+| HDIOBDIFFINBUF   |    0 |     0 |          0 |        48 |  0.00 |
+| BITSLICE_CONTROL |    0 |     0 |          0 |        24 |  0.00 |
+| BITSLICE_RX_TX   |    0 |     0 |          0 |       936 |  0.00 |
+| BITSLICE_TX      |    0 |     0 |          0 |        24 |  0.00 |
+| RIU_OR           |    0 |     0 |          0 |        12 |  0.00 |
++------------------+------+-------+------------+-----------+-------+
+
+
+6. CLOCK
+--------
+
++------------+------+-------+------------+-----------+-------+
+|  Site Type | Used | Fixed | Prohibited | Available | Util% |
++------------+------+-------+------------+-----------+-------+
+| BUFGCE     |    1 |     0 |          0 |        88 |  1.14 |
+| BUFGCE_DIV |    0 |     0 |          0 |        12 |  0.00 |
+| BUFG_PS    |    0 |     0 |          0 |        72 |  0.00 |
+| BUFGCTRL*  |    0 |     0 |          0 |        24 |  0.00 |
+| PLL        |    0 |     0 |          0 |         6 |  0.00 |
+| MMCM       |    0 |     0 |          0 |         3 |  0.00 |
++------------+------+-------+------------+-----------+-------+
+* Note: Each used BUFGCTRL counts as two GLOBAL CLOCK BUFFERs. This table does not include global clocking resources, only buffer cell usage. See the Clock Utilization Report (report_clock_utilization) for detailed accounting of global clocking resource availability.
+
+
+7. ADVANCED
+-----------
+
++-----------+------+-------+------------+-----------+-------+
+| Site Type | Used | Fixed | Prohibited | Available | Util% |
++-----------+------+-------+------------+-----------+-------+
+| PS8       |    0 |     0 |          0 |         1 |  0.00 |
+| SYSMONE4  |    0 |     0 |          0 |         1 |  0.00 |
++-----------+------+-------+------------+-----------+-------+
+
+
+8. CONFIGURATION
+----------------
+
++-------------+------+-------+------------+-----------+-------+
+|  Site Type  | Used | Fixed | Prohibited | Available | Util% |
++-------------+------+-------+------------+-----------+-------+
+| BSCANE2     |    0 |     0 |          0 |         4 |  0.00 |
+| DNA_PORTE2  |    0 |     0 |          0 |         1 |  0.00 |
+| EFUSE_USR   |    0 |     0 |          0 |         1 |  0.00 |
+| FRAME_ECCE4 |    0 |     0 |          0 |         1 |  0.00 |
+| ICAPE3      |    0 |     0 |          0 |         2 |  0.00 |
+| MASTER_JTAG |    0 |     0 |          0 |         1 |  0.00 |
+| STARTUPE3   |    0 |     0 |          0 |         1 |  0.00 |
++-------------+------+-------+------------+-----------+-------+
+
+
+9. Primitives
+-------------
+
++----------+------+---------------------+
+| Ref Name | Used | Functional Category |
++----------+------+---------------------+
+| FDRE     | 7297 |            Register |
+| LUT6     | 4847 |                 CLB |
+| LUT5     | 3043 |                 CLB |
+| LUT4     | 2895 |                 CLB |
+| MUXF7    |  742 |                 CLB |
+| LUT3     |  605 |                 CLB |
+| LUT2     |  478 |                 CLB |
+| MUXF8    |  286 |                 CLB |
+| RAMD32   |   68 |                 CLB |
+| CARRY8   |   46 |                 CLB |
+| RAMB18E2 |   16 |            BLOCKRAM |
+| RAMS32   |   12 |                 CLB |
+| FDSE     |    8 |            Register |
+| OBUF     |    3 |                 I/O |
+| INBUF    |    2 |                 I/O |
+| IBUFCTRL |    2 |              Others |
+| LUT1     |    1 |                 CLB |
+| BUFGCE   |    1 |               Clock |
++----------+------+---------------------+
+
+
+10. Black Boxes
+---------------
+
++----------+------+
+| Ref Name | Used |
++----------+------+
+
+
+11. Instantiated Netlists
+-------------------------
+
++----------+------+
+| Ref Name | Used |
++----------+------+

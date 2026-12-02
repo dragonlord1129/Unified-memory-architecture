@@ -1,0 +1,6 @@
+ACTIVITY_BEGIN 3330.100 ns
+ACTIVITY_END 4150.100 ns duration_ns=820.000
+TIMING_PASS second launch completed after first 16 CPU comparisons
+$finish called at time : 10290100 ps : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/timing_tb.sv" Line 26
+INFO: [Power 33-26] Design nets matched = 13603 of 22586
+60% of nets annotated

@@ -20,7 +20,7 @@ RegWriteW, ResultSrcW, ALUResultW, ReadDataW, RD_W, PCPlus4W
     reg [31:0] ALUResultM_R, ReadDataM_R, PCPlus4M_R;
     reg [4:0] RD_M_R;
 
-    always @(posedge clk or negedge rst) begin
+    always @(posedge clk) begin
         if(rst == 1'b0) begin
             RegWriteM_R <= 1'b0;
             ResultSrcM_R <= 2'b00;

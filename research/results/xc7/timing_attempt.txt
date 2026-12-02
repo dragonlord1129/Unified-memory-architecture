@@ -1,0 +1,4 @@
+INFO: [XSIM 43-3452] SDF backannotation was successful for SDF file "timing.sdf", for root module "/timing_tb/dut".
+ACTIVITY_BEGIN 1921.192 ns
+Fatal: timing simulation timed out
+Time: 50 us  Iteration: 0  Process: /timing_tb/Initial26_55178  Scope: timing_tb  File: /home/dragonlord/Unified Memory Architecture (Working Directory)/research/timing_tb.sv Line: 26

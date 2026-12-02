@@ -39,7 +39,7 @@ module fetch_cycle #(parameter MEMFILE = "programs/cpu_add.hex") (enable, clk, r
     );
 
      // Fetch Cycle Register Logic
-    always @(posedge clk or negedge rst) begin
+    always @(posedge clk) begin
         if(rst == 1'b0) begin
             InstrF_reg <= 32'h00000000;
             PCF_reg <= 32'h00000000;

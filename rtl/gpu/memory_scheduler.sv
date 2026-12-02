@@ -107,13 +107,19 @@ module memory_scheduler #(
         REQ       = 3'b011,
         WAIT      = 3'b100,
         CAPTURE   = 3'b101,
-        DONE      = 3'b110;
+        DONE      = 3'b110,
+        PACK      = 3'b111;
 
     reg [2:0] state_curr;
 
     localparam SLOT_BITS = OFFSET_BITS > 1 ? $clog2(OFFSET_BITS) : 1;
     reg [SLOT_BITS-1:0] queue_pointer;
 
+    // Register the selected queue entry before coalescing. This isolates
+    // queue-slot selection from lane priority and store-data steering.
+    reg [LINE_WORDS-1:0] current_mask;
+    reg [LINE_WORDS-1:0] current_addr [0:LINE_WORDS-1];
+    reg [31:0] current_data [0:LINE_WORDS-1];
     assign line_valid = state_curr == WAIT;
 
     reg request_reg;    // 1 = load, 0 = store
@@ -295,6 +301,11 @@ module memory_scheduler #(
                 // =================================================
 
                 REQ_CHECK: begin
+                    current_mask <= ACTIVE_MASK[queue_pointer];
+                    for (i_fsm = 0; i_fsm < LINE_WORDS; i_fsm = i_fsm + 1) begin
+                        current_addr[i_fsm] <= ADDR[queue_pointer][i_fsm];
+                        current_data[i_fsm] <= SW_DATA[queue_pointer][i_fsm];
+                    end
 
                     lane_serviced <= {LINE_WORDS{1'b0}};
                     state_curr    <= REQ;
@@ -313,18 +324,18 @@ module memory_scheduler #(
 
                     reg [LINE_WORDS-OFFSET_BITS-1:0] target_seg;
                     reg [LINE_WORDS-1:0] members;
-                    reg [LINE_WORDS-1:0] wmask;
+
 
                     found_leader = 1'b0;
                     leader       = 0;
                     members      = {LINE_WORDS{1'b0}};
-                    wmask        = {LINE_WORDS{1'b0}};
+
 
                     // Find first active, unserviced lane
 
                     for (l = 0; l < LINE_WORDS; l = l + 1) begin
 
-                        if (ACTIVE_MASK[queue_pointer][l] &&
+                        if (current_mask[l] &&
                             !lane_serviced[l] &&
                             !found_leader) begin
 
@@ -356,7 +367,7 @@ module memory_scheduler #(
                         // -----------------------------------------
 
                         target_seg =
-                            ADDR[queue_pointer][leader]
+                            current_addr[leader]
                             [LINE_WORDS-1:OFFSET_BITS];
 
                         // -----------------------------------------
@@ -365,9 +376,9 @@ module memory_scheduler #(
 
                         for (l = 0; l < LINE_WORDS; l = l + 1) begin
 
-                            if (ACTIVE_MASK[queue_pointer][l] &&
+                            if (current_mask[l] &&
                                 !lane_serviced[l] &&
-                                (ADDR[queue_pointer][l]
+                                (current_addr[l]
                                  [LINE_WORDS-1:OFFSET_BITS] == target_seg)) begin
 
                                 members[l] = 1'b1;
@@ -385,42 +396,24 @@ module memory_scheduler #(
                         lane_serviced <= lane_serviced | members;
 
                         // -----------------------------------------
-                        // STORE
-                        // -----------------------------------------
-
-                        if (!request_reg) begin
-
-
-
-                            for (l = 0; l < LINE_WORDS; l = l + 1) begin
-
-                                if (members[l]) begin
-
-                                    sw_line_out[
-                                        ADDR[queue_pointer][l]
-                                        [OFFSET_BITS-1:0]
-                                    ] <= SW_DATA[queue_pointer][l];
-
-                                    wmask[
-                                        ADDR[queue_pointer][l]
-                                        [OFFSET_BITS-1:0]
-                                    ] = 1'b1;
-
-                                end
-
-                            end
-
-                            sw_word_mask <= wmask;
-
-                        end
-
-                        state_curr <= WAIT;
-
+                        state_curr <= request_reg ? WAIT : PACK;
                     end
-
                 end
 
-                // =================================================
+                // Register membership before the lane-to-word crossbar.
+                PACK: begin : pack_store
+                    reg [LINE_WORDS-1:0] mask;
+                    mask = '0;
+                    for (int lane = 0; lane < LINE_WORDS; lane++) begin
+                        if (block_members[lane]) begin
+                            sw_line_out[current_addr[lane][OFFSET_BITS-1:0]] <= current_data[lane];
+                            mask[current_addr[lane][OFFSET_BITS-1:0]] = 1'b1;
+                        end
+                    end
+                    sw_word_mask <= mask;
+                    state_curr <= WAIT;
+                end
+
                 // MEMORY WAIT
                 // =================================================
 
@@ -445,7 +438,7 @@ module memory_scheduler #(
                             if (block_members[l]) begin
 
                                 lw_out[l] <= lw_line_in[
-                                    ADDR[queue_pointer][l]
+                                    current_addr[l]
                                     [OFFSET_BITS-1:0]
                                 ];
 

@@ -1,0 +1,7 @@
+ACTIVITY_BEGIN 3330.000 ns
+ACTIVITY_END 4150.000 ns duration_ns=820.000
+TIMING_PASS second launch completed after first 16 CPU comparisons
+$finish called at time : 10290 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/timing_tb.sv" Line 26
+INFO: [Power 33-26] Design nets matched = 709 of 22586
+3% of nets annotated
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.

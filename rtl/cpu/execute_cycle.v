@@ -24,7 +24,6 @@ module execute_cycle(
 
     // Intermediate wires
     wire [31:0] SrcAE, SrcBE, WriteDataE, ResultE, SrcBE_M;
-    wire ZeroE;
 
     mux_3_by_1 SrcAEMux(
         .a(RD1_E),
@@ -56,7 +55,7 @@ module execute_cycle(
         .ALUControl(ALUControlE),
         .overflow(),
         .carry(),
-        .zero(ZeroE),
+        .zero(),
         .negative()
     );
 
@@ -70,7 +69,7 @@ module execute_cycle(
     );
 
     // Sequential logic to register outputs
-    always @(posedge clk or negedge rst) begin
+    always @(posedge clk) begin
         if (rst == 1'b0) begin
             ALUResultE_R <= 32'd0;
             WriteDataE_R <= 32'd0;
@@ -93,7 +92,8 @@ module execute_cycle(
     // Combinational logic for other outputs
 
     assign WriteDataE = WriteDataE_R;
-    assign PCSrcE = (ZeroE & BranchE) | JumpE;
+    // BEQ compares the bypassed register values directly.
+    assign PCSrcE = ((SrcAE == SrcBE_M) && BranchE) || JumpE;
 
     assign RD_M = RD_E_R;
     assign RegWriteM = RegWriteE_R;

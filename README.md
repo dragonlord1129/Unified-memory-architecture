@@ -2,6 +2,23 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+## Controlled architecture benchmarks
+
+The same scalar pipeline now runs each workload in three configurations: unified 16 KiB SRAM, split 8 + 8 KiB SRAM with CPU copies, and CPU-only scalar execution with 16 KiB SRAM. Firmware initializes the input data on the CPU in all cases. The timing interval includes accelerator launch, polling and both copies where applicable, and ends when the result is resident in host memory. CPU readback checks every result against a software oracle.
+
+| Workload | Scalar cycles | Split + CPU copy cycles | UMA cycles | Scalar / UMA |
+|---|---:|---:|---:|---:|
+| 16 × 16 tiled matrix multiplication | 85,863 | 13,498 | 5,301 | 16.20× |
+| 512-output four-tap FIR | 43,528 | 15,165 | 2,927 | 14.87× |
+| 512-output 3 × 3 convolution | 98,952 | 19,449 | 6,152 | 16.08× |
+| 512 strided updates | 8,712 | 31,782 | 1,157 | 7.53× |
+
+For addition, scalar execution wins at one through three logical elements; UMA wins at four. UMA also beats the CPU-copy accelerator at the smallest tested size of one. [Experiment setup, raw counters, physical results and reproduction instructions](research/README.md)
+
+The revised Zynq-7000 implementation closes at 105 MHz. On Kria K24 the routed UMA addition build passes at 157 MHz and fails at 158 MHz on the same placement and routing. At equal 16 KiB capacity, UMA uses 1,008 fewer LUTs and 515 fewer registers than split SRAM with CPU copying, and consumes six more BRAM tiles. [Routed area, timing and DRC reports](research/README.md#routed-area-and-clock-limits)
+
+For the 16-element addition at 50 MHz, an 820 ns trace from the routed functional netlist gives a Vivado estimate of 26 mW dynamic and 131 mW total on-chip, or approximately 1,330 and 6,710 pJ per addition, respectively. The SAIF matched 60% of routed nets. [Power methodology and report](research/README.md#power-from-the-routed-netlist)
+
 ## Follow a transaction
 
 ```mermaid
@@ -45,7 +62,7 @@ GPU word index *w* corresponds to CPU byte address *4w*. GPU loads take the low 
 
 Sixteen 256-word banks serve either one scalar CPU access or one aligned 16-word GPU line. The arbiter uses round-robin selection when both requesters are ready to issue. A request transfers on valid and ready. The requester receives a response after the clock edge that reads or writes the banks. The coalescer waits for each response and combines results across lines. A warp resumes when its final response has arrived and load writeback has occurred. Completion means all warps have halted.
 
-The CPU MEM stage holds younger instructions during a pending access. A single accepted store commits once. A load response can forward directly to the next instruction in EX. A taken branch discards younger instructions. Polling GPU status orders the demo's output reads after GPU completion.
+The CPU MEM stage holds younger instructions during a pending access. A single accepted store commits once. A load response is registered before forwarding to the next instruction in EX. A taken branch discards younger instructions. Polling GPU status orders the demo's output reads after GPU completion.
 
 ## Programs and outputs
 
@@ -102,9 +119,9 @@ PASS programs/gpu_add.hex: two launches, 96 CPU initialization stores, 32 verifi
 
 The counts come from 48 initialization stores (16 each for A, B and C) and 16 verified loads per launch. The other targets print the same counts with their respective GPU image names.
 
-## Read the simulated waveforms
+## Read the original simulated waveforms
 
-These figures show the first launch of each shipped program. At a rising clock edge, `gpu_fire` marks an accepted line request. If `line_write` is high at that edge, SRAM accepts a store. The dashed markers identify those edges. `line_rsp` acknowledges the transaction. The figures use nanoseconds; the raw VCD files use a 1 ps timescale.
+These archived figures and VCDs show the first launch of each shipped program before the store-packing pipeline change. Current RTL adds one preparation cycle per GPU store line; a fresh capture can have different timestamps. At a rising clock edge, `gpu_fire` marks an accepted line request. If `line_write` is high at that edge, SRAM accepts a store. The dashed markers identify those edges. `line_rsp` acknowledges the transaction. The figures use nanoseconds; the raw VCD files use a 1 ps timescale.
 
 ### Addition
 
@@ -144,13 +161,13 @@ gtkwave "report/waveforms/${k}.vcd"
 2. Vivado infers SystemVerilog from `.sv`. If your project already contains the earlier `.v` copies of `warp_scheduler`, `gpu_top`, `memory_scheduler`, `reg_file_simt` and `simt_alu`, select those five files in **Sources → Source File Properties** and set **File Type** to **SystemVerilog**. Alternatively, remove the old project entries and add their updated `.sv` counterparts once.
 3. Run **Open Elaborated Design**. For a firmware-backed build, the ROM parameters refer to `programs/cpu_add.hex` and `programs/gpu_add.hex`. The supplied FPGA build script reads these from the repository root. If your GUI run uses a separate run directory, point the two image parameters at the corresponding accessible files.
 
-## FPGA synthesis and routed timing
+## Original FPGA synthesis and routed timing
 
 Run `make fpga` with Vivado on PATH. On this machine use `make fpga VIVADO=/home/dragonlord/2025.2/Vivado/bin/vivado`. Set `PART` and `CLOCK_MHZ` to override the reference device and clock. The flow builds the default addition firmware, writes synthesis and routed checkpoints under `build/fpga`, and checks internal setup and hold slack.
 
 Vivado 2025.2 fully routed 16,926 nets on the XC7Z020-CLG400-1 at 50 MHz. Worst setup slack was +0.838 ns and worst hold slack was +0.020 ns. The design used 11,405 LUTs, 6,749 registers, and 16 RAMB18E1 primitives. The longest setup path was inside the GPU memory scheduler, from the queue pointer to the write-enable logic for store line data.
 
-These results cover the internal clock domain with the default ROM images. The five external ports still require board pin locations and I/O standards, plus board-specific interface timing for reset and status. Vivado also flags asynchronously reset CPU registers driving block RAM controls (REQP-1840), which leaves memory behavior during asynchronous reset assertion outside the timing result, and the standalone programmable-logic design triggers the Zynq PS7 integration warning. See `build/fpga/drc.rpt` before using the design on hardware.
+These results cover the internal clock domain with the default ROM images. The five external ports still require board pin locations and I/O standards, plus board-specific interface timing for reset and status. This earlier build flagged asynchronously reset CPU registers driving block RAM controls (REQP-1840), which leaves memory behavior during asynchronous reset assertion outside the timing result, and the standalone programmable-logic design triggers the Zynq PS7 integration warning. See `build/fpga/drc.rpt` before using the design on hardware.
 
 ### K24 device targeted by the KD240 kit
 
@@ -206,7 +223,7 @@ Six positive UVM cases checked 192 output words across twelve completed launches
 
 - **Arithmetic coverage.** Add directed signed comparison and high-product tests and address the corner cases before extending ISA correctness claims.
 - **Lane mapping.** Compare the shipped matrix multiply with a mapping that assigns distinct output cells to lanes. Hold inputs, clock and SRAM capacity constant.
-- **Cost of sharing.** Compare against equal-capacity private memories and include input and output copy time. Record launch-to-result cycles, CPU wait cycles, useful words per granted line, and FPGA area.
+- **Cost of sharing.** Extend the measured CPU-copy baseline with a burst DMA engine and overlapped transfers.
 - **Hardware evidence.** Capture accepted START, GPU writes, DONE and the CPU signature on the KD240. Archive firmware, tool version, clock constraints and waveform alongside measurements.
 
 ## RTL module reference
@@ -217,7 +234,7 @@ Read each diagram from left to right. Yellow groups are input pins, red groups a
 
 ### System modules
 
-[uma_soc](#uma_soc) · [shared_sram](#shared_sram)
+[uma_soc](#uma_soc) · [shared_sram](#shared_sram) · [scalar_sram](#scalar_sram) · [split_sram](#split_sram)
 
 #### uma_soc
 
@@ -234,7 +251,7 @@ flowchart LR
     classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
 ```
 
-**Child modules** · [pipeline_top](#pipeline_top) · [gpu_top](#gpu_top) · [shared_sram](#shared_sram)
+**Child modules** · [pipeline_top](#pipeline_top) · [gpu_top](#gpu_top) · [shared_sram](#shared_sram) · [scalar_sram](#scalar_sram) · [split_sram](#split_sram)
 
 #### shared_sram
 
@@ -258,13 +275,37 @@ flowchart LR
     classDef width fill:#f0faf2,stroke:#72a37a,color:#176029,font-size:11px
 ```
 
+#### scalar_sram
+
+The scalar baseline accesses one word per grant. An accepted write updates that word. An accepted read registers the value, and the port acknowledges either operation on the following cycle. An out-of-range or misaligned address sets the sticky fault. The split architecture uses the same module for the private host half. [RTL](rtl/scalar_sram.sv)
+
+```mermaid
+flowchart LR
+    I["clk, reset, valid, write; addr and wdata (32 bits)"] --> M["Word-indexed synchronous SRAM"] --> O["ready, rsp, fault; rdata (32 bits)"]
+```
+
+#### split_sram
+
+The host address decoder selects the 8 KiB scalar memory below 0x2000 or the CPU copy port of the 8 KiB GPU memory at 0x2000–0x3FFF. The GPU addresses only its local memory. Each response selects its originating port. Simultaneous host-side traffic can proceed independently of a GPU line access. [RTL](rtl/split_sram.sv)
+
+```mermaid
+flowchart LR
+    CPU["CPU word port"] --> Decode["Address decode"]
+    Decode --> Host["scalar_sram: 8 KiB"]
+    Decode --> Device["shared_sram: 8 KiB"]
+    GPU["GPU masked line port"] --> Device
+    Host --> Response["CPU response"]
+    Device --> Response
+    Device --> Line["GPU line response"]
+```
+
 ### CPU modules
 
 [pipeline_top](#pipeline_top) · [fetch_cycle](#fetch_cycle) · [PC](#pc) · [pc_adder](#pc_adder) · [cpu_instruction_memory](#cpu_instruction_memory) · [decode_cycle](#decode_cycle) · [control_unit](#control_unit) · [cpu_main_decoder](#cpu_main_decoder) · [alu_decoder](#alu_decoder) · [registerFile](#registerfile) · [sign_extend](#sign_extend) · [execute_cycle](#execute_cycle) · [mux](#mux) · [mux_3_by_1](#mux_3_by_1) · [cpu_alu](#cpu_alu) · [hazard_unit](#hazard_unit) · [memory_cycle](#memory_cycle) · [writeback_cycle](#writeback_cycle)
 
 #### pipeline_top
 
-Connects the five CPU stages and bypass network. A load or store in MEM holds pipeline advancement until a response arrives. The issued flag suppresses duplicate bus requests during the wait, and wb_retired prevents repeated register writes. A returning load value can feed EX through the memory bypass. [RTL](rtl/cpu/pipeline_top.v#L1)
+Connects the five CPU stages and bypass network. A load or store in MEM holds pipeline advancement until a response arrives. The issued flag suppresses duplicate bus requests during the wait, and wb_retired prevents repeated register writes. A returned load is captured for one cycle before it feeds the memory bypass into EX. [RTL](rtl/cpu/pipeline_top.v#L1)
 
 ```mermaid
 flowchart LR
@@ -465,7 +506,7 @@ flowchart LR
 
 #### execute_cycle
 
-Selects forwarded operands, chooses register or immediate for ALU input B, and registers the result and store data on advance. The zero flag participates in the branch decision. JALR uses the forwarded base plus immediate and clears target bit zero. [RTL](rtl/cpu/execute_cycle.v#L1)
+Selects forwarded operands, chooses register or immediate for ALU input B, and registers the result and store data on advance. BEQ compares its forwarded operands directly. JALR uses the forwarded base plus immediate and clears target bit zero. [RTL](rtl/cpu/execute_cycle.v#L1)
 
 ```mermaid
 flowchart LR

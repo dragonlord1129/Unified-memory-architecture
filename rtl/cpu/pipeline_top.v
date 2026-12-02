@@ -14,7 +14,15 @@ module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
     wire [31:0] ALUResultM, ALUResultM_E, ALUResultW, WriteDataM, ReadDataW;
 
     wire loadM = ResultSrcM == 2'b01;
-    wire advance = !(loadM || MemWriteM) || rsp_valid;
+    // Capture a load before forwarding it into EX. The SRAM bank mux and the
+    // execute-stage adder then belong to different timing paths.
+    reg load_returned;
+    reg [31:0] load_value;
+    always @(posedge clk) begin
+        load_returned <= rst && loadM && rsp_valid;
+        if (loadM && rsp_valid) load_value <= rsp_data;
+    end
+    wire advance = !(loadM || MemWriteM) || (MemWriteM && rsp_valid) || load_returned;
     reg issued, wb_retired;
     wire jalrE;
     assign req_valid = rst && (loadM || MemWriteM) && !issued;
@@ -31,7 +39,7 @@ module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
             wb_retired <= 1;
         end
     end
-    wire [31:0] forwardM = loadM ? rsp_data :
+    wire [31:0] forwardM = loadM ? load_value :
                             ResultSrcM == 2'b10 ? PCPlus4M : ALUResultM;
 
     // Instantiate pipeline stages
@@ -110,7 +118,7 @@ module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
     );
 
     memory_cycle memory (
-        .advance(advance), .read_data(rsp_data),
+        .advance(advance), .read_data(load_value),
         .clk(clk), 
         .rst(rst), 
         .MemWriteM(MemWriteM), 

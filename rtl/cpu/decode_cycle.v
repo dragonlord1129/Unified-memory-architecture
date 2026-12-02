@@ -68,7 +68,7 @@ module decode_cycle (
     );
 
     // Pipeline register update
-    always @(posedge clk or negedge rst) begin
+    always @(posedge clk) begin
         if (!rst) begin
             jalrE <= 0;
             RegWriteD_R <= 1'b0;

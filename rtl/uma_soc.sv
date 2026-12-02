@@ -1,6 +1,8 @@
 module uma_soc #(
     parameter CPU_IMAGE = "programs/cpu_add.hex",
-    parameter GPU_IMAGE = "programs/gpu_add.hex"
+    parameter GPU_IMAGE = "programs/gpu_add.hex",
+    parameter SPLIT = 0,
+    parameter CPU_ONLY = 0
 )(
     input clk, reset,
     output reg busy, done,
@@ -46,19 +48,46 @@ module uma_soc #(
     wire line_valid, line_write, line_ready, line_rsp;
     wire [15:0] line_addr, line_mask;
     wire [31:0] line_wdata [0:15], line_rdata [0:15];
-    gpu_top #(.MEMFILE(GPU_IMAGE)) gpu (
-        .clk(clk), .rst(reset || !busy), .done(gpu_finished),
-        .line_valid(line_valid), .line_write(line_write), .line_ready(line_ready),
-        .line_rsp_valid(line_rsp), .line_addr(line_addr), .line_mask(line_mask),
-        .line_wdata(line_wdata), .line_rdata(line_rdata)
-    );
-    shared_sram memory (
-        .clk(clk), .reset(reset), .fault(fault),
-        .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
-        .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
-        .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
-        .gpu_valid(line_valid && busy), .gpu_write(line_write),
-        .gpu_addr(line_addr), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
-        .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
-    );
+    if (!CPU_ONLY) begin : simt
+        gpu_top #(.MEMFILE(GPU_IMAGE)) gpu (
+            .clk(clk), .rst(reset || !busy), .done(gpu_finished),
+            .line_valid(line_valid), .line_write(line_write), .line_ready(line_ready),
+            .line_rsp_valid(line_rsp), .line_addr(line_addr), .line_mask(line_mask),
+            .line_wdata(line_wdata), .line_rdata(line_rdata)
+        );
+    end else begin : no_accelerator
+        assign gpu_finished = 1'b0;
+        assign line_valid = 1'b0;
+        assign line_write = 1'b0;
+        assign line_addr = '0;
+        assign line_mask = '0;
+        for (genvar i = 0; i < 16; i++) assign line_wdata[i] = '0;
+    end
+    if (CPU_ONLY) begin : scalar_memory
+        scalar_sram memory (
+            .clk(clk), .reset(reset), .valid(cpu_valid && !control), .write(cpu_write),
+            .addr(cpu_addr), .wdata(cpu_wdata), .ready(ram_ready), .rsp(ram_rsp),
+            .rdata(ram_rdata), .fault(fault)
+        );
+    end else if (SPLIT) begin : separate_memories
+        split_sram memory (
+            .clk(clk), .reset(reset), .fault(fault),
+            .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
+            .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
+            .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
+            .gpu_valid(line_valid && busy), .gpu_write(line_write),
+            .gpu_addr(line_addr), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
+            .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
+        );
+    end else begin : unified_memory
+        shared_sram memory (
+            .clk(clk), .reset(reset), .fault(fault),
+            .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
+            .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
+            .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
+            .gpu_valid(line_valid && busy), .gpu_write(line_write),
+            .gpu_addr(line_addr), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
+            .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
+        );
+    end
 endmodule

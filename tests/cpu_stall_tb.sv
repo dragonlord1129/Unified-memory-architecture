@@ -6,7 +6,8 @@ module cpu_stall_tb;
     reg [31:0] rsp_data;
     pipeline_top #(.MEMFILE("tests/cpu_stall.hex")) dut (.*);
     task transaction(input wr, input [31:0] addr, data, input integer delay_cycles);
-        wait (req_valid);
+        // Observe settled requests between clock edges before applying backpressure.
+        while (req_valid !== 1'b1) @(negedge clk);
         repeat (delay_cycles) begin
             @(negedge clk);
             if (req_valid !== 1 || req_write !== wr || req_addr !== addr ||

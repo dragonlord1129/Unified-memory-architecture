@@ -1,0 +1,19 @@
+PASS programs/gpu_add.hex: two launches, 96 CPU initialization stores, 32 verified results
+tests/soc_tb.sv:31: $finish called at 6275 (1s)
+PASS programs/gpu_dot.hex: two launches, 96 CPU initialization stores, 32 verified results
+tests/soc_tb.sv:31: $finish called at 6275 (1s)
+PASS programs/gpu_mul.hex: two launches, 96 CPU initialization stores, 32 verified results
+tests/soc_tb.sv:31: $finish called at 25095 (1s)
+PASS shared SRAM arbitration, masks, ordering and bounds
+tests/shared_sram_tb.sv:50: $finish called at 910 (1s)
+PASS sparse two-line GPU requests under backpressure
+tests/coalescer_tb.sv:59: $finish called at 660 (1s)
+PASS CPU stalls, load forwarding, and wrong-path store flush
+tests/cpu_stall_tb.sv:42: $finish called at 670 (1s)
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+PASS negative control: scoreboard detected the wrong GPU kernel at its output store

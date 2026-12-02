@@ -1,5 +1,5 @@
 // 4096 words interleaved across sixteen single-port banks.
-module shared_sram (
+module shared_sram #(parameter WORDS = 4096) (
     input clk, reset,
     input cpu_valid, cpu_write,
     input [31:0] cpu_addr, cpu_wdata,
@@ -20,9 +20,10 @@ module shared_sram (
     assign gpu_ready = available && (!cpu_valid || prefer_gpu);
     wire cpu_fire = cpu_ready && cpu_valid;
     wire gpu_fire = gpu_ready && gpu_valid;
-    wire cpu_legal = cpu_addr[31:14] == 0 && cpu_addr[1:0] == 0;
-    wire gpu_legal = gpu_addr[15:12] == 0 && gpu_addr[3:0] == 0;
-    wire [7:0] row = gpu_fire ? gpu_addr[11:4] : cpu_addr[13:6];
+    wire cpu_legal = cpu_addr < WORDS * 4 && cpu_addr[1:0] == 0;
+    wire gpu_legal = gpu_addr < WORDS && gpu_addr[3:0] == 0;
+    localparam ROW_BITS = $clog2(WORDS / 16);
+    wire [ROW_BITS-1:0] row = gpu_fire ? gpu_addr[4 +: ROW_BITS] : cpu_addr[6 +: ROW_BITS];
     reg [3:0] cpu_bank;
     assign cpu_rdata = gpu_rdata[cpu_bank];
 
@@ -40,7 +41,7 @@ module shared_sram (
     end
 
     for (genvar i=0; i<16; i=i+1) begin : banks
-        reg [31:0] words [0:255];
+        reg [31:0] words [0:WORDS/16-1];
         reg [31:0] read_data;
         wire scalar = cpu_fire && cpu_addr[5:2] == i;
         always @(posedge clk) begin
