@@ -2,6 +2,8 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+[Learn the architecture through 21 diagrams, a worked addition and self-check questions.](report/architecture/README.md)
+
 [Read the architecture results report, including benchmark graphs, FPGA costs and comparisons with FGPU and Vortex.](research/architecture-results.md)
 
 [Publication figures and reproduced numerical results](research/publication/README.md)

@@ -2,6 +2,8 @@
 
 [Manuscript figures, vector downloads and replicated measurements](publication/README.md)
 
+[Follow the CPU, GPU and SRAM data paths in the illustrated architecture guide.](../report/architecture/README.md)
+
 ## Findings
 
 Sharing data memory changes which processor finishes a job first. For 512 strided updates, the scalar CPU took **8,712 cycles**. Giving the work to the GPU with private buffers increased that to **31,782 cycles**. Giving the same GPU direct access to the CPU-initialized buffer reduced it to **1,157 cycles**. Across four edge kernels, sharing SRAM cut host-visible execution time by **61–96%** relative to the split-memory GPU at a common clock. On Kria K24 the shared design also saved logic, used more block RAM, and met a higher internal clock on the measured route. [Raw measurements](results/cycles.csv) · [FPGA implementation reports](results)
