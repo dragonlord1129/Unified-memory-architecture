@@ -4,6 +4,8 @@ The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl
 
 [Read the architecture results report, including benchmark graphs, FPGA costs and comparisons with FGPU and Vortex.](research/architecture-results.md)
 
+[Publication figures and reproduced numerical results](research/publication/README.md)
+
 ## Controlled architecture benchmarks
 
 The same scalar pipeline now runs each workload in three configurations: unified 16 KiB SRAM, split 8 + 8 KiB SRAM with CPU copies, and CPU-only scalar execution with 16 KiB SRAM. Firmware initializes the input data on the CPU in all cases. The timing interval includes accelerator launch, polling and both copies where applicable, and ends when the result is resident in host memory. CPU readback checks every result against a software oracle.
