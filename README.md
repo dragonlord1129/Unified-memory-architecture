@@ -2,6 +2,8 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+[Read the architecture results report, including benchmark graphs, FPGA costs and comparisons with FGPU and Vortex.](research/architecture-results.md)
+
 ## Controlled architecture benchmarks
 
 The same scalar pipeline now runs each workload in three configurations: unified 16 KiB SRAM, split 8 + 8 KiB SRAM with CPU copies, and CPU-only scalar execution with 16 KiB SRAM. Firmware initializes the input data on the CPU in all cases. The timing interval includes accelerator launch, polling and both copies where applicable, and ends when the result is resident in host memory. CPU readback checks every result against a software oracle.
