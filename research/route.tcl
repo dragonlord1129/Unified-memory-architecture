@@ -17,7 +17,8 @@ set options {}
 # Optional matched-baseline firmware directory and design architecture.
 if {[llength $argv] == 5} {
     lassign [lrange $argv 3 4] mode images
-    foreach {k v} [list CPU_IMAGE "\"$images/cpu.hex\"" GPU_IMAGE "\"$images/gpu.hex\""             SPLIT [expr {$mode eq "split"}] CPU_ONLY [expr {$mode eq "scalar"}]] {
+    if {$mode ni {uma split scalar dma conservative precise}} {error "unknown architecture $mode"}
+    foreach {k v} [list CPU_IMAGE "\"$images/cpu.hex\"" GPU_IMAGE "\"$images/gpu.hex\""             DMA [expr {$mode eq "dma"}] BANK_MODE [expr {$mode eq "precise" ? 2 : $mode eq "conservative" ? 1 : 0}] SPLIT [expr {$mode in {split dma}}] CPU_ONLY [expr {$mode eq "scalar"}]] {
         lappend options -generic "$k=$v"
     }
 }

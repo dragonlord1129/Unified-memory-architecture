@@ -1,0 +1,6 @@
+PASS programs/gpu_add.hex: two launches, 96 CPU initialization stores, 32 verified results
+PASS programs/gpu_dot.hex: two launches, 96 CPU initialization stores, 32 verified results
+PASS programs/gpu_mul.hex: two launches, 96 CPU initialization stores, 32 verified results
+PASS shared SRAM arbitration, masks, ordering and bounds
+PASS sparse two-line GPU requests under backpressure
+PASS CPU stalls, load forwarding, and wrong-path store flush

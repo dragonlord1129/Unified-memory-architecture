@@ -1,0 +1,7 @@
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+demo UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+seed_1729 UVM_INFO /home/dragonlord/Unified Memory Architecture (Working Directory)/tests/uvm/system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+PASS negative control: scoreboard detected the wrong GPU kernel at its output store

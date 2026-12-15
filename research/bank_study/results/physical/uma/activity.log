@@ -1,0 +1,95 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Tue Dec 15 07:19:57 2026
+# Process ID         : 10427
+# Current directory  : /tmp/tmp.cNT7x2wkAD/uma
+# Command line       : vivado -mode batch -nojournal -log activity.log -source /home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl -tclargs /home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_physical/uma/routed.dcp
+# Log file           : /tmp/tmp.cNT7x2wkAD/uma/activity.log
+# Journal file       : 
+# Running On         : dragonlord-Legion-5-15ARH7H
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.4 LTS
+# Processor Detail   : AMD Ryzen 7 6800H with Radeon Graphics
+# CPU Frequency      : 3112.071 MHz
+# CPU Physical cores : 8
+# CPU Logical cores  : 16
+# Host memory        : 15906 MB
+# Swap memory        : 2147 MB
+# Total Virtual      : 18054 MB
+# Available Virtual  : 13631 MB
+#-----------------------------------------------------------
+source {/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl}
+# lassign $argv checkpoint
+# open_checkpoint $checkpoint
+Command: open_checkpoint {/home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_physical/uma/routed.dcp}
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.03 . Memory (MB): peak = 1538.176 ; gain = 0.000 ; free physical = 5013 ; free virtual = 12574
+INFO: [Device 21-403] Loading part xck24-ubva530-2LV-c
+Netlist sorting complete. Time (s): cpu = 00:00:00.06 ; elapsed = 00:00:00.06 . Memory (MB): peak = 2596.016 ; gain = 0.000 ; free physical = 3460 ; free virtual = 11277
+INFO: [Netlist 29-17] Analyzing 1127 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00.02 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2596.016 ; gain = 0.000 ; free physical = 3476 ; free virtual = 11310
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Constraints 18-5170] The checkpoint was created with non-default parameter values which do not match the current Vivado settings.  Mismatching parameters are:
+  general.maxThreads
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2814.547 ; gain = 0.000 ; free physical = 3203 ; free virtual = 11048
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00.02 . Memory (MB): peak = 2814.547 ; gain = 0.000 ; free physical = 3203 ; free virtual = 11051
+Read PlaceDB: Time (s): cpu = 00:00:00.33 ; elapsed = 00:00:00.33 . Memory (MB): peak = 2820.219 ; gain = 5.672 ; free physical = 3250 ; free virtual = 11116
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2820.219 ; gain = 0.000 ; free physical = 3250 ; free virtual = 11116
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 3254.672 ; gain = 434.453 ; free physical = 3030 ; free virtual = 10796
+Read Physdb Files: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 3254.672 ; gain = 440.125 ; free physical = 3030 ; free virtual = 10796
+Restored from archive | CPU: 5.220000 secs | Memory: 421.332413 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:05 ; elapsed = 00:00:05 . Memory (MB): peak = 3254.672 ; gain = 440.125 ; free physical = 3030 ; free virtual = 10796
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 3254.672 ; gain = 0.000 ; free physical = 3031 ; free virtual = 10797
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 8 instances were transformed.
+  IBUF => IBUF (IBUFCTRL, INBUF): 2 instances
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 2 instances
+  RAM32M16 => RAM32M16 (RAMD32(x14), RAMS32(x2)): 4 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2025.2 (64-bit) build 6299465
+INFO: [Runs 36-643] Strategy 'Vivado Advanced Implementation Defaults' used by Implementation Run impl_1 is not available in Vivado Implementation. Strategy 'Vivado Implementation Defaults' will be used instead
+INFO: [Runs 36-641] Report strategy 'Vivado Advanced Implementation Default Reports' used by Implementation Run impl_1 is not available in Vivado Implementation. Strategy 'Vivado Implementation Default Reports' will be used instead
+open_checkpoint: Time (s): cpu = 00:00:20 ; elapsed = 00:00:16 . Memory (MB): peak = 3254.707 ; gain = 1716.531 ; free physical = 3030 ; free virtual = 10798
+# create_clock -name sys_clk -period 10 [get_ports clk]
+WARNING: [Constraints 18-619] A clock with name 'sys_clk' already exists, overwriting the previous clock with the same name.
+# report_power -file vectorless.rpt
+Command: report_power -file vectorless.rpt
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+0 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:13 ; elapsed = 00:00:06 . Memory (MB): peak = 3555.938 ; gain = 301.230 ; free physical = 2652 ; free virtual = 10558
+# read_saif -strip_path power_window/run_case/dut job.saif
+INFO: [Power 33-167] Parsing SAIF file job.saif
+WARNING: [Power 33-330] Read_saif is trying to annotate activities on clock net and this will be ignored. Users shall manually specify clock net frequency using sdc timing constraints(e.g. create_clock)
+INFO: [Power 33-177] SAIF annotation done from file job.saif
+INFO: [Power 33-26] Design nets matched = 751 of 20964
+read_saif: Time (s): cpu = 00:00:07 ; elapsed = 00:00:07 . Memory (MB): peak = 3555.938 ; gain = 0.000 ; free physical = 2877 ; free virtual = 10650
+# report_power -verbose -file rtl_activity.rpt
+Command: report_power -verbose -file rtl_activity.rpt
+4% of nets annotated
+Doing probabilistic computation for the remaining nets
+
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+0 Infos, 1 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 07:20:31 2026...

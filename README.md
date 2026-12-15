@@ -8,7 +8,11 @@ The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl
 
 [Publication figures and reproduced numerical results](research/publication/README.md)
 
-## Controlled architecture benchmarks
+[Python RTL tests, module activity timelines and system performance graphs](research/activity/README.md)
+
+[Bank-aware SRAM and DMA study with matched polling, FPGA utilization, power estimates and reproducible measurements](research/bank_study/README.md)
+
+## Controlled architecture benchmarks (historical polling)
 
 The same scalar pipeline now runs each workload in three configurations: unified 16 KiB SRAM, split 8 + 8 KiB SRAM with CPU copies, and CPU-only scalar execution with 16 KiB SRAM. Firmware initializes the input data on the CPU in all cases. The timing interval includes accelerator launch, polling and both copies where applicable, and ends when the result is resident in host memory. CPU readback checks every result against a software oracle.
 

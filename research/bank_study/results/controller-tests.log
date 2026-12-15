@@ -1,0 +1,68 @@
+iverilog -g2012 -s copy_dma_tb -o build/bank_study/dma_test rtl/copy_dma.sv tests/copy_dma_tb.sv
+vvp build/bank_study/dma_test
+PASS DMA legal, invalid, busy start, backpressure, reset and directions
+tests/copy_dma_tb.sv:44: $finish called at 63020 (1s)
+iverilog -g2012 -s split_dma_concurrency_tb -o build/bank_study/split_dma_test rtl/copy_dma.sv rtl/split_sram.sv rtl/scalar_sram.sv rtl/shared_sram.sv tests/split_dma_concurrency_tb.sv
+vvp build/bank_study/split_dma_test
+PASS DMA held CPU load, independent GPU result check and invalid descriptor
+tests/split_dma_concurrency_tb.sv:44: $finish called at 1110 (1s)
+PASS mode=1 words=1024 seed=17 pairs=4000 dual=982 conflict=3018
+tests/bank_concurrency_tb.sv:116: $finish called at 145070 (1s)
+PASS mode=1 words=1024 seed=1729 pairs=4000 dual=964 conflict=3036
+tests/bank_concurrency_tb.sv:116: $finish called at 145430 (1s)
+PASS mode=1 words=1024 seed=8041 pairs=4000 dual=965 conflict=3035
+tests/bank_concurrency_tb.sv:116: $finish called at 145410 (1s)
+PASS mode=1 words=2048 seed=17 pairs=4000 dual=1010 conflict=2990
+tests/bank_concurrency_tb.sv:116: $finish called at 147070 (1s)
+PASS mode=1 words=2048 seed=1729 pairs=4000 dual=1005 conflict=2995
+tests/bank_concurrency_tb.sv:116: $finish called at 147170 (1s)
+PASS mode=1 words=2048 seed=8041 pairs=4000 dual=986 conflict=3014
+tests/bank_concurrency_tb.sv:116: $finish called at 147550 (1s)
+PASS mode=1 words=4096 seed=17 pairs=4000 dual=968 conflict=3032
+tests/bank_concurrency_tb.sv:116: $finish called at 153030 (1s)
+PASS mode=1 words=4096 seed=1729 pairs=4000 dual=956 conflict=3044
+tests/bank_concurrency_tb.sv:116: $finish called at 153270 (1s)
+PASS mode=1 words=4096 seed=8041 pairs=4000 dual=996 conflict=3004
+tests/bank_concurrency_tb.sv:116: $finish called at 152470 (1s)
+PASS mode=1 words=8192 seed=17 pairs=4000 dual=1017 conflict=2983
+tests/bank_concurrency_tb.sv:116: $finish called at 162290 (1s)
+PASS mode=1 words=8192 seed=1729 pairs=4000 dual=980 conflict=3020
+tests/bank_concurrency_tb.sv:116: $finish called at 163030 (1s)
+PASS mode=1 words=8192 seed=8041 pairs=4000 dual=1038 conflict=2962
+tests/bank_concurrency_tb.sv:116: $finish called at 161870 (1s)
+PASS mode=1 words=16384 seed=17 pairs=4000 dual=977 conflict=3023
+tests/bank_concurrency_tb.sv:116: $finish called at 183570 (1s)
+PASS mode=1 words=16384 seed=1729 pairs=4000 dual=966 conflict=3034
+tests/bank_concurrency_tb.sv:116: $finish called at 183790 (1s)
+PASS mode=1 words=16384 seed=8041 pairs=4000 dual=979 conflict=3021
+tests/bank_concurrency_tb.sv:116: $finish called at 183530 (1s)
+PASS mode=2 words=1024 seed=17 pairs=4000 dual=1976 conflict=2024
+tests/bank_concurrency_tb.sv:116: $finish called at 125030 (1s)
+PASS mode=2 words=1024 seed=1729 pairs=4000 dual=1940 conflict=2060
+tests/bank_concurrency_tb.sv:116: $finish called at 125750 (1s)
+PASS mode=2 words=1024 seed=8041 pairs=4000 dual=1960 conflict=2040
+tests/bank_concurrency_tb.sv:116: $finish called at 125350 (1s)
+PASS mode=2 words=2048 seed=17 pairs=4000 dual=1993 conflict=2007
+tests/bank_concurrency_tb.sv:116: $finish called at 127250 (1s)
+PASS mode=2 words=2048 seed=1729 pairs=4000 dual=1963 conflict=2037
+tests/bank_concurrency_tb.sv:116: $finish called at 127850 (1s)
+PASS mode=2 words=2048 seed=8041 pairs=4000 dual=2021 conflict=1979
+tests/bank_concurrency_tb.sv:116: $finish called at 126690 (1s)
+PASS mode=2 words=4096 seed=17 pairs=4000 dual=1999 conflict=2001
+tests/bank_concurrency_tb.sv:116: $finish called at 132250 (1s)
+PASS mode=2 words=4096 seed=1729 pairs=4000 dual=1957 conflict=2043
+tests/bank_concurrency_tb.sv:116: $finish called at 133090 (1s)
+PASS mode=2 words=4096 seed=8041 pairs=4000 dual=2026 conflict=1974
+tests/bank_concurrency_tb.sv:116: $finish called at 131710 (1s)
+PASS mode=2 words=8192 seed=17 pairs=4000 dual=1997 conflict=2003
+tests/bank_concurrency_tb.sv:116: $finish called at 142530 (1s)
+PASS mode=2 words=8192 seed=1729 pairs=4000 dual=2023 conflict=1977
+tests/bank_concurrency_tb.sv:116: $finish called at 142010 (1s)
+PASS mode=2 words=8192 seed=8041 pairs=4000 dual=2025 conflict=1975
+tests/bank_concurrency_tb.sv:116: $finish called at 141970 (1s)
+PASS mode=2 words=16384 seed=17 pairs=4000 dual=1993 conflict=2007
+tests/bank_concurrency_tb.sv:116: $finish called at 163090 (1s)
+PASS mode=2 words=16384 seed=1729 pairs=4000 dual=2023 conflict=1977
+tests/bank_concurrency_tb.sv:116: $finish called at 162490 (1s)
+PASS mode=2 words=16384 seed=8041 pairs=4000 dual=1985 conflict=2015
+tests/bank_concurrency_tb.sv:116: $finish called at 163250 (1s)

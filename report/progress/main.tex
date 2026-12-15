@@ -1,0 +1,573 @@
+\documentclass[12pt,a4paper]{report}
+
+\pdfminorversion=7
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\l@chapter}{1.0em}{0.5em}{}{}
+\makeatother
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage[hyperfootnotes=false]{hyperref}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{url}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+\setstretch{1.15}
+\setlength{\parindent}{15pt}
+\setlength{\parskip}{5pt}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+\renewcommand{\chaptername}{Chapter}
+
+
+\usepackage{newtxtext,newtxmath,microtype,titlesec,tabularx}
+\definecolor{ink}{HTML}{173652}
+\definecolor{teal}{HTML}{006D71}
+\definecolor{pale}{HTML}{E7F2F3}
+\newcommand{\projecttitle}{Unified Memory Architecture Integrating a Five-Stage RV32I Pipeline and a Coalesced SIMT Core}
+\hypersetup{pdftitle={Unified Memory Architecture Integrating a Five-Stage RV32I Pipeline and a Coalesced SIMT Core},pdfauthor={Bibhav Jha and Saurab Poudel},urlcolor=teal,citecolor=teal}
+\titleformat{\chapter}[display]{\color{ink}\bfseries\LARGE}{\large\sffamily\color{teal}Chapter \thechapter}{4pt}{}[\vspace{2pt}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titleformat{\section}{\color{ink}\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{2pt}
+\captionsetup{font=small,labelfont={bf,color=teal},labelsep=period,skip=5pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\intextsep}{7pt}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.18}
+\setlist{nosep,leftmargin=*}
+\setcounter{tocdepth}{1}
+
+\makeatletter
+\renewcommand{\l@figure}[2]{\begingroup
+  \let\oldnumberline\numberline
+  \renewcommand{\numberline}[1]{\oldnumberline{Figure~##1}}%
+  \@dottedtocline{1}{0em}{6.3em}{#1}{#2}\endgroup}
+\makeatother
+\newcommand{\paper}[2]{\hyperlink{ref-#1}{#2}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=0.5in\hangafter=1\hypertarget{ref-#1}{}#2\par}
+\newcommand{\visual}[3][1]{\begin{figure}[H]\centering\includegraphics[width=#1\linewidth]{figures/#2}\caption{#3}\end{figure}}
+\raggedbottom
+\begin{document}
+
+\hypersetup{pageanchor=false}\begin{titlepage}
+\thispagestyle{empty}
+\fontfamily{ptm}\selectfont
+\begin{tikzpicture}[remember picture,overlay,
+  every node/.style={inner sep=0pt,outer sep=0pt,anchor=base,text=black}]
+% The sample uses a 1.5-inch binding margin and a 1-inch outer margin.
+\coordinate (covercentre) at ([xshift=18bp]current page.north);
+\newcommand{\coverline}[2]{\node at ([yshift=-#1bp]covercentre) {#2};}
+\node[anchor=base west] at ([xshift=108bp,yshift=-84bp]current page.north west)
+  {\bfseries (Cluster: EDMES)};
+\node[anchor=center] at ([yshift=-137bp]covercentre)
+  {\includegraphics[height=64bp]{TU-logo.png}};
+\coverline{207}{\large\bfseries TRIBHUVAN UNIVERSITY}
+\coverline{246}{\LARGE\bfseries INSTITUTE OF ENGINEERING}
+\coverline{284}{\large\bfseries PULCHOWK CAMPUS}
+\coverline{337}{\large\bfseries Unified Memory Architecture Integrating a Five-Stage}
+\coverline{355}{\large\bfseries RV32I Pipeline and a Coalesced SIMT Core}
+\coverline{413}{Submitted by}
+\coverline{451}{\bfseries Bibhav Jha (079BEI015)}
+\coverline{469}{\bfseries Saurab Poudel (079BEI036)}
+\coverline{525}{A}
+\coverline{543}{\bfseries BE MAJOR PROJECT PROGRESS REPORT}
+\coverline{561}{SUBMITTED TO THE}
+\coverline{579}{DEPARTMENT OF ELECTRONICS \& COMPUTER ENGINEERING}
+\coverline{597}{IN PARTIAL FULFILLMENT OF THE REQUIREMENTS FOR THE DEGREE OF}
+\coverline{615}{BACHELOR OF ENGINEERING IN}
+\coverline{633}{ELECTRONICS, COMMUNICATION \& INFORMATION ENGINEERING}
+\coverline{691}{DEPARTMENT OF ELECTRONICS \& COMPUTER ENGINEERING}
+\coverline{709}{LALITPUR, NEPAL}
+\coverline{755}{DECEMBER, 2026}
+\end{tikzpicture}
+\end{titlepage}
+
+
+\clearpage
+\hypersetup{pageanchor=true}\pagenumbering{roman}
+
+\chapter*{Letter of Submission}
+\addcontentsline{toc}{chapter}{Letter of Submission}
+
+\begin{flushright}
+December 2026
+\end{flushright}
+
+To\\
+The Head of Department\\
+Department of Electronics and Computer Engineering\\
+Pulchowk Campus, Institute of Engineering\\
+Tribhuvan University\\
+Lalitpur, Nepal
+
+\vspace{4pt}
+\textbf{Submission of the progress report for ``\projecttitle''}
+
+\vspace{4pt}
+Respected Sir/Madam,
+
+We hereby submit our progress report entitled \textbf{``\projecttitle''} in partial fulfillment of the requirements for the Bachelor's Degree in Electronics and Computer Engineering at Pulchowk Campus, Institute of Engineering, Tribhuvan University.
+
+This report summarizes the work completed since the submission of the project proposal. It describes the current RV32I-subset CPU, four-warp SIMT GPU, unified 16~KB shared SRAM, memory-mapped launch mechanism, verification infrastructure, benchmark methodology, and measured RTL and FPGA implementation results. The report also identifies the remaining work on board bring-up, DMA comparison, timing simulation, power measurement, and final documentation.
+
+We respectfully submit this progress report for evaluation.
+
+\vspace{8pt}
+Yours sincerely,
+
+\vspace{4pt}
+\begin{tabular}{@{}l@{\hspace{2.2em}}l@{}}
+Bibhav Jha & (079BEI015)\\
+Saurab Poudel & (079BEI036)
+\end{tabular}
+
+\vspace{12pt}
+\noindent\begin{minipage}{7.4cm}
+\textbf{Supervisor's signature}\par
+\vspace{1.3cm}
+\noindent\rule{\linewidth}{0.45pt}\par
+\noindent Prof Dr Surendra Shrestha
+\end{minipage}
+
+\clearpage
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+We express our sincere gratitude to the Department of Electronics and Computer Engineering, Pulchowk Campus, Institute of Engineering, Tribhuvan University, for providing the academic environment and resources required to carry out this project.
+
+We are deeply thankful to our project supervisor for valuable guidance in processor architecture, digital design, FPGA implementation, hardware-software co-design, and technical presentation. Their suggestions helped us keep the implementation scope clear and the experimental claims reproducible.
+
+We would like to thank LogicTronix Industries for providing the FPGA equipment and technical assistance used during the project. We also thank the faculty members and laboratory staff who supported us in digital electronics, computer organization, embedded systems, RTL verification, and FPGA development.
+
+Finally, we acknowledge the encouragement and support of our families, classmates, and friends. Their help motivated us throughout the proposal, implementation, debugging, benchmark, and reporting stages of the project.
+
+\clearpage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+We investigated whether a small parallel processor can finish a job sooner when it shares data memory with its host CPU. The prototype combines a five-stage CPU implementing a subset of RV32I with a custom single-instruction, multiple-thread (SIMT) core. Four warps share sixteen arithmetic lanes. Both processors access one 16~KB static random-access memory (SRAM) through a controller that arbitrates between CPU words and GPU lines.
+
+The CPU prepares inputs, starts a preloaded kernel, polls for completion and checks the results. We compared this design with CPU-only execution and a GPU with separate memories and software copies. A repeat run reproduced all 84 benchmark records, covering 10,443 checked words. Sharing SRAM reduced the measured host interval by 60.7--96.4\% across four larger kernels relative to the split-memory design. For 512 strided updates, copying made acceleration slower than scalar execution. Sharing the buffer brought the job down to 1,157 cycles, compared with 8,712 on the CPU and 31,782 with copies.
+
+On Kria K24, the shared addition design used 1,008 fewer lookup tables and 515 fewer registers than the split design, at the cost of six additional block RAM tiles. The routed XC7Z020 implementation met a 105~MHz clock constraint. The routed functional simulation passed two launches. A simulation with annotated path delays timed out, leaving timing-level execution and physical board validation open.
+
+\textbf{Keywords}\quad RISC-V, SIMT, FPGA, shared SRAM, memory coalescing, RTL verification.
+\clearpage
+\begingroup
+\setstretch{1.02}\setlength{\parskip}{1pt}
+{\small\setstretch{1.0}\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\setcounter{tocdepth}{2}
+\phantomsection\addcontentsline{toc}{chapter}{List of Figures}\listoffigures
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{List of Tables}\listoftables
+\clearpage
+\chapter*{Abbreviations}
+\addcontentsline{toc}{chapter}{Abbreviations}
+\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}X@{}}\toprule
+Abbreviation & Full form\\\midrule
+ALU & Arithmetic Logic Unit\\
+BRAM & Block Random Access Memory\\
+CPU & Central Processing Unit\\
+DMA & Direct Memory Access\\
+FIR & Finite Impulse Response\\
+FPGA & Field-Programmable Gate Array\\
+GPU & Graphics Processing Unit\\
+ISA & Instruction Set Architecture\\
+KB & Kilobyte\\
+LUT & Lookup Table\\
+MMIO & Memory-Mapped Input/Output\\
+RAM & Random Access Memory\\
+RISC & Reduced Instruction Set Computer\\
+ROM & Read-Only Memory\\
+RTL & Register-Transfer Level\\
+RV32I & RISC-V 32-bit Base Integer Instruction Set\\
+SAIF & Switching Activity Interchange Format\\
+SDF & Standard Delay Format\\
+SIMT & Single Instruction, Multiple Threads\\
+SRAM & Static Random Access Memory\\
+UMA & Unified Memory Architecture\\
+UVM & Universal Verification Methodology\\
+\bottomrule\end{tabularx}
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\chapter{Introduction}
+A CPU that updates every second word in an array can either run a scalar loop or send the work to a parallel core. In a system with separate memories, the CPU must first transfer the inputs and later recover the outputs. For a short operation, those transfers can take longer than the arithmetic. This project evaluates a shared on-chip memory that lets both processors use the same buffers.
+
+We compare three ways to execute each job. The scalar configuration uses only the CPU. The split configuration assigns 8~KB to each processor and uses CPU copy loops. The unified configuration gives both processors access to the entire 16~KB array. Throughout this report, 1~KB denotes 1,024 bytes, so each configuration provides 16,384 bytes of data storage.
+\visual[.98]{modes}{Three ways to execute the same job with 16~KB of logical data memory.}
+We integrated the processors, defined their launch and memory protocols, built self-checking programs and compared the three designs under the same CPU pipeline. We then synthesized, placed and routed addition builds on two FPGA device families. The verification work also tested delayed responses, incorrect kernels and restarts during GPU activity.
+
+Our core executes integer compute kernels. Its instruction and data widths, launch protocol and memory capacity are fixed for these experiments. The term unified memory architecture (UMA) here means a common physical data SRAM. Software controls when a buffer may be read or modified. The design requires neither address translation nor cache coherence.
+
+\chapter{Literature Review}
+An embedded processor can finish an arithmetic workload sooner by reducing the number of instructions it executes or by distributing the work across several processing elements. These approaches place different demands on memory. A processor with a specialized instruction can use operands already held in its registers. A separate accelerator must first gain access to the input data and eventually make the results available to the host.
+
+\paper{rv}{Gautschi et al. (2017)} extended a RISC-V core with instructions for digital signal processing. Their work illustrates how the instruction set affects the cost of common arithmetic operations. For example, a processor that implements multiplication in hardware can replace a sequence of shifts and additions with a single instruction. In the present project the scalar CPU performs multiplication in software. A speedup over this CPU therefore includes the benefit of the GPU's arithmetic hardware.
+
+\paper{pullini}{Pullini et al. (2019)} took a different approach in Mr.Wolf, where a control processor delegates parallel work to a computing cluster. The division of responsibilities makes the handoff part of the workload. Once the host has prepared a buffer, the time required to start the cluster, supply its data and recover the result contributes to the latency that an application observes.
+
+The Tesla architecture described by \paper{tesla}{Lindholm et al. (2008)} groups threads into warps that share instruction issue while operating on separate data. Two FPGA projects demonstrate how researchers have adapted this execution model. \paper{fgpu}{Al Kadi et al. (2018)} developed FGPU with an OpenCL programming flow. \paper{vortex}{Tine et al. (2021)} extended RISC-V in Vortex to support general-purpose parallel computation and graphics.
+
+These projects also illustrate a difficulty in comparing complete processors. Changing the instruction set, compiler and execution hardware at once makes it difficult to attribute a speedup to memory organization. Our two accelerated configurations therefore execute the same GPU instruction image for each workload. The CPU-only run provides a separate measure of the benefit of offloading the job as a whole.
+
+\clearpage
+The path between a processor and an accelerator can change performance even when both execute the same algorithm. \paper{sadri}{Sadri et al. (2013)} compared two paths on a Zynq platform. For an image-filtering task, they reported a $1.2\times$ speedup when they switched from the high-performance port to the accelerator coherency port. That result concerns the way an accelerator accesses a processor's memory system. Our prototype gives both processors access to one physical SRAM and uses software to control when each may modify a buffer.
+
+This distinction changes the cost of a handoff. In the split-memory configuration, the CPU copies input words into the GPU's private storage and copies the results back. In the shared configuration, the GPU reads the locations that the CPU initialized. The latter arrangement removes the copy loops, although the CPU and GPU may now request the same memory port in the same cycle.
+
+\paper{amdahl}{Amdahl (1967)} explained how serial work limits parallel speedup. If copying takes half of a job's original execution time and cannot overlap computation, even an arbitrarily fast arithmetic core can at most double the overall speed. Removing a copy loop changes that limit by reducing the serial work itself.
+
+This example also explains why the choice of baseline matters. Comparing the shared system with a scalar loop answers whether the CPU should delegate the job. Comparing it with a GPU that receives private copies of the same buffers answers whether changing the memory arrangement helps. These comparisons can produce different answers for the same workload.
+
+The Roofline model developed by \paper{roof}{Williams et al. (2009)} relates attainable performance to arithmetic work per byte transferred. The memory boundary used to count those bytes matters. An input word can cross from CPU storage to GPU storage once and then participate in several arithmetic operations. The project therefore counts software copies separately from the GPU's accesses to its operand banks. These counters describe different parts of the data path.
+
+\paper{rod}{Che et al. (2009)} developed the Rodinia benchmark suite to study heterogeneous systems across applications with varied computational and memory demands. A similar concern motivates our choice of small integer kernels. Matrix multiplication reuses operands across many products. Filtering reuses nearby samples, while a strided update changes selected words and preserves the intervening values. These workloads allow the comparison to expose costs that a single aligned vector addition would conceal.
+
+\clearpage
+Within the GPU, the way threads share instructions also affects the requests that reach memory. \paper{fung}{Fung et al. (2007)} studied dynamic warp formation, which regroups threads that follow the same control path after a branch. When some threads take a branch and others do not, executing each path with a partially active warp leaves lanes idle. Regrouping can recover some of that capacity, although threads that reach the same instruction may access widely separated addresses.
+
+\paper{rogers}{Rogers et al. (2015)} examined this interaction by varying warp size. A smaller group can follow a branch with fewer inactive lanes. A larger group can expose more adjacent addresses to the coalescer at once. The preferred width therefore depends on how the program branches and how it arranges its data. Our core keeps the warp width fixed at sixteen lanes and records lane activity and store density separately.
+
+Consider sixteen active lanes writing every second word, starting at word zero. The first eight lanes select words 0 through 14 at even offsets. The other eight select words 16 through 30 at the same offsets in the next line. All sixteen lanes contribute useful work, but each store enables only eight of the sixteen word positions. A low store density can therefore reflect the spacing of the data even when every lane contributes to the instruction.
+
+The same example illustrates why a test must inspect the untouched words. A store that writes the eight correct results but clears the other eight positions would pass a check restricted to active destinations. The strided benchmark checks all 1,024 words for 512 updates, covering both the values written by the GPU and the values it must preserve.
+
+The FPGA implementation adds a further constraint. \paper{laforest}{LaForest et al. (2014)} examined techniques for constructing memories with multiple ports from FPGA memory blocks and logic. Extra access ports can require additional storage or selection logic. Our implementation gives the CPU and GPU a common arbiter. A GPU transaction can reach several banks in one row, but a CPU request may have to wait for that transaction to finish. Equal logical storage capacities can consequently produce different lookup-table and block RAM counts.
+
+Taken together, these studies motivate a comparison at two levels. The first records how long the CPU waits for usable results, including transfers and launch overhead. The second records how the GPU uses its lanes and memory port during execution. Comparing the two intervals reveals whether the time saved by removing copies exceeds the additional delay introduced by sharing the banks. The resource reports then show the hardware cost of achieving that result.
+
+\chapter{Theory}
+\section{Instruction and data parallelism}
+A five-stage pipeline divides each instruction into fetch, decode, execute, memory access and writeback. Different instructions can occupy different stages during the same clock cycle. A dependent instruction needs the value produced by its predecessor. Forwarding supplies that value as soon as it is available. If the producer is still waiting for memory, the dependent instruction must wait as well.
+
+A SIMT processor issues one instruction to a group of threads called a warp. \paper{fung}{Fung et al. (2007)} studied how regrouping threads can reduce idle lanes when control paths diverge. Our warps have sixteen fixed lanes with separate operands. A warp that waits for memory can yield to another ready warp. If every warp is waiting, the arithmetic hardware has no instruction to execute.
+
+\section{Memory access and coalescing}
+A banked memory distributes words across independently addressable storage arrays. \paper{rogers}{Rogers et al. (2015)} showed that warp size affects how widely memory accesses spread across a group of threads. A coalescer combines lane requests that can use the same transfer. In this design, a line contains sixteen consecutive 32-bit words, or 64 bytes. Sixteen aligned, consecutive accesses can use one line. Moving the first address forward by one word makes the same sixteen accesses span two lines. The useful data volume stays constant while the number of transactions doubles.
+
+\section{Latency and utilization}
+For the same clock frequency and input, let $T$ denote the number of cycles between the start and stop markers. The speedup relative to a baseline is $T_{\mathrm{baseline}}/T_{\mathrm{UMA}}$. A value above one means the shared configuration finishes sooner. The percentage reduction in cycles is $100(1-T_{\mathrm{UMA}}/T_{\mathrm{baseline}})$.
+
+Polling overlaps GPU execution. To avoid counting those cycles twice, we subtract GPU busy cycles from total cycles to obtain the time outside GPU execution. A job can finish sooner even if the GPU waits longer for memory.
+
+\chapter{Methodology}
+\section{System Architecture}
+The top-level module \texttt{uma\_soc} connects the CPU, GPU, memory-mapped control registers and SRAM. Each processor fetches from its own instruction image. The CPU can therefore initialize the data while the GPU remains in reset. Starting a job releases the GPU to run the kernel already present in its instruction memory.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,box/.style={draw=ink,rounded corners=2pt,minimum height=.82cm,minimum width=3.6cm,align=center,fill=ink!5},flow/.style={-{Stealth},thick,draw=ink},bus/.style={{Stealth}-{Stealth},thick,draw=teal}]
+\node[box] (cr) at (0,0) {CPU instruction ROM};
+\node[box] (gr) at (9,0) {GPU instruction ROM};
+\node[box,fill=pale] (cpu) at (0,-1.55) {Five-stage CPU};
+\node[box,fill=pale] (gpu) at (9,-1.55) {16-lane SIMT core};
+\node[box,minimum width=3cm] (mm) at (4.5,-1.55) {Launch / status};
+\node[box,minimum width=4cm] (arb) at (4.5,-3.2) {Shared SRAM arbiter};
+\node[box,fill=pale,minimum width=6.4cm] (sram) at (4.5,-4.6) {16 banks $\times$ 256 words $\times$ 32 bits};
+\draw[flow] (cr)--(cpu);\draw[flow] (gr)--(gpu);
+\draw[bus] (cpu)--(mm);\draw[bus] (mm)--(gpu);
+\draw[bus] (cpu) |- node[pos=.74,below,font=\footnotesize]{32-bit word} (arb);
+\draw[bus] (gpu) |- node[pos=.74,below,font=\footnotesize]{16-word line} (arb);
+\draw[bus] (arb)--(sram);
+\end{tikzpicture}
+\caption{Instruction paths, launch control and data requests in the unified system.}
+\end{figure}
+
+The CPU initializes the operands and output buffer before issuing a launch command. The GPU fetches its preloaded instructions and returns results to the same banks. A single arbiter determines which processor may access the SRAM on each accepted request. This gives the two processors a common data store while keeping their instruction streams independent.
+
+\clearpage
+\section{CPU Implementation}
+The firmware puts the command value 1 in register \texttt{x1} and the START address in \texttt{x8}. The instruction \texttt{sw x1, 0(x8)} then launches the GPU. At decode, the CPU reads both registers. At execute, one path calculates the address \texttt{x8 + 0} while another carries the payload from \texttt{x1}. The memory stage presents both to the controller.
+\visual{cpu}{CPU pipeline stages. A store takes effect at the target and has no register result.}
+When an instruction depends on a recent result, the forwarding multiplexers can select a newer operand from memory or writeback. A matching producer in memory has priority. A taken branch discards younger instructions on the wrong path, preventing an unintended store.
+
+The request transfers on a rising edge when both valid and ready are high. The \texttt{issued} flag prevents the held instruction from issuing again. A store response releases the pipeline. For a load, the CPU captures the returned word first and then advances with the registered value available for forwarding.
+\visual{load}{One accepted CPU load remains outstanding until its response arrives.}
+The START store can complete while the kernel is running. The CPU then executes a polling loop. The demo reads an SRAM word and loads STATUS on each iteration, so it can compete for the data port during the job.
+
+
+\clearpage
+\section{GPU Implementation}
+A warp holds an instruction position, an active-lane mask and stall and finish state. The four starting instruction indices are 0, 64, 128 and 192. The scheduler runs an eligible warp until a memory issue, halt or other scheduling event causes a switch. A returning memory transaction identifies the warp to wake.
+\visual[.92]{warp}{A sleeping warp gives other runnable warps an opportunity to issue instructions.}
+The decoder extracts a four-bit opcode, three four-bit register fields and a 16-bit immediate from a 32-bit instruction. Every lane reads its own operands. Register 0 yields zero and register 15 yields the lane number. Using that lane number as an offset lets the same instruction address different elements.
+\visual{gpu}{An instruction selects arithmetic writeback or a request to the memory scheduler.}
+The CPU stores 32-bit words, while the GPU operates on 16-bit data. A load takes the low half of the word. The store path widens the result with zeros. In the addition test the CPU deliberately stores $-1$ at the first input location. Adding 1 on the GPU yields 0 after 16-bit wraparound.
+\visual[.93]{width}{The first addition tests truncation, wraparound and zero extension.}
+
+
+\clearpage
+\section{Shared Memory}
+The SRAM contains $16\times256$ words of four bytes each. The CPU uses byte addresses, whereas the GPU uses word indices. For a word index $w$, the bank is $w\bmod16$ and the row is $\lfloor w/16\rfloor$. In the addition demo, output C begins at byte 128. Its fourth element, C[3], sits at $128+3\times4=140$.
+\visual[.94]{banks}{CPU byte address 140 and GPU word 35 select the same physical storage.}
+A single warp can supply many addresses. The memory scheduler picks an unserved active lane and groups the lanes whose addresses fall within the same aligned 16-word line. It selects a word for each returning load. For stores it builds a mask marking the destination positions and steers data to those words.
+\visual[.96]{line}{Four lane addresses form two stores. The mask selects words within a line.}
+In the example, 32, 34 and 47 select offsets 0, 2 and 15 of the first line. Their combined mask is \texttt{0x8005}. Word 48 starts the next line. Its mask is \texttt{0x0001}. Grouping the addresses reduces four individual requests to two line transactions.
+
+\clearpage
+The controller accepts a new request only when no response is pending. If one processor requests the port, it can proceed alone. When both request it, the preference bit favors the client that did not receive the previous grant. A CPU grant accesses one bank. A GPU grant selects a row and can update several banks at once.
+\visual[.87]{arbiter}{A single arbitration decision selects the CPU word path or the GPU line path.}
+
+\paper{laforest}{LaForest et al. (2014)} examined how FPGA designers can combine block memories and logic to provide multiple access ports. Our design instead arbitrates between one CPU word and one GPU line. Because the implementation can use both distributed memory and dedicated RAM, we report lookup tables and block RAM tiles alongside logical storage capacity.
+
+\clearpage
+\section{Hardware--Software Interface}
+The CPU identifies a destination by its byte address. The top level intercepts two control addresses. Ordinary accesses continue to the data SRAM. A hardware register accessed through an address is an example of memory-mapped input/output (MMIO).
+\begin{table}[H]\centering
+\caption{CPU address map in unified mode}
+\begin{tabularx}{\linewidth}{@{}llX@{}}\toprule
+Byte address & Target & Effect\\\midrule
+\texttt{0x0000--0x3FFF} & SRAM & Aligned loads and stores of 32-bit words.\\
+\texttt{0x4000} & START & Writing 1 while idle starts the GPU.\\
+\texttt{0x4004} & STATUS & Bit 0 records busy and bit 1 records done.\\\bottomrule
+\end{tabularx}\end{table}
+The GPU stops when all four warps have halted. The controller clears busy and sets done. The CPU sees the value 2 in STATUS, then reads the output array. A completion indication tells the CPU when to check the answers. The numerical check determines whether they are correct.
+\visual[.85]{launch}{Completion remains visible until the next accepted launch or reset.}
+The CPU finishes initialization before it asserts START. During GPU execution, firmware avoids modifying the operands and waits for completion before consuming the destination. The arbiter serializes conflicting port requests. A programmer must still prevent a legal but premature read of an unfinished result.
+
+An invalid accepted SRAM address sets a fault flag that stays high until reset. Invalid reads return zero and invalid writes leave memory unchanged. Writing START while busy has no effect on the running job and creates no queued job. Reset clears control state but preserves the contents of the data banks, so firmware initializes the buffers on every run.
+
+\clearpage
+\section{Experimental Procedure}
+We ran 28 cases on each architecture. These comprise 22 addition lengths, one element-wise product, two matrix sizes, a four-tap finite impulse response (FIR) filter, a $3\times3$ convolution and a strided update. The scalar CPU implements multiplication in software. The split GPU uses CPU copy loops. Both GPU versions execute the same kernel for a given workload.
+\visual{measure}{The two marker stores delimit the measured host interval.}
+For each fixed job, speedup equals baseline cycles divided by UMA cycles. The experiment includes launch, polling and the required copies. Common input initialization and final verification are outside the interval.
+
+The baseline programs use the same input sequences and expected results. For each accelerated job we record the number of busy cycles, the active lanes, the words enabled on stores and the cycles for which a valid GPU request waits for a grant. We compare the measured cycle counts separately from the clock rates obtained after FPGA implementation. A clock sweep of the addition image cannot establish the operating frequency of every other kernel.
+
+\chapter{Progress}
+We integrated the two RTL designs through a request and response interface. Isolating each interface in simulation allowed us to test stalls and invalid requests before running complete CPU programs. We then used the same CPU and data capacity to create controlled comparisons.
+\begin{table}[H]\centering\small
+\caption{Implementation milestones and evidence}
+\begin{tabularx}{\linewidth}{@{}p{.19\linewidth}XX@{}}\toprule
+Subsystem & Work completed & Evidence or outcome\\\midrule
+CPU & Pipeline stalls, forwarding, branch flushing and registered loads & Directed tests cover delayed responses and wrong-path stores.\\
+SIMT core & Warp scheduler, lane ALUs, register file and masked line access & Sparse accesses span two lines under backpressure.\\
+Integration & Shared banks, arbitration, MMIO and restart logic & Two launches per demo with fresh CPU data.\\
+Firmware & Instruction generators and independent expected words & Three demonstrations and 28 cases per architecture.\\
+FPGA & Synthesis, placement, routing and clock sweeps & Three K24 builds and one XC7Z020 build.\\\bottomrule
+\end{tabularx}\end{table}
+A long path originally connected the memory queue selection to GPU store control. We registered the selected entry and separated line membership from store packing. We also registered the returning CPU load and compared branch operands directly. These changes put less combinational work between clock edges.
+
+Converting the CPU pipeline registers to synchronous reset addressed the BRAM control warning \texttt{REQP-1840}. The final XC7 design-rule report contains no instance of that warning. Board-specific electrical and pin assignments remain open.
+
+
+\chapter{Verification and Validation}
+The subsystem tests isolate the CPU, coalescer and shared memory. Icarus Verilog also runs the integrated programs. A separate Universal Verification Methodology (UVM) testbench in XSim observes transactions and compares them with expected behavior. The scoreboard checks each observed value against an independent prediction. DifuzzRTL uses a related comparison principle with randomized processor tests \paper{hur}{(Hur et al., 2021)}. Our tests use fixed inputs. A deliberately incorrect GPU program tests whether the checker can detect a numerical mismatch.
+\visual[.88]{checks}{The checker compares both the response location and its value.}
+\begin{table}[H]\centering\small
+\caption{Recorded verification outcomes}
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}X@{}}\toprule
+Test & Recorded outcome\\\midrule
+Directed RTL & Three subsystem tests and three complete programs passed.\\
+UVM regression & Six positive runs passed, covering two input sets per program and 192 readbacks in total.\\
+Negative control & The scoreboard caught the wrong kernel at the output store.\\
+Benchmark replication & All 84 records matched the archived CSV byte for byte. The run checked 10,443 words.\\
+Routed netlist & Functional simulation passed two launches. The delay-annotated simulation timed out.\\\bottomrule
+\end{tabularx}\end{table}
+\clearpage
+The verification runs check different properties. The CPU test exercises instructions held across a delayed response. The memory tests check which words change when a store mask selects only part of a line. At system level the checker compares both the output address and the stored value. A correct result at the wrong location would otherwise go undetected.
+
+Each demonstration initializes the destination to a known value before launch. This step makes a missed write visible when the expected result differs from the initial value. The second launch uses different inputs to expose stale data and incomplete reset of the execution state. The negative test deliberately selects the wrong kernel and confirms that the scoreboard detects the discrepancy.
+
+\paper{beamer}{Beamer and Donofrio (2020)} studied how to reduce the time needed to simulate RTL. That time is distinct from the clock cycles consumed by the simulated design. We report the latter. Verilator 5.020 reproduced all 84 archived records with the same input sequences.
+
+\paper{bakhoda}{Bakhoda et al. (2009)} used detailed simulation to relate GPU workload performance to architectural behavior. We recorded lane activity, memory waits and store masks alongside the total cycle count. These measurements help distinguish the effect of contention from the cost of copying buffers.
+
+
+Static timing analysis evaluates paths against timing constraints \paper{tatum}{(Murray \& Betz, 2018)}. A simulation with annotated delays checks how signals evolve for a particular input sequence. The routed functional simulation passed both launches. The simulation with Standard Delay Format annotations timed out during initialization. Timing-level execution therefore remains unverified.
+
+\chapter{Results and Discussion}
+\section{Observed Program Outputs}
+In each demo, the CPU writes arrays A and B and initializes all 16 output words to $-2$. It then launches twice with different inputs. A successful run verifies 32 results before writing a pass signature of 1 at byte address \texttt{0x0100}.
+\begin{table}[H]\centering\small
+\caption{Fourth output word read at CPU byte address \texttt{0x008C}}
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}\toprule
+Image & Calculation on first launch & Run 1 & Run 2\\\midrule
+\texttt{add} & $13+4$ &17&28\\
+\texttt{dot} & $13\times4$ (element-wise product) &52&115\\
+\texttt{mul} & $10(4)+11(3)+12(2)+13(1)$ &110&296\\\bottomrule
+\end{tabularx}\end{table}
+For the first addition launch, the CPU reads the following 16 words in order. Row breaks separate groups of four consecutive words. The first zero exercises the wraparound case from Chapter~4.
+\[
+C=\begin{bmatrix}0&13&15&17\\19&16&18&20\\22&24&21&23\\25&27&29&26\end{bmatrix}
+\]
+\visual[.94]{add-store.png}{Captured RTL store for C[3] in the original addition demonstration.}
+At 1,905~ns the memory accepts 17 at position 3 and returns a response. The CPU later reads 17 at \texttt{0x008C}. Separate firmware markers time the benchmarks.
+
+
+\clearpage
+\section{Execution Time and Baseline Comparison}
+
+The table reports the cycles between the two firmware markers. The final two columns divide each baseline count by the corresponding shared-memory count. A ratio of two means that UMA completed the measured interval in half as many cycles.
+\begin{table}[H]\centering\small
+\caption{Host-visible cycles and speedup at a common clock}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Workload & CPU & Split & UMA & CPU/UMA & Split/UMA\\\midrule
+16 additions &294&647&61&4.82$\times$&10.61$\times$\\
+16 products &501&647&61&8.21$\times$&10.61$\times$\\
+$4\times4$ matrix &1,470&1,437&1,002&1.47$\times$&1.43$\times$\\
+$16\times16$ matrix &85,863&13,498&5,301&16.20$\times$&2.55$\times$\\
+FIR &43,528&15,165&2,927&14.87$\times$&5.18$\times$\\
+Convolution &98,952&19,449&6,152&16.08$\times$&3.16$\times$\\
+Strided update &8,712&31,782&1,157&7.53$\times$&27.47$\times$\\\bottomrule
+\end{tabular*}\end{table}
+The scalar comparison includes parallel execution and differences in arithmetic support. Comparing the two GPU modes more directly measures the effect of replacing software copies with shared access. Across the four larger kernels, that change removed between 60.7\% and 96.4\% of the host-visible cycles.
+
+\clearpage
+\section{GPU Activity and Host Overhead}
+\visual{fig1-kernels}{Speedup over each baseline and the time spent inside and outside GPU execution.}
+For the $16\times16$ matrix product, the GPU spent 4,248 cycles busy with split memory and 5,281 with UMA. The shared port introduced waiting. Meanwhile, time outside the busy interval fell from 9,250 cycles to 20. The net saving was $(9{,}250-20)-(5{,}281-4{,}248)=8{,}197$ cycles. The hatched area also includes host control overhead.
+
+\begin{table}[H]\centering\small
+\caption{Shared-memory activity for the four larger kernels}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+Kernel & Working bytes & Lane issue & Store density & GPU waits\\\midrule
+Matrix &3,072&20.1\%&100\%&1,033\\
+FIR &4,124&20.0\%&50\%&143\\
+Convolution &4,532&19.9\%&50\%&304\\
+Strided update &6,144&14.4\%&50\%&106\\\bottomrule
+\end{tabular*}\end{table}
+Lane issue counts enabled lane instructions divided by sixteen times the busy cycles. Store density counts enabled word positions per accepted store line. GPU waits count cycles with a valid line request and no grant. The strided kernel had the lowest lane issue but gained the most from sharing. It avoided 2,560 CPU copy-window word transfers, or 10,240 bytes, including movement of the destination buffer.
+
+\clearpage
+\section{Vector Addition Crossover}
+\visual{fig2-scaling}{Vector addition at 22 measured lengths and the first scalar-to-UMA crossover.}
+The scalar loop finishes three elements in 60 cycles, one cycle ahead of UMA. At four elements the CPU requires 78 cycles, while UMA still requires 61. The first sixteen outputs fit in one lane group. The increase at 17 reflects the next group. Lines connect sampled lengths; the full sweep uses logarithmic axes.
+
+Four elements is the first measured win over the scalar CPU. UMA already wins against split SRAM at one element, taking 61 cycles against 112. The experiment therefore provides no observed change of winner against CPU copying.
+
+\section{Filtering and Matrix Workloads}
+The four-tap FIR produces 512 outputs in 2,927 cycles with UMA, compared with 15,165 for split memory. The effective rate over the timed job rises from 0.0338 to 0.1749 samples per cycle. The convolution reads an $18\times34$ array and produces a $16\times32$ valid output, completing in 6,152 cycles.
+
+The matrix kernel assigns a row of sixteen output elements to the lanes. Each iteration reuses one element of A and reads a row of B. Its arithmetic occupies a greater share of the job, so the removal of copies has a smaller relative effect than it does for the sparse update.
+
+\clearpage
+\section{FPGA Implementation and Clock Limits}
+Vivado 2025.2 placed and routed three matched addition builds for the Kria K24 device and a self-checking addition build for the XC7Z020. The K24 target was 100~MHz. The XC7Z020 target was 105~MHz. Each fixed-route sweep tested setup and hold slack while changing the clock period on the existing checkpoint. The VTR 8 study explains why FPGA timing models need both minimum and maximum delays \paper{vtr}{(Murray et al., 2020)}. We required passing setup and hold checks at each clock period.
+\begin{table}[H]\centering\small
+\caption{Routed resources and internal clock limits for addition}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Build & LUTs & Registers & BRAM tiles & Pass (MHz) & Fail (MHz)\\\midrule
+K24 scalar &460&387&4&181&182\\
+K24 split &11,341&7,820&2&149&150\\
+K24 UMA &10,333&7,305&8&157&158\\
+XC7Z020 UMA &10,862&7,298&8&106&107\\\bottomrule
+\end{tabular*}\end{table}
+\visual{fig3-k24}{K24 resource fractions and adjacent passing and failing clock points.}
+K24 UMA saved 8.89\% of lookup tables (LUTs) and 6.59\% of registers relative to split memory. It used six more block RAM (BRAM) tiles. The split build used 1,064 LUTs as distributed memory, compared with 40 in UMA.
+
+At 105~MHz, XC7Z020 setup and hold margins were +0.111~ns and +0.052~ns. The limiting setup path ran from the current warp register into the GPU register file. A new placement or instruction image can change this result.
+
+\clearpage
+\section{Power and Energy Estimates}
+The routed XC7Z020 functional simulation captured a 41-cycle busy interval for 16 additions at 50~MHz. \paper{poon}{Poon et al. (2005)} model FPGA power using circuit activity. We used Vivado with the recorded switching trace. Vivado matched switching activity on 13,603 of 22,586 nets (60\%). For the 820~ns window, we calculated energy per output as power multiplied by time and divided by 16.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[teal] (0,0) rectangle (2.58,.8);
+\fill[ink] (2.58,0) rectangle (13,.8);
+\node[white] at (1.29,.4) {26 mW};
+\node[white] at (7.79,.4) {105 mW};
+\node at (1.29,-.3) {Dynamic};
+\node at (7.79,-.3) {Device static};
+\end{tikzpicture}
+\caption{Vivado's estimated 131~mW on-chip power during the addition window.}
+\end{figure}
+Dynamic energy was approximately 1,330~pJ per addition. Including static power gives 6,710~pJ per addition. The estimate excludes initialization and verification. Relative energy savings require comparable measurements for both baselines.
+
+\section{Comparison with Open-Source Designs}
+\visual[.83]{fig4-published}{Reported LUT counts for the project, one FGPU compute unit and four Vortex cores.}
+The FGPU configuration uses an XC7Z045 without native floating-point logic \paper{fgpu}{(Al Kadi et al., 2018)}. The \href{https://riscv-europe.org/summit/2025/media/proceedings/2025-05-14-RISC-V-Summit-Europe-P3.1.05-GUTHMULLER-abstract.pdf}{Versal implementation data (Table 1)} describe four Vortex cores with FP32 support. \paper{kuon}{Kuon and Rose (2007)} showed that the use of dedicated hardware affects FPGA area comparisons. The LUT counts here provide size context only. The devices and arithmetic capabilities differ.
+
+\section{Interpretation of the Results}
+Sharing helped most when copying dominated the job. Private memory still reduced contention during GPU execution. Overlapping transfers with computation could narrow the measured advantage of shared SRAM.
+
+\chapter{Remaining Work}
+
+The first priority is to reproduce the unknown busy signal during reset and trace it to its source. After the timing simulation completes both launches, the same sequence should run on a physical board. A hardware trace should capture the start command, completion, output reads and final pass signature.
+\begin{table}[H]\centering\small
+\caption{Open risks and evidence needed for closure}
+\begin{tabularx}{\linewidth}{@{}p{.22\linewidth}XX@{}}\toprule
+Risk & Observation & Acceptance test\\\midrule
+Path delays & The maximum-delay simulation reached an unknown busy value during initialization and timed out at 50~$\mu$s. & Trace the first unknown signal, resolve its cause and pass both launches with delays annotated.\\
+Board integration & Pin locations and electrical standards remain open on the standalone design. & Check the board wrapper, reset and clock, then observe a passing signature on hardware.\\
+Energy & The estimate uses one functional switching trace. & Measure idle and active rails over the same work interval for each build.\\
+Baseline quality & Software copies serialize the transfers. & Add burst DMA and double buffering, then rerun the size and stride sweeps.\\\bottomrule
+\end{tabularx}\end{table}
+
+The next experiments should hold instruction-memory implementation constant, vary input patterns and repeat place-and-route with multiple seeds. Reporting setup and hold margins across those runs will show whether the observed 8~MHz K24 advantage persists.
+
+A stronger split-memory comparison will use a direct memory access engine to move buffers in bursts. The modular iDMA architecture proposed by \paper{benz}{Benz et al. (2024)} provides a model for separating transfer requests from the hardware that moves data. We plan to alternate between two buffers so the next transfer can overlap the current computation. The comparison must include descriptor setup and the last output transfer.
+
+\clearpage
+\section{Work Plan and Schedule}
+
+The proposed 52-week schedule groups the work into thirteen four-week periods. The bars indicate planned activity windows. The verification results and outstanding acceptance tests determine which milestones the team can claim as complete.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.73cm,y=.69cm,font=\small]
+\foreach \x in {1,...,13} {\node at (\x-.5,.65) {\x};}
+\draw[gray!40,step=1] (0,0) grid (13,-8);
+\foreach \y/\a/\b/\t in {1/0/3/Literature review,2/1/4/Architecture,3/2/7/RTL development,4/4/8/Subsystem tests,5/6/12/FPGA integration,6/7/11/System verification,7/8/13/Benchmarking,8/9/13/Documentation}{
+\node[anchor=east] at (-.12,-\y+.5) {\t};
+\fill[teal!85] (\a+.04,-\y+.19) rectangle (\b-.04,-\y+.81);}
+\end{tikzpicture}
+\caption{Proposed work windows. Each numbered column represents four weeks.}
+\end{figure}
+
+The final archive will include the firmware, input sequences, expected outputs, test logs, implementation checkpoints and figure sources. Recording the placement seed and clock constraints alongside each result will allow another team to repeat the comparison.
+
+\chapter{Conclusions}
+We integrated a five-stage CPU, a four-warp SIMT core and sixteen SRAM banks into one clocked system. The CPU can prepare data, launch a preloaded kernel, check its output and restart it with new inputs. The register-transfer-level tests exercise correctness across this whole sequence, including cases where a memory client must wait.
+
+Sharing the buffers reduced total latency even when the GPU spent more time waiting for memory. The matrix job saved 8,197 cycles overall. In the sparse update, eliminating copies changed the fastest choice from scalar execution to GPU execution.
+
+An application with frequent handoffs and a working set that fits in the shared banks can benefit from direct CPU and GPU access. A very short job may still favor the CPU because launching a kernel takes time. The resource decision is also device-dependent. K24 UMA occupied 14.64\% of LUTs, 5.18\% of registers and 3.70\% of block RAM capacity in the routed addition build.
+
+The immediate target is a verified hardware run of the addition firmware. The external observer should see two distinct launches and completions, a clear fault flag and the final CPU pass signature. That evidence would connect the simulated numerical result to physical operation. The next research comparison should measure the same kernels with an overlapping DMA transfer path.
+
+
+\clearpage
+\chapter*{REFERENCES}
+\addcontentsline{toc}{chapter}{REFERENCES}
+\begingroup
+\doublespacing
+\raggedright
+\setlength{\parskip}{0pt}
+\urlstyle{same}
+\hypersetup{urlcolor=black}
+\interlinepenalty=10000
+\clubpenalty=10000
+\widowpenalty=10000
+\entry{fgpu}{Al Kadi, M., Janssen, B., Yudi, J., \& Huebner, M. (2018). General-purpose computing with soft GPUs on FPGAs. \emph{ACM Transactions on Reconfigurable Technology and Systems, 11}(1), Article 5. \url{https://doi.org/10.1145/3173548}}
+\entry{amdahl}{Amdahl, G. M. (1967). Validity of the single processor approach to achieving large scale computing capabilities. In \emph{Proceedings of the April 18--20, 1967, spring joint computer conference} (pp.~483--485). Association for Computing Machinery. \url{https://doi.org/10.1145/1465482.1465560}}
+\entry{bakhoda}{Bakhoda, A., Yuan, G. L., Fung, W. W. L., Wong, H., \& Aamodt, T. M. (2009). Analyzing CUDA workloads using a detailed GPU simulator. In \emph{2009 IEEE International Symposium on Performance Analysis of Systems and Software} (pp.~163--174). IEEE. \url{https://doi.org/10.1109/ISPASS.2009.4919648}}
+\entry{beamer}{Beamer, S., \& Donofrio, D. (2020). Efficiently exploiting low activity factors to accelerate RTL simulation. In \emph{2020 57th ACM/IEEE Design Automation Conference (DAC)} (pp.~1--6). IEEE. \url{https://doi.org/10.1109/DAC18072.2020.9218632}}
+\entry{benz}{Benz, T., Rogenmoser, M., Scheffler, P., Riedel, S., Ottaviano, A., Kurth, A., Hoefler, T., \& Benini, L. (2024). A high-performance, energy-efficient modular DMA engine architecture. \emph{IEEE Transactions on Computers, 73}(1), 263--277. \url{https://doi.org/10.1109/TC.2023.3329930}}
+\entry{rod}{Che, S., Boyer, M., Meng, J., Tarjan, D., Sheaffer, J. W., Lee, S.-H., \& Skadron, K. (2009). Rodinia: A benchmark suite for heterogeneous computing. In \emph{2009 IEEE International Symposium on Workload Characterization (IISWC)} (pp.~44--54). IEEE. \url{https://doi.org/10.1109/iiswc.2009.5306797}}
+\entry{fung}{Fung, W. W. L., Sham, I., Yuan, G., \& Aamodt, T. M. (2007). Dynamic warp formation and scheduling for efficient GPU control flow. In \emph{40th Annual IEEE/ACM International Symposium on Microarchitecture (MICRO 2007)} (pp.~407--420). IEEE. \url{https://doi.org/10.1109/MICRO.2007.30}}
+\entry{rv}{Gautschi, M., Schiavone, P. D., Traber, A., Loi, I., Pullini, A., Rossi, D., Flamand, E., Gürkaynak, F. K., \& Benini, L. (2017). Near-threshold RISC-V core with DSP extensions for scalable IoT endpoint devices. \emph{IEEE Transactions on Very Large Scale Integration (VLSI) Systems, 25}(10), 2700--2713. \url{https://doi.org/10.1109/TVLSI.2017.2654506}}
+\entry{hur}{Hur, J., Song, S., Kwon, D., Baek, E., Kim, J., \& Lee, B. (2021). DifuzzRTL: Differential fuzz testing to find CPU bugs. In \emph{2021 IEEE Symposium on Security and Privacy (SP)} (pp.~1286--1303). IEEE. \url{https://doi.org/10.1109/SP40001.2021.00103}}
+\entry{kuon}{Kuon, I., \& Rose, J. (2007). Measuring the gap between FPGAs and ASICs. \emph{IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, 26}(2), 203--215. \url{https://doi.org/10.1109/TCAD.2006.884574}}
+\entry{laforest}{LaForest, C. E., Li, Z., O'Rourke, T., Liu, M. G., \& Steffan, J. G. (2014). Composing multi-ported memories on FPGAs. \emph{ACM Transactions on Reconfigurable Technology and Systems, 7}(3), Article 16. \url{https://doi.org/10.1145/2629629}}
+\entry{tesla}{Lindholm, E., Nickolls, J., Oberman, S., \& Montrym, J. (2008). NVIDIA Tesla: A unified graphics and computing architecture. \emph{IEEE Micro, 28}(2), 39--55. \url{https://doi.org/10.1109/MM.2008.31}}
+\entry{tatum}{Murray, K. E., \& Betz, V. (2018). Tatum: Parallel timing analysis for faster design cycles and improved optimization. In \emph{2018 International Conference on Field-Programmable Technology (FPT)} (pp.~110--117). IEEE. \url{https://doi.org/10.1109/FPT.2018.00026}}
+\entry{vtr}{Murray, K. E., Petelin, O., Zhong, S., Wang, J. M., Eldafrawy, M., Legault, J.-P., Sha, E., Graham, A. G., Wu, J., Walker, M. J. P., Zeng, H., Patros, P., Luu, J., Kent, K. B., \& Betz, V. (2020). VTR 8: High-performance CAD and customizable FPGA architecture modelling. \emph{ACM Transactions on Reconfigurable Technology and Systems, 13}(2), Article 9. \url{https://doi.org/10.1145/3388617}}
+\entry{poon}{Poon, K. K. W., Wilton, S. J. E., \& Yan, A. (2005). A detailed power model for field-programmable gate arrays. \emph{ACM Transactions on Design Automation of Electronic Systems, 10}(2), 279--302. \url{https://doi.org/10.1145/1059876.1059881}}
+\entry{pullini}{Pullini, A., Rossi, D., Loi, I., Tagliavini, G., \& Benini, L. (2019). Mr.Wolf: An energy-precision scalable parallel ultra low power SoC for IoT edge processing. \emph{IEEE Journal of Solid-State Circuits, 54}(7), 1970--1981. \url{https://doi.org/10.1109/JSSC.2019.2912307}}
+\entry{rogers}{Rogers, T. G., Johnson, D. R., O'Connor, M., \& Keckler, S. W. (2015). A variable warp size architecture. In \emph{Proceedings of the 42nd Annual International Symposium on Computer Architecture} (pp.~489--501). Association for Computing Machinery. \url{https://doi.org/10.1145/2749469.2750410}}
+\entry{sadri}{Sadri, M., Weis, C., Wehn, N., \& Benini, L. (2013). Energy and performance exploration of accelerator coherency port using Xilinx ZYNQ. In \emph{Proceedings of the 10th FPGAworld Conference} (pp.~1--8). Association for Computing Machinery. \url{https://doi.org/10.1145/2513683.2513688}}
+\entry{vortex}{Tine, B., Yalamarthy, K. P., Elsabbagh, F., \& Kim, H. (2021). Vortex: Extending the RISC-V ISA for GPGPU and 3D-graphics. In \emph{MICRO-54: 54th Annual IEEE/ACM International Symposium on Microarchitecture} (pp.~754--766). Association for Computing Machinery. \url{https://doi.org/10.1145/3466752.3480128}}
+\entry{roof}{Williams, S., Waterman, A., \& Patterson, D. (2009). Roofline: An insightful visual performance model for multicore architectures. \emph{Communications of the ACM, 52}(4), 65--76. \url{https://doi.org/10.1145/1498765.1498785}}
+\endgroup
+\end{document}

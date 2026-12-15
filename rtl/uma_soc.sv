@@ -2,7 +2,7 @@ module uma_soc #(
     parameter CPU_IMAGE = "programs/cpu_add.hex",
     parameter GPU_IMAGE = "programs/gpu_add.hex",
     parameter SPLIT = 0,
-    parameter CPU_ONLY = 0
+    parameter CPU_ONLY = 0, parameter DMA=0, parameter BANK_MODE=0
 )(
     input clk, reset,
     output reg busy, done,
@@ -16,7 +16,11 @@ module uma_soc #(
         .rsp_valid(cpu_rsp), .rsp_data(cpu_rdata)
     );
 
-    wire control = cpu_addr == 32'h4000 || cpu_addr == 32'h4004;
+    if ((CPU_ONLY && SPLIT) || (DMA && !SPLIT) || (BANK_MODE!=0 && (CPU_ONLY || SPLIT)) || BANK_MODE<0 || BANK_MODE>2)
+        initial $fatal(1,"Unsupported memory configuration");
+    wire dma_control = DMA && cpu_addr[31:4]==28'h401 && cpu_addr[1:0]==0;
+    wire [31:0] dma_status;
+    wire control = dma_control || cpu_addr == 32'h4000 || cpu_addr == 32'h4004;
     wire ram_ready, ram_rsp;
     wire [31:0] ram_rdata;
     reg control_rsp;
@@ -36,7 +40,7 @@ module uma_soc #(
                 done <= 1;
             end
             if (cpu_valid && control && cpu_ready) begin
-                control_data <= cpu_addr == 32'h4004 ? {30'b0,done,busy} : 0;
+                control_data <= dma_control ? dma_status : cpu_addr == 32'h4004 ? {30'b0,done,busy} : 0;
                 if (cpu_write && cpu_addr == 32'h4000 && cpu_wdata == 1 && !busy) begin
                     busy <= 1;
                     done <= 0;
@@ -46,13 +50,13 @@ module uma_soc #(
     end
 
     wire line_valid, line_write, line_ready, line_rsp;
-    wire [15:0] line_addr, line_mask;
+    wire [15:0] line_addr, line_mask, line_read_mask;
     wire [31:0] line_wdata [0:15], line_rdata [0:15];
     if (!CPU_ONLY) begin : simt
         gpu_top #(.MEMFILE(GPU_IMAGE)) gpu (
             .clk(clk), .rst(reset || !busy), .done(gpu_finished),
             .line_valid(line_valid), .line_write(line_write), .line_ready(line_ready),
-            .line_rsp_valid(line_rsp), .line_addr(line_addr), .line_mask(line_mask),
+            .line_rsp_valid(line_rsp), .line_addr(line_addr), .line_mask(line_mask), .line_read_mask(line_read_mask),
             .line_wdata(line_wdata), .line_rdata(line_rdata)
         );
     end else begin : no_accelerator
@@ -60,7 +64,7 @@ module uma_soc #(
         assign line_valid = 1'b0;
         assign line_write = 1'b0;
         assign line_addr = '0;
-        assign line_mask = '0;
+        assign line_mask = '0; assign line_read_mask = '0;
         for (genvar i = 0; i < 16; i++) assign line_wdata[i] = '0;
     end
     if (CPU_ONLY) begin : scalar_memory
@@ -70,7 +74,8 @@ module uma_soc #(
             .rdata(ram_rdata), .fault(fault)
         );
     end else if (SPLIT) begin : separate_memories
-        split_sram memory (
+        split_sram #(.DMA(DMA)) memory (
+            .command(dma_control && cpu_write && cpu_valid && cpu_ready), .reg_index(cpu_addr[3:2]), .dma_status(dma_status),
             .clk(clk), .reset(reset), .fault(fault),
             .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
             .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
@@ -80,13 +85,13 @@ module uma_soc #(
             .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
         );
     end else begin : unified_memory
-        shared_sram memory (
+        shared_sram #(.BANK_MODE(BANK_MODE)) memory (
             .clk(clk), .reset(reset), .fault(fault),
             .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
             .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
             .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
             .gpu_valid(line_valid && busy), .gpu_write(line_write),
-            .gpu_addr(line_addr), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
+            .gpu_addr(line_addr), .gpu_mask(BANK_MODE==2 && !line_write ? line_read_mask : line_mask), .gpu_wdata(line_wdata),
             .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
         );
     end

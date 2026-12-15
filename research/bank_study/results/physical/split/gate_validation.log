@@ -1,0 +1,29 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 15:41:12 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/job_gate/xsim_script.tcl
+# xsim {job_gate} -testplusarg START=641 -testplusarg CYCLES=646 -testplusarg SCALAR=0 -autoloadwcfg -tclbatch {window.tcl}
+Time resolution is 1 ps
+source window.tcl
+## run all
+GATE_START 641
+$stop called at time : 6605 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/job_gate_tb.sv" Line 27
+## open_saif job.saif
+get_objects: Time (s): cpu = 00:00:40 ; elapsed = 00:00:40 . Memory (MB): peak = 1508.918 ; gain = 0.000 ; free physical = 3561 ; free virtual = 9271
+## log_saif [get_objects -r /job_gate_tb/dut/*]
+## run all
+GATE_END 1287
+$stop called at time : 13065 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/job_gate_tb.sv" Line 32
+## close_saif
+## run all
+GATE_PASS 16 verified outputs, 646 cycles
+$finish called at time : 14545 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/job_gate_tb.sv" Line 36
+## quit
+INFO: xsimkernel Simulation Memory Usage: 363172 KB (Peak: 412560 KB), Simulation CPU Usage: 3180 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 15:41:56 2026...

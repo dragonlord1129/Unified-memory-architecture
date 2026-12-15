@@ -1,0 +1,259 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
+| Date             : Tue Dec 15 15:42:25 2026
+| Host             : dragonlord-Legion-5-15ARH7H running 64-bit Ubuntu 24.04.4 LTS
+| Command          : report_power -verbose -file rtl_activity.rpt
+| Design           : uma_soc
+| Device           : xck24-ubva530-2LV-c
+| Design State     : routed
+| Grade            : commercial
+| Process          : typical
+| Characterization : Production
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Power Report
+
+Table of Contents
+-----------------
+1. Summary
+1.1 On-Chip Components
+1.2 Power Supply Summary
+1.3 Confidence Level
+2. Settings
+2.1 Environment
+2.2 Clock Constraints
+3. Detailed Reports
+3.1 By Hierarchy
+3.2 By Clock Domain
+3.3 By Resource Type
+3.3.1 I/O
+3.3.2 Signals
+3.3.3 CLB Logic
+3.3.4 Block RAM
+
+1. Summary
+----------
+
++--------------------------+---------------------+
+| Total On-Chip Power (W)  | 0.221               |
+| Design Power Budget (W)  | Unspecified*        |
+| Power Budget Margin (W)  | NA                  |
+| Dynamic (W)              | 0.022               |
+| Device Static (W)        | 0.199               |
+| Effective TJA (C/W)      | 2.7                 |
+| Max Ambient (C)          | 84.4                |
+| Junction Temperature (C) | 25.6                |
+| Confidence Level         | High                |
+| Setting File             | ---                 |
+| Simulation Activity File | job.saif            |
+| Design Nets Matched      | 63%   (14276/22630) |
++--------------------------+---------------------+
+* Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
+
+
+1.1 On-Chip Components
+----------------------
+
++--------------------------+-----------+----------+-----------+-----------------+
+| On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
++--------------------------+-----------+----------+-----------+-----------------+
+| Clocks                   |     0.014 |        3 |       --- |             --- |
+| CLB Logic                |     0.003 |    22296 |       --- |             --- |
+|   LUT as Logic           |     0.002 |    10204 |     70560 |           14.46 |
+|   LUT as Distributed RAM |     0.002 |     1064 |     28800 |            3.69 |
+|   Register               |    <0.001 |     7825 |    141120 |            5.54 |
+|   CARRY8                 |    <0.001 |       49 |      8820 |            0.56 |
+|   Others                 |     0.000 |       59 |       --- |             --- |
+|   F7/F8 Muxes            |     0.000 |     1557 |     70560 |            2.21 |
+| Signals                  |     0.003 |    13995 |       --- |             --- |
+| Block RAM                |    <0.001 |        2 |       216 |            0.93 |
+| I/O                      |    <0.001 |        5 |        81 |            6.17 |
+| Static Power             |     0.199 |          |           |                 |
+| Total                    |     0.221 |          |           |                 |
++--------------------------+-----------+----------+-----------+-----------------+
+
+
+1.2 Power Supply Summary
+------------------------
+
++-----------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Source          | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
++-----------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Vccint          |       0.720 |     0.069 |       0.029 |      0.040 |       NA    | Unspecified | NA         |
+| Vccint_io       |       0.850 |     0.027 |       0.000 |      0.027 |       NA    | Unspecified | NA         |
+| Vccbram         |       0.850 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
+| Vccaux          |       1.800 |     0.048 |       0.000 |      0.048 |       NA    | Unspecified | NA         |
+| Vccaux_io       |       1.800 |     0.026 |       0.000 |      0.025 |       NA    | Unspecified | NA         |
+| Vcco33          |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco25          |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco18          |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco15          |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco135         |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco12          |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco10          |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccadc          |       1.800 |     0.008 |       0.000 |      0.008 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP     |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTLP     |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVCC    |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSINTFP_DDR |       0.850 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSPLL       |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VPS_MGTRAVTT    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSDDR_504  |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSAUX       |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSBATT      |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSDDR_PLL   |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO0_500  |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO1_501  |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO2_502  |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCCO_PSIO3_503  |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| VCC_PSADC       |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
++-----------------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+
+
+1.3 Confidence Level
+--------------------
+
++-----------------------------+------------+------------------------------------------------+--------+
+| User Input Data             | Confidence | Details                                        | Action |
++-----------------------------+------------+------------------------------------------------+--------+
+| Design implementation state | High       | Design is routed                               |        |
+| Clock nodes activity        | High       | User specified more than 95% of clocks         |        |
+| I/O nodes activity          | High       | User specified more than 95% of inputs         |        |
+| Internal nodes activity     | High       | User specified more than 25% of internal nodes |        |
+| Device models               | High       | Device models are Production                   |        |
+|                             |            |                                                |        |
+| Overall confidence level    | High       |                                                |        |
++-----------------------------+------------+------------------------------------------------+--------+
+
+
+2. Settings
+-----------
+
+2.1 Environment
+---------------
+
++-----------------------+--------------------------+
+| Ambient Temp (C)      | 25.0                     |
+| ThetaJA (C/W)         | 2.7                      |
+| Airflow (LFM)         | 250                      |
+| Heat Sink             | medium (Medium Profile)  |
+| ThetaSA (C/W)         | 8.8                      |
+| Board Selection       | medium (10"x10")         |
+| # of Board Layers     | 12to15 (12 to 15 Layers) |
+| Board Temperature (C) | 25.0                     |
++-----------------------+--------------------------+
+
+
+2.2 Clock Constraints
+---------------------
+
++---------+--------+-----------------+
+| Clock   | Domain | Constraint (ns) |
++---------+--------+-----------------+
+| sys_clk | clk    |            10.0 |
++---------+--------+-----------------+
+
+
+3. Detailed Reports
+-------------------
+
+3.1 By Hierarchy
+----------------
+
++----------------------------+-----------+
+| Name                       | Power (W) |
++----------------------------+-----------+
+| uma_soc                    |     0.022 |
+|   cpu                      |     0.005 |
+|     decode                 |     0.001 |
+|     execute                |     0.003 |
+|   separate_memories.memory |     0.004 |
+|     accelerator            |     0.004 |
+|   simt.gpu                 |     0.011 |
+|     u_mem_sched            |     0.006 |
+|     u_regfile              |     0.005 |
++----------------------------+-----------+
+
+
+3.2 By Clock Domain
+-------------------
+
++----------------------+-----------+-----------------+--------+-------------------------+---------------+------------+----------+-------------+--------+
+| Name                 | Power (W) | Frequency (MHz) | Buffer | Clock Buffer Enable (%) | Enable Signal | Bel Fanout | Sites    | Fanout/Site | Type   |
++----------------------+-----------+-----------------+--------+-------------------------+---------------+------------+----------+-------------+--------+
+| clk                  |     0.014 |          100.00 | N/A    |                     N/A | N/A           |       8934 |     1999 |        4.47 | N/A    |
+|   clk                |     0.000 |          100.00 | N/A    |                     N/A | N/A           |          1 |        1 |        1.00 | N/A    |
+|   clk_IBUF_BUFG      |     0.014 |          100.00 | BUFG   |                  100.00 | VCC_2         |       8931 |     1996 |        4.47 | N/A    |
+|   clk_IBUF_BUFG_inst |    <0.001 |          100.00 | BUFG   |                  100.00 | VCC_2         |       8931 |     1996 |        4.47 | Global |
+|   clk_IBUF_inst/O    |    <0.001 |          100.00 | N/A    |                     N/A | N/A           |          1 |        1 |        1.00 | N/A    |
+|   clk_IBUF_inst/OUT  |     0.000 |          100.00 | N/A    |                     N/A | N/A           |          1 |        1 |        1.00 | N/A    |
++----------------------+-----------+-----------------+--------+-------------------------+---------------+------------+----------+-------------+--------+
+
+
+3.3 By Resource Type
+--------------------
+
+3.3.1 I/O
+---------
+
++-------+-----------+----------+--------------+----------------+------------+-------------+------------+-----------------+----------+--------------+------------+------------------+------------+-------------+---------------------+-----------+-------------------+------------------+------------------+------------------+------------------+-----------------+---------------+------------+-------------------+----------------------+-----------------------+
+| Name  | Power (W) | I/O Type | I/O Standard | Drive Strength | Input Pins | Output Pins | Bidir Pins | IO LOGIC SERDES | IO DELAY | IBUF LOW PWR | Input Term | Output Impedance | Clock Name | Clock (MHz) | Signal Rate (Mtr/s) | Data Rate | Output Enable (%) | Term Disable (%) | IBUF Disable (%) | Output Load (pF) | VCCINT_XP5IO (W) | VCCINT_HPIO (W) | Vccaux_io (W) | Vccint (W) | Vcco On-chip  (W) | External Termination | Vcco   Off-chip   (W) |
++-------+-----------+----------+--------------+----------------+------------+-------------+------------+-----------------+----------+--------------+------------+------------------+------------+-------------+---------------------+-----------+-------------------+------------------+------------------+------------------+------------------+-----------------+---------------+------------+-------------------+----------------------+-----------------------+
+| busy  |    <0.001 | HP       | LVCMOS18     |          12.00 |          0 |           1 |          0 | No              | Off      | No           | NONE       | RDRV_NONE_NONE   | sys_clk    |      100.00 |                0.31 | SDR       |            100.00 |             0.00 |             0.00 |             0.00 |            0.000 |           0.000 |        <0.001 |      0.000 |            <0.001 | NONE                 |                 0.000 |
+| done  |    <0.001 | HP       | LVCMOS18     |          12.00 |          0 |           1 |          0 | No              | Off      | No           | NONE       | RDRV_NONE_NONE   | sys_clk    |      100.00 |                0.15 | SDR       |            100.00 |             0.00 |             0.00 |             0.00 |            0.000 |           0.000 |        <0.001 |      0.000 |            <0.001 | NONE                 |                 0.000 |
+| fault |    <0.001 | HP       | LVCMOS18     |          12.00 |          0 |           1 |          0 | No              | Off      | No           | NONE       | RDRV_NONE_NONE   | sys_clk    |      100.00 |                0.00 | SDR       |            100.00 |             0.00 |             0.00 |             0.00 |            0.000 |           0.000 |        <0.001 |      0.000 |             0.000 | NONE                 |                 0.000 |
+| clk   |    <0.001 | HP       | LVCMOS18     |            N/A |          1 |           0 |          0 | No              | Off      | No           | RTT_NONE   | NONE             | sys_clk    |      100.00 |              200.00 | Clock     |              0.00 |             0.00 |             0.00 |             0.00 |            0.000 |           0.000 |         0.000 |      0.000 |            <0.001 | NONE                 |                 0.000 |
+| reset |    <0.001 | HP       | LVCMOS18     |            N/A |          1 |           0 |          0 | No              | Off      | No           | RTT_NONE   | NONE             | sys_clk    |      100.00 |                0.00 | SDR       |              0.00 |             0.00 |             0.00 |             0.00 |            0.000 |           0.000 |         0.000 |      0.000 |             0.000 | NONE                 |                 0.000 |
++-------+-----------+----------+--------------+----------------+------------+-------------+------------+-----------------+----------+--------------+------------+------------------+------------+-------------+---------------------+-----------+-------------------+------------------+------------------+------------------+------------------+-----------------+---------------+------------+-------------------+----------------------+-----------------------+
+
+
+3.3.2 Signals
+-------------
+
++----------------------------------------------------------+-----------+---------------------+----------+----------+--------------+---------+------------+
+| Name                                                     | Power (W) | Signal Rate (Mtr/s) | % High   | Fanout   | Slice Fanout | Clock   | Logic Type |
++----------------------------------------------------------+-----------+---------------------+----------+----------+--------------+---------+------------+
+| cpu/execute/advance                                      |    <0.001 |               32.51 |    75.23 |      334 |           67 | sys_clk | FF LUT     |
+| cpu/fetch/PC/D[0]                                        |    <0.001 |               66.72 |    49.69 |       49 |           17 | sys_clk | N/A        |
+| cpu/fetch/RD_M_R_reg[1]                                  |    <0.001 |               43.96 |    51.08 |       32 |           23 | sys_clk | N/A        |
+| cpu/execute/addr_out_reg[4]_0                            |    <0.001 |                7.89 |    18.89 |      128 |           16 | sys_clk | N/A        |
+| cpu/memory/RD1_D_R[31]_i_3_n_0                           |    <0.001 |               34.87 |    73.25 |       32 |           23 | sys_clk | N/A        |
+| cpu/execute/addr_out_reg[4]                              |    <0.001 |                7.89 |    18.89 |      128 |           16 | sys_clk | N/A        |
+| cpu/fetch/PC/D[1]                                        |    <0.001 |               33.28 |    48.14 |       48 |           17 | sys_clk | N/A        |
+| separate_memories.memory/accelerator/ALUResultE_R_reg[0] |    <0.001 |               30.65 |    25.23 |       33 |           13 | sys_clk | N/A        |
+| cpu/execute/addr_out_reg[4]_4                            |    <0.001 |                7.89 |    18.89 |      128 |           16 | sys_clk | N/A        |
+| cpu/memory/RD1_D_R[31]_i_2_n_0                           |    <0.001 |               40.05 |    35.51 |       32 |           23 | sys_clk | N/A        |
++----------------------------------------------------------+-----------+---------------------+----------+----------+--------------+---------+------------+
+
+
+3.3.3 CLB Logic
+---------------
+
++----------------------------------------------------+-----------+------+-------------+---------------+---------------------+----------+
+| Name                                               | Power (W) | Type | Clock (MHz) | Clock Name    | Signal Rate (Mtr/s) | % High   |
++----------------------------------------------------+-----------+------+-------------+---------------+---------------------+----------+
+| cpu/fetch/PC/InstrF_reg[5]_i_2                     |    <0.001 | LUT  |         N/A | Async         |               46.42 |    52.27 |
+| cpu/decode/registerFile/x_reg_r1_0_31_0_13/RAMG_D1 |    <0.001 | RAM  |      100.00 | clk_IBUF_BUFG |               29.41 |    24.77 |
+| cpu/fetch/PC/InstrF_reg[5]_i_3                     |    <0.001 | LUT  |         N/A | Async         |               38.04 |    38.89 |
+| cpu/fetch/PC/InstrF_reg[24]_i_3                    |    <0.001 | LUT  |         N/A | Async         |               36.53 |    26.65 |
+| cpu/fetch/PC/InstrF_reg[22]_i_3                    |    <0.001 | LUT  |         N/A | Async         |               36.77 |    38.70 |
+| cpu/fetch/PC/InstrF_reg[6]_i_3                     |    <0.001 | LUT  |         N/A | Async         |               27.42 |    28.67 |
+| cpu/fetch/PC/InstrF_reg[30]_i_3                    |    <0.001 | LUT  |         N/A | Async         |               28.31 |    22.69 |
+| cpu/fetch/PC/InstrF_reg[27]_i_2                    |    <0.001 | LUT  |         N/A | Async         |               27.66 |    20.38 |
+| cpu/fetch/PC/InstrF_reg[30]_i_2                    |    <0.001 | LUT  |         N/A | Async         |               22.06 |    17.86 |
+| cpu/decode/registerFile/x_reg_r1_0_31_0_13/RAMB    |    <0.001 | RAM  |      100.00 | clk_IBUF_BUFG |               11.15 |    33.44 |
++----------------------------------------------------+-----------+------+-------------+---------------+---------------------+----------+
+
+
+3.3.4 Block RAM
+---------------
+
++------------------------------------------------+-----------+--------+-------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+
+| Name                                           | Power (W) | Mode   | Signal Rate | Clock Name A  | Clock A (MHz) | Enable Rate A (%) | Read Width A | Write Width A | Write Mode A | Write Rate A (%) | Clock Name B  | Clock B (MHz) | Enable Rate B (%) | Read Width B | Write Width B | Write Mode B | Write Rate B (%) |
++------------------------------------------------+-----------+--------+-------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+
+| separate_memories.memory/host/words_reg_bram_0 |    <0.001 | RAMB36 |        2.37 | clk_IBUF_BUFG |        100.00 |              2.63 |           18 |            18 | READ_FIRST   |             7.59 | clk_IBUF_BUFG |        100.00 |              4.95 |           18 |            18 | WRITE_FIRST  |             0.00 |
+| separate_memories.memory/host/words_reg_bram_1 |    <0.001 | RAMB36 |        0.00 | clk_IBUF_BUFG |        100.00 |              2.63 |           18 |            18 | READ_FIRST   |             7.59 | clk_IBUF_BUFG |        100.00 |              4.95 |           18 |            18 | WRITE_FIRST  |             0.00 |
++------------------------------------------------+-----------+--------+-------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+---------------+---------------+-------------------+--------------+---------------+--------------+------------------+
+
+

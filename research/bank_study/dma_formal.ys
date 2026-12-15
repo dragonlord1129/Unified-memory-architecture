@@ -1,0 +1,3 @@
+read_verilog -formal -sv rtl/copy_dma.sv tests/copy_dma_formal.sv
+prep -top copy_dma_formal -flatten
+sat -seq 12 -set-assumes -prove-asserts -verify

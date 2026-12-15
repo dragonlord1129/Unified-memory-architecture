@@ -25,6 +25,7 @@ module memory_scheduler #(
     output reg [LINE_WORDS-1:0]      addr_out,
     output reg [31:0]                sw_line_out [0:LINE_WORDS-1],
     output reg [LINE_WORDS-1:0]       sw_word_mask,
+    output reg [LINE_WORDS-1:0] read_word_mask,
 
     output reg [1:0]                 lw_warp_id,
     output reg                        lw_ready
@@ -181,6 +182,7 @@ module memory_scheduler #(
             lw_destination_out <= {OFFSET_BITS{1'b0}};
             lane_serviced      <= {LINE_WORDS{1'b0}};
             block_members      <= {LINE_WORDS{1'b0}};
+            read_word_mask <= 0;
             sw_word_mask       <= {LINE_WORDS{1'b0}};
 
             for (i_fsm = 0; i_fsm < LINE_WORDS; i_fsm = i_fsm + 1) begin
@@ -323,9 +325,10 @@ module memory_scheduler #(
                     integer l;
 
                     reg [LINE_WORDS-OFFSET_BITS-1:0] target_seg;
-                    reg [LINE_WORDS-1:0] members;
+                    reg [LINE_WORDS-1:0] members, offsets;
 
 
+                    offsets = 0;
                     found_leader = 1'b0;
                     leader       = 0;
                     members      = {LINE_WORDS{1'b0}};
@@ -382,6 +385,7 @@ module memory_scheduler #(
                                  [LINE_WORDS-1:OFFSET_BITS] == target_seg)) begin
 
                                 members[l] = 1'b1;
+                                offsets[current_addr[l][OFFSET_BITS-1:0]] = 1'b1;
 
                             end
                         end
@@ -392,6 +396,7 @@ module memory_scheduler #(
                         };
 
                         mem_write <= !request_reg;
+                        read_word_mask <= offsets;
                         block_members <= members;
                         lane_serviced <= lane_serviced | members;
 

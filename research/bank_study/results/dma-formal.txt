@@ -1,0 +1,3 @@
+SAT proof finished - no model found: SUCCESS!
+End of script. Logfile hash: 215be543b5, CPU: user 201.98s system 0.32s, MEM: 400.88 MB peak
+Yosys 0.33 (git sha1 2584903a060)

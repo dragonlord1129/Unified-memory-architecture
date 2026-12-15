@@ -1,0 +1,7 @@
+demo,launch,busy_cycles,cpu_hold,cpu_status_read,issue,alu_wb,load_wb,mem_enqueue,cpu_ram_grant,line_read,line_write,line_wait,warp_0_issues,warp_1_issues,warp_2_issues,warp_3_issues,Idle,Select warp,Check request,Select line,Await grant,Capture response,Complete,Pack store
+add,1,41,16,4,4,1,2,3,4,2,1,1,4,0,0,0,18,3,3,6,4,3,3,1
+add,2,41,16,4,4,1,2,3,4,2,1,1,4,0,0,0,18,3,3,6,4,3,3,1
+dot,1,41,16,4,4,1,2,3,4,2,1,1,4,0,0,0,18,3,3,6,4,3,3,1
+dot,2,41,16,4,4,1,2,3,4,2,1,1,4,0,0,0,18,3,3,6,4,3,3,1
+mul,1,978,393,98,224,128,80,96,98,80,16,153,56,56,56,56,137,96,96,192,249,96,96,16
+mul,2,978,393,98,224,128,80,96,98,80,16,153,56,56,56,56,137,96,96,192,249,96,96,16

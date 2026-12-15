@@ -1,0 +1,15 @@
+digraph system {
+  graph [rankdir=LR, bgcolor="white", pad=0.18, nodesep=0.38, ranksep=0.65, fontname="DejaVu Sans"];
+  node [shape=box, style="rounded,filled", color="#375772", fillcolor="#eaf2f7", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.09"];
+  edge [fontname="DejaVu Sans", fontsize=10,color="#486178",fontcolor="#213747"];
+  host [label="RV32I host\nFetch → Decode → Execute\n→ Memory → Writeback"];
+  regs [label="MMIO\nSTART · STATUS"];
+  gpu [label="SIMT core\n4 warps × 16 lanes"];
+  coal [label="Memory scheduler\nSelect line → gather offsets\n→ issue → scatter / complete"];
+  arb [label="Shared SRAM controller\nOne global grant or\ntwo disjoint grants",fillcolor="#ccebe5"];
+  ram [label="16 single-port banks\n256 × 32 bits per bank",fillcolor="#dfecdf"];
+  host -> regs [label="launch / poll"]; regs -> gpu [label="run"]; gpu -> regs [label="done",constraint=false];
+  gpu -> coal [label="lane addresses\nand mask"]; host -> arb [label="32-bit word\nbyte address"];
+  coal -> arb [label="aligned line\nword enables"]; arb -> ram [label="row + R/W\nper bank"]; ram -> arb [label="read words",constraint=false];
+  arb -> host [label="word response",constraint=false]; arb -> coal [label="line response",constraint=false];
+}

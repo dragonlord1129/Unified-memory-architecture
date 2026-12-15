@@ -1,0 +1,37 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 12:34:56 MST 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Tue Dec 15 07:26:31 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/window/xsim_script.tcl
+# xsim {window} -testplusarg FIRST=32 -testplusarg WORDS=16 -autoloadwcfg -tclbatch {window.tcl}
+Time resolution is 1 ps
+source window.tcl
+## run all
+POWER_MARK 1 6440000
+$stop called at time : 6440 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power_window.sv" Line 16
+## open_saif job.saif
+## set roots [get_scopes /*power_window*]
+## set dut [lindex $roots 0]/run_case/dut
+## set signals [get_objects -r $dut/*]
+## if {![llength $signals]} {error "No DUT signals found in $roots"}
+## set scopefile [open scope.txt w]
+## puts $scopefile [string trimleft $dut /]
+## close $scopefile
+## log_saif $signals
+## run all
+POWER_MARK 2 9380000
+$stop called at time : 9380 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power_window.sv" Line 16
+## close_saif
+## run all
+BENCH 294 16 0 0 0 0 0 0 0 0 0 0
+STUDY 0 0 0 0 0 0 0 0 0 0
+DETAIL 641 -1 0 148 0 0 49 49 0 0 0
+$finish called at time : 10855 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/benchmark_tb.sv" Line 149
+## quit
+INFO: xsimkernel Simulation Memory Usage: 306940 KB (Peak: 337608 KB), Simulation CPU Usage: 860 ms
+INFO: [Common 17-206] Exiting xsim at Tue Dec 15 07:26:33 2026...

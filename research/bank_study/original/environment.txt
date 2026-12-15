@@ -1,0 +1,11 @@
+5105a1515343000a6b0c2afe7d60a3538d11480d
+ M README.md
+?? report/progress/
+?? research/activity/
+?? research/bank_study/
+Linux 6.8.0-139-generic x86_64
+Python 3.12.3
+Verilator 5.020 2024-01-01 rev (Debian 5.020-1)
+Icarus Verilog version 12.0 (stable) ()
+vivado v2025.2 (64-bit)
+Tool Version Limit: 2025.11

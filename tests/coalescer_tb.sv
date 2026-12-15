@@ -5,7 +5,7 @@ module coalescer_tb;
     reg [31:0] sw_out [0:15], lw_line_in [0:15];
     reg [3:0] request = 7;
     wire [31:0] lw_out [0:15], sw_line_out [0:15];
-    wire [15:0] addr_out, sw_word_mask;
+    wire [15:0] addr_out, sw_word_mask, read_word_mask;
     wire line_valid, mem_write, mem_done, lw_ready;
     wire [1:0] warp_id_to_ws;
     wire [3:0] lw_destination_out;
@@ -14,13 +14,14 @@ module coalescer_tb;
         .warp_id_from_ws(2'd2), .lw_destination(4'd9), .lw_line_in(lw_line_in),
         .line_valid(line_valid), .line_ready(line_ready), .line_rsp_valid(line_rsp_valid),
         .lw_out(lw_out), .sw_line_out(sw_line_out), .addr_out(addr_out),
-        .sw_word_mask(sw_word_mask), .mem_write(mem_write), .mem_done(mem_done),
+        .read_word_mask(read_word_mask), .sw_word_mask(sw_word_mask), .mem_write(mem_write), .mem_done(mem_done),
         .lw_ready(lw_ready), .lw_destination_out(lw_destination_out), .warp_id_to_ws(warp_id_to_ws));
     task serve(input [15:0] base, mask);
         do @(negedge clk); while (!line_valid);
         repeat (4) begin
             if (!line_valid || addr_out !== base || mem_write !== (request == 7))
                 $fatal(1, "Unstable request");
+            if (!mem_write && read_word_mask !== mask) $fatal(1, "Load mask");
             if (mem_write && sw_word_mask !== mask) $fatal(1, "Store mask");
             if (mem_write && base == 0 && (sw_line_out[1] !== 70 || sw_line_out[14] !== 77))
                 $fatal(1, "Store payload");
@@ -44,16 +45,19 @@ module coalescer_tb;
         rst = 0;
         addr_in[0] = 1; addr_in[2] = 19; addr_in[7] = 14;
         for (integer i=0; i<16; i++) sw_out[i] = 70+i;
-        for (integer op=7; op>=6; op--) begin
+        for (integer sample=0; sample<3; sample++) begin
+            integer op;
+            op = sample==0 ? 7 : 6;
+            if (sample==2) addr_in[7]=1;
             request = op; mem_req = 1;
             @(negedge clk);
             mem_req = 0;
-            serve(0, 16'h4002);
+            serve(0, sample==2 ? 16'h0002 : 16'h4002);
             serve(16, 16'h0008);
             do @(negedge clk); while (!mem_done);
             if (warp_id_to_ws !== 2 || lw_ready !== (op == 6)) $fatal(1, "Completion metadata");
             if (lw_ready && (lw_destination_out !== 9 || lw_out[0] !== 101 ||
-                lw_out[2] !== 119 || lw_out[7] !== 114)) $fatal(1, "Load scatter");
+                lw_out[2] !== 119 || lw_out[7] !== (sample==2 ? 101 : 114))) $fatal(1, "Load scatter");
         end
         $display("PASS sparse two-line GPU requests under backpressure");
         $finish;

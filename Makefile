@@ -36,3 +36,33 @@ uvm:
 
 .PHONY: verify
 verify: lint test uvm
+
+STUDY := research/bank_study
+.PHONY: research-memory-test research-baseline research-polling research-smoke research-dma research-ablation research-contention research-reuse research-alignment research-full research-plots
+research-memory-test:
+	@mkdir -p build/bank_study
+	iverilog -g2012 -s copy_dma_tb -o build/bank_study/dma_test rtl/copy_dma.sv tests/copy_dma_tb.sv
+	vvp build/bank_study/dma_test
+	iverilog -g2012 -s split_dma_concurrency_tb -o build/bank_study/split_dma_test rtl/copy_dma.sv rtl/split_sram.sv rtl/scalar_sram.sv rtl/shared_sram.sv tests/split_dma_concurrency_tb.sv
+	vvp build/bank_study/split_dma_test
+	@set -e; for mode in 1 2; do for words in 1024 2048 4096 8192 16384; do \
+	  iverilog -g2012 -s bank_concurrency_tb -Pbank_concurrency_tb.MODE=$$mode -Pbank_concurrency_tb.WORDS=$$words -o build/bank_study/bank_test rtl/shared_sram.sv tests/bank_concurrency_tb.sv; \
+	  for seed in 17 1729 8041; do vvp build/bank_study/bank_test +SEED=$$seed; done; done; done
+research-baseline research-polling research-smoke research-dma research-ablation research-contention research-reuse research-alignment research-full:
+	python3 $(STUDY)/run.py $(@:research-%=%)
+research-plots:
+	python3 $(STUDY)/analysis.py
+.PHONY: research-residency research-arbitration research-scalability
+research-residency:
+	python3 $(STUDY)/residency.py
+research-arbitration research-scalability: research-memory-test
+.PHONY: research-controller-traffic
+research-controller-traffic:
+	python3 $(STUDY)/traffic.py
+.PHONY: research-arithmetic research-dma-formal research-check
+research-arithmetic:
+	python3 $(STUDY)/arithmetic.py
+research-dma-formal:
+	yosys -s $(STUDY)/dma_formal.ys
+research-check:
+	python3 $(STUDY)/check_results.py
