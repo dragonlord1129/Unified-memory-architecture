@@ -1,0 +1,6 @@
+INFO: [XSIM 43-3452] SDF backannotation was successful for SDF file "timing.sdf", for root module "/gate_tb/dut".
+GATE_START 642
+GATE_END 702
+GATE_PASS 16 verified addition results and 60 marker-to-marker cycles
+GATE_TRACE_PASS 16 oracle results, observed busy/done/fault and 60 marker-to-marker clocks
+Timing violations detected: 0

@@ -2,6 +2,45 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+## Matched RTL benchmarks
+
+Sharing SRAM saved **1,602 execution cycles** on a 16 × 16 matrix multiplication. The CPU and GPU used the same buffers, so the system avoided copying inputs to the GPU and copying results back. Reusing those buffers for 32 launches saved the same 1,602 cycles across the batch. The speedup fell from **1.375× to 1.012×** as computation took up more of the run.
+
+![Global UMA speedup over serialized Split+DMA for five workloads, measured over execution and over the full run](results/benchmarks/uma-vs-dma.png)
+
+Each cell below gives **execution / end-to-end cycles**. Execution includes launch, status polling and any required transfers. The full run also includes CPU initialization and verified readback. Speedup divides serialized Split+DMA cycles by Global UMA cycles for the same interval.
+
+| Workload | Global UMA | Split+DMA | Speedup |
+|---|---:|---:|---:|
+| 16 × 16 matrix, 1 launch | 4,267 / 16,578 | 5,869 / 18,180 | 1.375× / 1.097× |
+| 16 × 16 matrix, 32 launches | 136,611 / 148,922 | 138,213 / 150,524 | 1.012× / 1.011× |
+| Four-tap FIR, 512 outputs | 2,783 / 20,818 | 4,911 / 22,946 | 1.765× / 1.102× |
+| 3 × 3 cross-correlation, 512 outputs | 5,842 / 25,203 | 8,173 / 27,534 | 1.399× / 1.092× |
+| Stride-2, 512 updates | 1,054 / 30,258 | 6,233 / 35,437 | 5.914× / 1.171× |
+
+Global grants one requester at a time. Precise can grant CPU and GPU requests together when they touch different banks. Both took the same time on the status-only cases above. With four mixed operations per poll, the 512-output FIR took 2,956 cycles on Precise and 2,854 on Global.
+
+[22 paired comparisons](results/benchmarks/comparison.csv) · [66 measured runs](results/benchmarks/cycles.csv) · [1,083 checked cases](results/benchmarks/full.csv). These datasets overlap.
+
+## Kria K24 timing and readback
+
+All four routed 100 MHz builds passed maximum-delay SDF simulation in Vivado 2025.2. Each verified **16 of 16 addition results with zero timing violations**. The cycle counts below span the firmware markers for this addition test. Follow a mode name to inspect its verdict.
+
+| 100 MHz route | LUTs | BRAM tiles | Setup slack (ns) | Hold slack (ns) | Cycles |
+|---|---:|---:|---:|---:|---:|
+| [Global UMA](results/verification/uma_100mhz.txt) | 10,295 | 8 | +3.355 | +0.013 | 60 |
+| [Precise UMA](results/verification/precise_100mhz.txt) | 10,383 | 8 | +3.691 | +0.011 | 60 |
+| [Split+DMA, automatic](results/verification/dma_100mhz.txt) | 12,391 | 2 | +2.860 | +0.014 | 219 |
+| [Split+DMA, forced BRAM](results/verification/split_sram_bram_100mhz.txt) | 10,798 | 10 | +3.626 | +0.012 | 219 |
+
+Precise used **88 more LUTs** than Global. The forced-BRAM DMA route used 1,593 fewer LUTs and eight more BRAM tiles than automatic mapping. Placement also differed. Earlier automatic placements produced unknown data despite clean timing checks, so the passing result applies to the tested placement and workload.
+
+Precise also passed [readback at 6.330 ns](results/verification/precise_6330ps.txt) (**157.978 MHz**, +0.021 ns setup slack). The two faster [sweep points](results/verification/sweep.csv) failed static timing. These are internal-clock and post-route simulation results. Board I/O and on-device operation remain unverified.
+
+[Matched route measurements](results/verification/k24.csv) cover the revised experimental builds, including reset inference and placement changes. This results update leaves the published RTL and build scripts at their earlier revision. The older studies below use different builds or polling policies.
+
+## Architecture and earlier studies
+
 [Learn the architecture through 21 diagrams, a worked addition and self-check questions.](report/architecture/README.md)
 
 [Read the architecture results report, including benchmark graphs, FPGA costs and comparisons with FGPU and Vortex.](research/architecture-results.md)
@@ -20,12 +59,12 @@ The same scalar pipeline now runs each workload in three configurations: unified
 |---|---:|---:|---:|---:|
 | 16 × 16 tiled matrix multiplication | 85,863 | 13,498 | 5,301 | 16.20× |
 | 512-output four-tap FIR | 43,528 | 15,165 | 2,927 | 14.87× |
-| 512-output 3 × 3 convolution | 98,952 | 19,449 | 6,152 | 16.08× |
+| 512-output 3 × 3 cross-correlation | 98,952 | 19,449 | 6,152 | 16.08× |
 | 512 strided updates | 8,712 | 31,782 | 1,157 | 7.53× |
 
 For addition, scalar execution wins at one through three logical elements; UMA wins at four. UMA also beats the CPU-copy accelerator at the smallest tested size of one. [Experiment setup, raw counters, physical results and reproduction instructions](research/README.md)
 
-The revised Zynq-7000 implementation closes at 105 MHz. On Kria K24 the routed UMA addition build passes at 157 MHz and fails at 158 MHz on the same placement and routing. At equal 16 KiB capacity, UMA uses 1,008 fewer LUTs and 515 fewer registers than split SRAM with CPU copying, and consumes six more BRAM tiles. [Routed area, timing and DRC reports](research/README.md#routed-area-and-clock-limits)
+In the earlier study, the Zynq-7000 implementation closes at 105 MHz. On Kria K24 the routed UMA addition build passes at 157 MHz and fails at 158 MHz on the same placement and routing. At equal 16 KiB capacity, UMA uses 1,008 fewer LUTs and 515 fewer registers than split SRAM with CPU copying, and consumes six more BRAM tiles. [Routed area, timing and DRC reports](research/README.md#routed-area-and-clock-limits)
 
 For the 16-element addition at 50 MHz, an 820 ns trace from the routed functional netlist gives a Vivado estimate of 26 mW dynamic and 131 mW total on-chip, or approximately 1,330 and 6,710 pJ per addition, respectively. The SAIF matched 60% of routed nets. [Power methodology and report](research/README.md#power-from-the-routed-netlist)
 
@@ -173,7 +212,7 @@ gtkwave "report/waveforms/${k}.vcd"
 
 ## Original FPGA synthesis and routed timing
 
-Run `make fpga` with Vivado on PATH. On this machine use `make fpga VIVADO=/home/dragonlord/2025.2/Vivado/bin/vivado`. Set `PART` and `CLOCK_MHZ` to override the reference device and clock. The flow builds the default addition firmware, writes synthesis and routed checkpoints under `build/fpga`, and checks internal setup and hold slack.
+Run `make fpga` with Vivado on PATH. For a custom installation use `make fpga VIVADO=<path-to-vivado>/bin/vivado`. Set `PART` and `CLOCK_MHZ` to override the reference device and clock. The flow builds the default addition firmware, writes synthesis and routed checkpoints under `build/fpga`, and checks internal setup and hold slack.
 
 Vivado 2025.2 fully routed 16,926 nets on the XC7Z020-CLG400-1 at 50 MHz. Worst setup slack was +0.838 ns and worst hold slack was +0.020 ns. The design used 11,405 LUTs, 6,749 registers, and 16 RAMB18E1 primitives. The longest setup path was inside the GPU memory scheduler, from the queue pointer to the write-enable logic for store line data.
 
@@ -219,7 +258,7 @@ To inspect either circuit at full detail, run `make fpga PART=xck24-ubva530-2LV-
 
 ## Whole-system UVM regression
 
-Run `make verify XSIM_BIN=/home/dragonlord/2025.2/Vivado/bin` on this machine. This runs Verilator lint, the six Icarus tests and the XSim UVM 1.2 regression. With Vivado tools on PATH, use `make verify`. For UVM alone use `make uvm`. Set `UVM_SEED` to reproduce a different pair of input matrices per kernel (default 1729). Logs are written under `build/uvm/`.
+Run `make verify XSIM_BIN=<path-to-vivado>/bin` after replacing the placeholder. This runs Verilator lint, the six Icarus tests and the XSim UVM 1.2 regression. With Vivado tools on PATH, use `make verify`. For UVM alone use `make uvm`. Set `UVM_SEED` to reproduce a different pair of input matrices per kernel (default 1729). Logs are written under `build/uvm/`.
 
 The UVM test drives reset. CPU firmware supplies the memory and launch traffic. A passive monitor observes accepted CPU word and GPU line transactions, responses, and status. The scoreboard reconstructs SRAM contents from writes, computes expected results from the CPU's observed input buffers, and compares the GPU's masked stores and the CPU's subsequent loads. It also checks response ownership, launch and completion order, busy polling, and a fresh set of 48 initialization stores before each launch.
 

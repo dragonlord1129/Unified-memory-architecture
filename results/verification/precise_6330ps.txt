@@ -1,0 +1,5 @@
+GATE_START 642
+GATE_END 702
+GATE_PASS 16 verified addition results and 60 marker-to-marker cycles
+GATE_TRACE_PASS 16 oracle results, observed busy/done/fault and 60 marker-to-marker clocks
+Timing violations detected: 0

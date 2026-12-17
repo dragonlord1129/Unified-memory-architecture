@@ -1,0 +1,8 @@
+K24 dma, max SDF, 100 MHz, observed clock period 10000 ps
+Checkpoint SHA256 00662755d32f44cdc17f62eca8f12d7fc49a564c25be13e778a20a751f0c92cb
+INFO: [XSIM 43-3452] SDF backannotation was successful for SDF file "timing.sdf", for root module "/gate_tb/dut".
+GATE_START 641
+GATE_END 860
+GATE_PASS 16 verified addition results and 219 marker-to-marker cycles
+GATE_TRACE_PASS 16 oracle results, observed busy/done/fault and 219 marker-to-marker clocks
+Timing violations detected: 0
