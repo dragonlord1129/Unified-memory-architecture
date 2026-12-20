@@ -66,3 +66,54 @@ research-dma-formal:
 	yosys -s $(STUDY)/dma_formal.ys
 research-check:
 	python3 $(STUDY)/check_results.py
+
+.PHONY: esl-timing esl-gate
+MODES ?= precise
+esl-timing:
+	VIVADO="$(VIVADO)" PHYSICAL_DIR="$(CURDIR)/results/timing" bash $(STUDY)/physical.sh $(MODES)
+	python3 $(STUDY)/check_timing.py $(addprefix results/timing/,$(MODES))
+esl-gate:
+	@set -e; for mode in $(MODES); do \
+		PATH="$(XSIM_BIN):$$PATH" GATE_MODE="$$mode" DCP="$(CURDIR)/results/timing/$$mode/routed.dcp" bash $(STUDY)/gate.sh; \
+	done
+
+.PHONY: esl-bench split_sram_bram
+esl-bench:
+	python3 $(STUDY)/run.py full --output results/benchmarks/full.csv
+	python3 $(STUDY)/esl.py
+split_sram_bram:
+	$(MAKE) esl-timing MODES=split_sram_bram
+
+.PHONY: esl-sweep
+HIGH ?= 160
+LOW ?= 50
+esl-sweep:
+	PATH="$(XSIM_BIN):$$PATH" python3 $(STUDY)/sweep_sdf.py $(HIGH) $(LOW)
+
+.PHONY: stream-build stream-study stream-demo
+stream-build:
+	bash research/stream/build.sh
+stream-study: stream-build
+	python3 research/stream/measure.py
+	python3 research/stream/model.py
+	python3 research/stream/transfer.py
+	MPLCONFIGDIR="$(CURDIR)/build/stream" python3 research/stream/plot.py
+stream-demo: stream-build
+	python3 research/stream/demo.py
+	python3 research/stream/negative.py
+
+# Run from a desktop session with the Vivado toolchain on PATH.
+.PHONY: stream-k24
+stream-k24: stream-demo
+	@set -e; for mode in uma serial overlap; do \
+	  bash research/stream/gui.sh "$$mode"; \
+	  bash research/stream/sim.sh "$$mode"; \
+	done
+	python3 research/stream/collect.py --static
+	python3 research/stream/collect.py
+
+.PHONY: lane-isa
+lane-isa:
+	@mkdir -p build
+	iverilog -g2012 -s lane_isa_tb -o build/lane_isa rtl/gpu/alu.v rtl/gpu/main_decoder.v rtl/gpu/gpu_lane_isa.v tests/lane_isa_tb.sv
+	vvp build/lane_isa

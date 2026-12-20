@@ -6,7 +6,7 @@
 # Start of session at: Tue Dec 15 07:19:57 2026
 # Process ID         : 10427
 # Current directory  : /tmp/tmp.cNT7x2wkAD/uma
-# Command line       : vivado -mode batch -nojournal -log activity.log -source /home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl -tclargs /home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_physical/uma/routed.dcp
+# Command line       : vivado -mode batch -nojournal -log activity.log -source <repo>/research/bank_study/power.tcl -tclargs <repo>/build/bank_physical/uma/routed.dcp
 # Log file           : /tmp/tmp.cNT7x2wkAD/uma/activity.log
 # Journal file       : 
 # Running On         : dragonlord-Legion-5-15ARH7H
@@ -21,10 +21,10 @@
 # Total Virtual      : 18054 MB
 # Available Virtual  : 13631 MB
 #-----------------------------------------------------------
-source {/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl}
+source {<repo>/research/bank_study/power.tcl}
 # lassign $argv checkpoint
 # open_checkpoint $checkpoint
-Command: open_checkpoint {/home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_physical/uma/routed.dcp}
+Command: open_checkpoint {<repo>/build/bank_physical/uma/routed.dcp}
 
 Starting open_checkpoint Task
 

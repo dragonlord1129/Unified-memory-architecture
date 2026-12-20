@@ -23,7 +23,8 @@ module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
         if (loadM && rsp_valid) load_value <= rsp_data;
     end
     wire advance = !(loadM || MemWriteM) || (MemWriteM && rsp_valid) || load_returned;
-    reg issued, wb_retired;
+    // Advance is combinational. Keep it off the FDRE synchronous reset pins.
+    (* EXTRACT_RESET = "no" *) reg issued, wb_retired;
     wire jalrE;
     assign req_valid = rst && (loadM || MemWriteM) && !issued;
     assign req_write = MemWriteM;

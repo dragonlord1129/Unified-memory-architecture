@@ -43,7 +43,8 @@
 | Concurrent transfer/compute baseline | NOT RUN | Current DMA comparison deliberately uses dependent sequential transfers |
 | Signed and overflow behavior | PARTIAL | 192 checked boundary results for add/multiply, including truncation and modular wrap. Exhaustive arithmetic and ISA conformance remain open |
 | Application with explicit independent CPU completion timestamp | PASS | Successful checksum branch, GPU finish time and joint makespan captured |
-| Maximum-delay timing simulation | FAIL | K24 precise at 100 MHz reached the first marker and asserted busy but produced no readback within 12 µs. XSim reported 75 pulse-width violations. Historical XC7 SDF attempt also timed out |
+| Revised Precise max SDF | PASS | [100 MHz and 157.978 MHz](../../results/ieee_esl_repro.md), 16 readbacks, 60 cycles, zero timing violations |
+| Original maximum-delay timing simulation | FAIL | K24 precise at 100 MHz reached the first marker and asserted busy but produced no readback within 12 µs. XSim reported 75 pulse-width violations. Historical XC7 SDF attempt also timed out |
 | Matched routed functional activity study | PASS | All six routed images returned all 16 correct words. Net matching was 63.1–64.5% for accelerators and 87.2% for scalar. No board rail measurements |
 
 ## Source and artifact index

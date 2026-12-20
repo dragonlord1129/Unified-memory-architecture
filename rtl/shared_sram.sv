@@ -45,7 +45,16 @@ module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
     end
 
     for (genvar i=0; i<16; i=i+1) begin : banks
+        `ifdef SPLIT_SRAM_BRAM
+        (* ram_style = "block" *)
+        `endif
         reg [31:0] words [0:WORDS/16-1];
+        // Keep the invalid-address zero mux off the LUTRAM output FF's R pin.
+`ifdef K24_DMA_REQUEST_DATA
+`ifndef SPLIT_SRAM_BRAM
+        (* EXTRACT_RESET = "no" *)
+`endif
+`endif
         reg [31:0] read_data;
         wire scalar = cpu_fire && cpu_addr[5:2] == i;
         wire line_bank = gpu_fire && (BANK_MODE==0 || demand[i] || !gpu_legal);

@@ -51,7 +51,7 @@ def experiments(group):
                     if group=='smoke' and (k,n)!=('add',16):continue
                     if group=='dma' and mode not in ('dma','split'):continue
                     yield k,n,mode,poll,1,1,0,0
-            if k in ('mat16','fir','conv','stride') and mode!='scalar':
+            if k in ('mat16','fir','xcorr','stride') and mode!='scalar':
                 if group in ('ablation','polling'):
                     for poll in ('legacy','control','status'):
                         yield k,n,mode,poll,1,1,0,0
@@ -116,6 +116,8 @@ if __name__=='__main__':
     output = args.output or (BUILD/'selection.csv' if filtered else HERE/'results'/(args.group+'.csv'))
     output.parent.mkdir(parents=True, exist_ok=True)
     rows = [run(case) for case in cases]
+    for row in rows:
+        row["end_to_end"] = row["pre_marker"] + row["cycles"] + row["post_marker"]
     with output.open('w') as f:
         writer=csv.DictWriter(f,fieldnames=rows[0],lineterminator='\n')
         writer.writeheader()

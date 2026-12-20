@@ -5,9 +5,9 @@
 # SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
 # Start of session at: Tue Dec 15 15:43:48 2026
 # Process ID         : 81448
-# Current directory  : /home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_gate/jobs/conservative
-# Command line       : vivado -mode batch -nojournal -log activity.log -source /home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl -tclargs routed.dcp
-# Log file           : /home/dragonlord/Unified Memory Architecture (Working Directory)/build/bank_gate/jobs/conservative/activity.log
+# Current directory  : <repo>/build/bank_gate/jobs/conservative
+# Command line       : vivado -mode batch -nojournal -log activity.log -source <repo>/research/bank_study/power.tcl -tclargs routed.dcp
+# Log file           : <repo>/build/bank_gate/jobs/conservative/activity.log
 # Journal file       : 
 # Running On         : dragonlord-Legion-5-15ARH7H
 # Platform           : Ubuntu
@@ -21,7 +21,7 @@
 # Total Virtual      : 18054 MB
 # Available Virtual  : 9854 MB
 #-----------------------------------------------------------
-source {/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power.tcl}
+source {<repo>/research/bank_study/power.tcl}
 # lassign $argv checkpoint
 # open_checkpoint $checkpoint
 Command: open_checkpoint routed.dcp

@@ -12,8 +12,8 @@ OUT = Path(__file__).resolve().parent
 DATA = OUT.parent / "results"
 with (DATA / "cycles.csv").open() as stream:
     rows = {(r["kernel"], int(r["size"]), r["mode"]): r for r in csv.DictReader(stream)}
-work = [("mat16", 16), ("fir", 512), ("conv", 512), ("stride", 512)]
-labels = ["Matmul", "FIR", "Conv.", "Stride"]
+work = [("mat16", 16), ("fir", 512), ("xcorr", 512), ("stride", 512)]
+labels = ["Matmul", "FIR", "Xcorr", "Stride"]
 modes = ["scalar", "split", "uma"]
 names = ["Scalar CPU", "Split + CPU copy", "Shared SRAM"]
 colors = ["#555555", "#b45212", "#007288"]

@@ -1,0 +1,14 @@
+INFO: [XSIM 43-3452] SDF backannotation was successful for SDF file "timing.sdf", for root module "/gate_tb/dut".
+GATE_START 4899
+GATE_END 8502
+GATE_PASS 512 verified outputs and 3603 marker-to-marker cycles
+GATE_TRACE_PASS 512 oracle results, observed busy/done/fault and 3603 marker-to-marker clocks
+Clock period 40000 ps. Timing violations detected 0.
+d80a0ff18fc3b196a5e40e58d62695b4f24a48ad880a90f8db6a2f3015a458a1  cpu.hex
+74f44f6dc96d5ef92a0eaa0ad3645a9eab4b0a41323e2511b3863669408c6906  gpu.hex
+85bff036f2dc7b14c950970da7fb80f5f1ffa90bfd1abb83d2aae7cd5351a5c7  gold.hex
+574791883114b24fc58ac33c40ed0a4a111f0e060b92eaafefc0dfcbc2ca3b08  synth.dcp
+62ffbd84dc1d6d1203f9bdb619d2e9d00ca1c9d446c6bc0e90de6b2fae8db8bf  routed.dcp
+1820ffdd9b6eb6b806a42f485994b3b4dff453b79ec414872f7bc34e6cfdb939  timing.sdf
+54c33f7a59920eb99bdfbd0c6faec23deb1f614b7426c1ca65bf71776a1f5401  timing.v
+947564bd1759b9857b8044d70eaf280ac330779a883768e4444bbb325a39b38f  probes.vcd

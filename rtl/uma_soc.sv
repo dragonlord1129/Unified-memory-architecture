@@ -2,7 +2,7 @@ module uma_soc #(
     parameter CPU_IMAGE = "programs/cpu_add.hex",
     parameter GPU_IMAGE = "programs/gpu_add.hex",
     parameter SPLIT = 0,
-    parameter CPU_ONLY = 0, parameter DMA=0, parameter BANK_MODE=0
+    parameter CPU_ONLY = 0, parameter DMA=0, parameter BANK_MODE=0, parameter BASED_LAUNCH=0
 )(
     input clk, reset,
     output reg busy, done,
@@ -24,7 +24,14 @@ module uma_soc #(
     wire ram_ready, ram_rsp;
     wire [31:0] ram_rdata;
     reg control_rsp;
-    reg [31:0] control_data;
+    // Keep MMIO address decode on D. A decoded synchronous reset can glitch after routing.
+    (* EXTRACT_RESET = "no" *) reg [31:0] control_data;
+    // Optional START encoding: line-aligned word offset in bits 11:4.
+    // Latch only at an accepted launch. Reject offsets outside device SRAM.
+    wire start_cmd = BASED_LAUNCH ?
+        (cpu_wdata[3:0]==1 && cpu_wdata[31:12]==0 && (!SPLIT || !cpu_wdata[11])) :
+        cpu_wdata==1;
+    reg [7:0] base_line;
     wire gpu_finished;
     assign cpu_ready = control ? !reset && !control_rsp : ram_ready;
     assign cpu_rsp = control_rsp || ram_rsp;
@@ -32,6 +39,7 @@ module uma_soc #(
     always @(posedge clk) begin
         control_rsp <= cpu_valid && control && cpu_ready;
         if (reset) begin
+            base_line <= 0;
             busy <= 0;
             done <= 0;
         end else begin
@@ -41,7 +49,8 @@ module uma_soc #(
             end
             if (cpu_valid && control && cpu_ready) begin
                 control_data <= dma_control ? dma_status : cpu_addr == 32'h4004 ? {30'b0,done,busy} : 0;
-                if (cpu_write && cpu_addr == 32'h4000 && cpu_wdata == 1 && !busy) begin
+                if (cpu_write && cpu_addr == 32'h4000 && start_cmd && !busy) begin
+                    base_line <= cpu_wdata[11:4];
                     busy <= 1;
                     done <= 0;
                 end
@@ -51,6 +60,9 @@ module uma_soc #(
 
     wire line_valid, line_write, line_ready, line_rsp;
     wire [15:0] line_addr, line_mask, line_read_mask;
+    wire [16:0] physical = {1'b0,line_addr} + {5'b0,base_line,4'b0};
+    wire [15:0] memory_line = BASED_LAUNCH ?
+        (physical[16] ? 16'hffff : physical[15:0]) : line_addr;
     wire [31:0] line_wdata [0:15], line_rdata [0:15];
     if (!CPU_ONLY) begin : simt
         gpu_top #(.MEMFILE(GPU_IMAGE)) gpu (
@@ -81,7 +93,7 @@ module uma_soc #(
             .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
             .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
             .gpu_valid(line_valid && busy), .gpu_write(line_write),
-            .gpu_addr(line_addr), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
+            .gpu_addr(memory_line), .gpu_mask(line_mask), .gpu_wdata(line_wdata),
             .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
         );
     end else begin : unified_memory
@@ -91,7 +103,7 @@ module uma_soc #(
             .cpu_addr(cpu_addr), .cpu_wdata(cpu_wdata), .cpu_ready(ram_ready),
             .cpu_rsp(ram_rsp), .cpu_rdata(ram_rdata),
             .gpu_valid(line_valid && busy), .gpu_write(line_write),
-            .gpu_addr(line_addr), .gpu_mask(BANK_MODE==2 && !line_write ? line_read_mask : line_mask), .gpu_wdata(line_wdata),
+            .gpu_addr(memory_line), .gpu_mask(BANK_MODE==2 && !line_write ? line_read_mask : line_mask), .gpu_wdata(line_wdata),
             .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
         );
     end

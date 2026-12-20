@@ -26,7 +26,7 @@ def draw(out, rows, traces):
                          "text.color": INK, "pdf.fonttype": 42})
     index = {(r["kernel"], int(r["size"]), r["mode"]): int(r["cycles"]) for r in rows}
     cases = [("mat16", 16, "16 × 16 matrix"), ("fir", 512, "4-tap FIR"),
-             ("conv", 512, "3 × 3 convolution"), ("stride", 512, "Strided update")]
+             ("xcorr", 512, "3 × 3 cross-correlation"), ("stride", 512, "Strided update")]
     fig, axs = plt.subplots(2, 2, figsize=(9, 5.8), layout="constrained")
     for ax, (kernel, size, label) in zip(axs.flat, cases):
         vals = [index[kernel, size, m] for m in ("scalar", "split", "uma")]

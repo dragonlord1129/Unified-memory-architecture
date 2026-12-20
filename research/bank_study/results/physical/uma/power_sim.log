@@ -13,20 +13,20 @@ Time resolution is 1 ps
 source window.tcl
 ## run all
 POWER_MARK 1 6440000
-$stop called at time : 6440 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power_window.sv" Line 13
+$stop called at time : 6440 ns : File "<repo>/research/bank_study/power_window.sv" Line 13
 ## if {[get_value -radix unsigned /power_window/marker] != 1} {error "missing start"}
 ## open_saif job.saif
 ## log_saif [get_objects -r /power_window/run_case/dut/*]
 ## run all
 POWER_MARK 2 7040000
-$stop called at time : 7040 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/bank_study/power_window.sv" Line 13
+$stop called at time : 7040 ns : File "<repo>/research/bank_study/power_window.sv" Line 13
 ## if {[get_value -radix unsigned /power_window/marker] != 2} {error "missing stop"}
 ## close_saif
 ## run all
 BENCH 60 16 64 64 40 16 1 0 0 0 0 0
 STUDY 0 0 0 0 6 0 1 0 0 0
 DETAIL 641 9 4 148 2 32 1 1 0 0 0
-$finish called at time : 8515 ns : File "/home/dragonlord/Unified Memory Architecture (Working Directory)/research/benchmark_tb.sv" Line 149
+$finish called at time : 8515 ns : File "<repo>/research/benchmark_tb.sv" Line 149
 ## quit
 INFO: xsimkernel Simulation Memory Usage: 479700 KB (Peak: 488156 KB), Simulation CPU Usage: 1810 ms
 INFO: [Common 17-206] Exiting xsim at Tue Dec 15 07:19:56 2026...

@@ -38,11 +38,19 @@ module memory_scheduler #(
     // ============================================================
 
     reg req_pending;
+    // On the K24 Split+DMA routes, synthesis otherwise maps a shared
+    // combinational decode to FDRE.R even though these fields have no reset.
+`ifdef K24_DMA_REQUEST_DATA
+    (* EXTRACT_RESET = "no" *)
+`endif
     reg [OFFSET_BITS-1:0] req_type;
     reg [1:0] req_warp;
     reg [LINE_WORDS-1:0] req_mask;
     reg [LINE_WORDS-1:0] req_addr [0:LINE_WORDS-1];
     reg [31:0] req_sw [0:LINE_WORDS-1];
+`ifdef K24_DMA_REQUEST_DATA
+    (* EXTRACT_RESET = "no" *)
+`endif
     reg [OFFSET_BITS-1:0] req_dst;
 
     // ============================================================

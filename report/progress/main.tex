@@ -340,7 +340,7 @@ An invalid accepted SRAM address sets a fault flag that stays high until reset. 
 
 \clearpage
 \section{Experimental Procedure}
-We ran 28 cases on each architecture. These comprise 22 addition lengths, one element-wise product, two matrix sizes, a four-tap finite impulse response (FIR) filter, a $3\times3$ convolution and a strided update. The scalar CPU implements multiplication in software. The split GPU uses CPU copy loops. Both GPU versions execute the same kernel for a given workload.
+We ran 28 cases on each architecture. These comprise 22 addition lengths, one element-wise product, two matrix sizes, a four-tap finite impulse response (FIR) filter, a $3\times3$ cross-correlation and a strided update. The scalar CPU implements multiplication in software. The split GPU uses CPU copy loops. Both GPU versions execute the same kernel for a given workload.
 \visual{measure}{The two marker stores delimit the measured host interval.}
 For each fixed job, speedup equals baseline cycles divided by UMA cycles. The experiment includes launch, polling and the required copies. Common input initialization and final verification are outside the interval.
 
@@ -420,7 +420,7 @@ Workload & CPU & Split & UMA & CPU/UMA & Split/UMA\\\midrule
 $4\times4$ matrix &1,470&1,437&1,002&1.47$\times$&1.43$\times$\\
 $16\times16$ matrix &85,863&13,498&5,301&16.20$\times$&2.55$\times$\\
 FIR &43,528&15,165&2,927&14.87$\times$&5.18$\times$\\
-Convolution &98,952&19,449&6,152&16.08$\times$&3.16$\times$\\
+Cross-correlation &98,952&19,449&6,152&16.08$\times$&3.16$\times$\\
 Strided update &8,712&31,782&1,157&7.53$\times$&27.47$\times$\\\bottomrule
 \end{tabular*}\end{table}
 The scalar comparison includes parallel execution and differences in arithmetic support. Comparing the two GPU modes more directly measures the effect of replacing software copies with shared access. Across the four larger kernels, that change removed between 60.7\% and 96.4\% of the host-visible cycles.
@@ -436,7 +436,7 @@ For the $16\times16$ matrix product, the GPU spent 4,248 cycles busy with split 
 Kernel & Working bytes & Lane issue & Store density & GPU waits\\\midrule
 Matrix &3,072&20.1\%&100\%&1,033\\
 FIR &4,124&20.0\%&50\%&143\\
-Convolution &4,532&19.9\%&50\%&304\\
+Cross-correlation &4,532&19.9\%&50\%&304\\
 Strided update &6,144&14.4\%&50\%&106\\\bottomrule
 \end{tabular*}\end{table}
 Lane issue counts enabled lane instructions divided by sixteen times the busy cycles. Store density counts enabled word positions per accepted store line. GPU waits count cycles with a valid line request and no grant. The strided kernel had the lowest lane issue but gained the most from sharing. It avoided 2,560 CPU copy-window word transfers, or 10,240 bytes, including movement of the destination buffer.
@@ -449,7 +449,7 @@ The scalar loop finishes three elements in 60 cycles, one cycle ahead of UMA. At
 Four elements is the first measured win over the scalar CPU. UMA already wins against split SRAM at one element, taking 61 cycles against 112. The experiment therefore provides no observed change of winner against CPU copying.
 
 \section{Filtering and Matrix Workloads}
-The four-tap FIR produces 512 outputs in 2,927 cycles with UMA, compared with 15,165 for split memory. The effective rate over the timed job rises from 0.0338 to 0.1749 samples per cycle. The convolution reads an $18\times34$ array and produces a $16\times32$ valid output, completing in 6,152 cycles.
+The four-tap FIR produces 512 outputs in 2,927 cycles with UMA, compared with 15,165 for split memory. The effective rate over the timed job rises from 0.0338 to 0.1749 samples per cycle. The cross-correlation reads an $18\times34$ array and produces a $16\times32$ valid output, completing in 6,152 cycles.
 
 The matrix kernel assigns a row of sixteen output elements to the lanes. Each iteration reuses one element of A and reads a row of B. Its arithmetic occupies a greater share of the job, so the removal of copies has a smaller relative effect than it does for the sparse update.
 

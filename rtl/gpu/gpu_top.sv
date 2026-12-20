@@ -123,13 +123,21 @@ module gpu_top #(parameter MEMFILE = "programs/gpu_add.hex") (
     end endgenerate
 
     wire [LINE_WORDS-1:0] alu_result [0:LINE_WORDS-1];
-    simt_alu #(.LANES(16), .WIDTH(16)) u_simt_alu (
+    simt_alu #(.LANES(16), .WIDTH(16), .DECODED_ISA(1)) u_simt_alu (
         .A(rs1_data), .B(alu_b), .ALUControl(ALUControl), .Result(alu_result)
     );
 
     //=====================================================================
     // 5. MEMORY SUBSYSTEM
     //=====================================================================
+    // For aligned R15-relative accesses, lane ID occupies the low nibble.
+    // Keep the general ALU path for every other base or displacement.
+    wire [15:0] effective_addr [0:15];
+    wire aligned_lane_base = rs1_field == 4'hf && imm_out[3:0] == 0;
+    generate for (i=0;i<16;i=i+1) begin : gen_effective_addr
+        assign effective_addr[i] = aligned_lane_base ? {imm_out[15:4], i[3:0]} : alu_result[i];
+    end endgenerate
+
     wire [31:0] sw_out_ext [0:LINE_WORDS-1];
     generate for (i=0;i<16;i=i+1) begin : gen_sw_ext
         assign sw_out_ext[i] = {16'b0, rs2_data[i]};
@@ -142,7 +150,7 @@ module gpu_top #(parameter MEMFILE = "programs/gpu_add.hex") (
         .addr_out(line_addr), .mem_write(line_write),
         .sw_line_out(line_wdata), .sw_word_mask(line_mask), .read_word_mask(line_read_mask),
         .request(opcode), .active_mask(warp_ready_mask),
-        .addr_in(alu_result), .sw_out(sw_out_ext),
+        .addr_in(effective_addr), .sw_out(sw_out_ext),
         .mem_req(mem_req_pulse), .warp_id_from_ws(warp_id_to_ms),
         .lw_destination(rd_field),
         .lw_out(lw_out), .stall(ms_stall), .mem_done(mem_done),

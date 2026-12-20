@@ -1,0 +1,4 @@
+mode,synth_luts,synth_ff,lut,ff,bram,dsp,mhz,wns_ns,whs_ns,wpws_ns,sta,rtl_cycles,sdf_cycles,checked,violations
+uma,18724,11425,18543,11425,8.0,16,100,0.798,0.019,4.238,PASS,2839,2839,512,0
+serial,20957,12204,20718,12204,2.0,16,100,1.002,0.04,4.238,PASS,5143,5143,512,0
+overlap,20956,12204,20728,12204,2.0,16,100,1.196,0.012,4.238,PASS,3603,3603,512,0

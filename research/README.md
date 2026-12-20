@@ -12,7 +12,7 @@ python3 research/bench.py
 
 This builds one Verilator model per architecture and runs the generated instruction images. The runner saves each pair of ROMs, the independently computed expected words and the simulator log in the build directory. Each test initializes its buffers with CPU instructions. The interval starts on the accepted CPU marker store after common initialization and ends on the accepted marker after results are available in host memory. It includes control, the GPU launch, status polling, and both copy directions for split memory. Final verification loads are counted separately. The checker compares every host result through the actual CPU response port, including untouched words for the sparse update.
 
-Inputs use reproducible positive periodic sequences. For partial SIMD blocks, storage is rounded to sixteen words and only the logical elements are compared and transferred by split firmware. The kernels perform element-wise addition and products, 4×4 and 16×16 matrix products, a four-tap valid FIR, a valid 3×3 convolution (18×34 input to 16×32 output), and an update of every second word in a 1,024-word destination. The 16×16 kernel assigns a 1×16 output tile to each warp iteration, broadcasts A and reads a contiguous row of B. The specialized GPU code is generated ahead of time. Kernel instruction ROM size and preprocessing cost are outside the measured interval.
+Inputs use reproducible positive periodic sequences. For partial SIMD blocks, storage is rounded to sixteen words and only the logical elements are compared and transferred by split firmware. The kernels perform element-wise addition and products, 4×4 and 16×16 matrix products, a four-tap valid FIR, a valid 3×3 cross-correlation (18×34 input to 16×32 output), and an update of every second word in a 1,024-word destination. The 16×16 kernel assigns a 1×16 output tile to each warp iteration, broadcasts A and reads a contiguous row of B. The specialized GPU code is generated ahead of time. Kernel instruction ROM size and preprocessing cost are outside the measured interval.
 
 | Workload | SRAM bytes used | Scalar cycles | Split + copy cycles | UMA cycles | Scalar / UMA | Split / UMA |
 |---|---:|---:|---:|---:|---:|---:|
@@ -22,14 +22,14 @@ Inputs use reproducible positive periodic sequences. For partial SIMD blocks, st
 | mat4 (4) | 192 | 1,470 | 1,437 | 1,002 | 1.47× | 1.43× |
 | mat16 (16) | 3,072 | 85,863 | 13,498 | 5,301 | 16.20× | 2.55× |
 | fir (512) | 4,124 | 43,528 | 15,165 | 2,927 | 14.87× | 5.18× |
-| conv (512) | 4,532 | 98,952 | 19,449 | 6,152 | 16.08× | 3.16× |
+| xcorr (512) | 4,532 | 98,952 | 19,449 | 6,152 | 16.08× | 3.16× |
 | stride (512) | 6,144 | 8,712 | 31,782 | 1,157 | 7.53× | 27.47× |
 
 | UMA workload | Enabled / issued lanes | Enabled lane-issues / busy slots | Store word density | CPU / GPU wait cycles | CPU / GPU lost grants |
 |---|---:|---:|---:|---:|---:|
 | mat16 | 16960/16960 | 20.1% | 256/256 | 0 / 1033 | 0 / 508 |
 | fir | 9280/9280 | 20.0% | 512/1024 | 16 / 143 | 0 / 63 |
-| conv | 19520/19520 | 19.9% | 512/1024 | 41 / 304 | 0 / 133 |
+| xcorr | 19520/19520 | 19.9% | 512/1024 | 41 / 304 | 0 / 133 |
 | stride | 2624/2624 | 14.4% | 512/1024 | 16 / 106 | 0 / 45 |
 
 Across all tested addition lengths, including every integer from 1 through 17, UMA already beats CPU copying at one logical output. No change of winner was observed for that comparison. Against scalar execution, the first winning length is **four elements** (78 scalar cycles versus 61 UMA). At three elements the scalar core wins (60 versus 61). These bounds apply to the supplied polling loop, copied buffer layout, firmware and CPU copy policy. A burst DMA engine or overlapping multiple jobs would be a different experiment.
@@ -57,7 +57,7 @@ Source the Vivado 2025.2 environment, use an output directory without spaces, an
 
 ```sh
 repo="$PWD"
-out="$HOME/UMA_Vivado_K24/research/reproduction"
+out="${UMA_OUT:-$(mktemp -d)}"
 for experiment in xc7 k24_uma k24_split k24_scalar; do
   bash research/physical.sh "$out" "$experiment" || break
 done

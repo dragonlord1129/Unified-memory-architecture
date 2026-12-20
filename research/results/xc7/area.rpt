@@ -3,7 +3,7 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanc
 | Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
 | Date         : Tue Dec  1 20:04:46 2026
 | Host         : dragonlord-Legion-5-15ARH7H running 64-bit Ubuntu 24.04.4 LTS
-| Command      : report_utilization -file /home/dragonlord/UMA_Vivado_K24/research/xc7/area.rpt
+| Command      : report_utilization -file <repo>/research/xc7/area.rpt
 | Design       : uma_soc
 | Device       : xc7z020clg400-1
 | Speed File   : -1

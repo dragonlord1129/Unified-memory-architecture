@@ -20,7 +20,7 @@ Timing starts after common CPU initialization and ends when the results are avai
 |---|---:|---:|---:|---:|---:|---:|
 | 16 × 16 tiled matrix multiplication | 85,863 | 13,498 | 5,301 | 16.20× | 2.55× | 768 |
 | Four-tap FIR, 512 outputs | 43,528 | 15,165 | 2,927 | 14.87× | 5.18× | 1,031 |
-| 3 × 3 convolution, 512 outputs | 98,952 | 19,449 | 6,152 | 16.08× | 3.16× | 1,133 |
+| 3 × 3 cross-correlation, 512 outputs | 98,952 | 19,449 | 6,152 | 16.08× | 3.16× | 1,133 |
 | 512 strided updates to 1,024 words | 8,712 | 31,782 | 1,157 | 7.53× | 27.47× | 2,560 |
 
 Each eliminated word is one 32-bit CPU transaction through the split GPU-memory window. For the strided update this totals **10,240 bytes** through that window. UMA still performs the GPU reads and masked stores required by the algorithm. For fixed job size, outputs per timed cycle improve in proportion to the reported speedup. FIR, for example, rises from **0.0338 to 0.1749 output samples per cycle**. These are single-job averages including host overhead. Continuous-stream throughput would require a sustained multi-job measurement. [Counters](results/cycles.csv) · [Counter implementation](benchmark_tb.sv)
@@ -33,7 +33,7 @@ Each eliminated word is one 32-bit CPU transaction through the split GPU-memory 
 
 ## GPU utilization and the price of sharing
 
-The strided kernel had the largest host-visible gain and the lowest measured busy-slot utilization. All sixteen lanes were enabled on issued instructions, yet only **14.4%** of available lane slots during GPU busy cycles issued work. The matrix, FIR and convolution workloads reached **19.9–20.1%**. Matrix stores filled every available word position. The other three kernels filled half on average. Eliminating host copies can deliver a large benefit even while instruction issue and memory access leave lanes idle. [Utilization definitions and per-kernel counters](README.md#cycle-experiment)
+The strided kernel had the largest host-visible gain and the lowest measured busy-slot utilization. All sixteen lanes were enabled on issued instructions, yet only **14.4%** of available lane slots during GPU busy cycles issued work. The matrix, FIR and cross-correlation workloads reached **19.9–20.1%**. Matrix stores filled every available word position. The other three kernels filled half on average. Eliminating host copies can deliver a large benefit even while instruction issue and memory access leave lanes idle. [Utilization definitions and per-kernel counters](README.md#cycle-experiment)
 
 Private SRAM can give the GPU faster access during computation. Matrix multiplication spent **4,248 GPU-busy cycles** with split memory and **5,281** with UMA. In UMA, the GPU waited 1,033 cycles with a valid request and lost 508 arbitration decisions. Despite that cost, the complete matrix job saved **8,197 cycles**. This distinction matters when evaluating a future DMA baseline that could overlap copying with computation. [Cycle and arbitration counters](results/cycles.csv)
 
@@ -69,7 +69,7 @@ The benchmark exercised **84 cases** and checked **10,443 CPU readbacks**, inclu
 
 These published counts position UMA as a compact integer system. The builds differ in device, feature set and included logic. A cross-project ranking in performance per LUT or joules per output requires common precision, workload, target and timing boundaries.
 
-Two memory-sharing studies help interpret the performance result. **Hetero-Mark** reports that copying consumed 97.64% of FIR runtime with explicit copies and 4.17% with unified memory. Our FIR measurement answers a complementary question: the entire timed job fell from 15,165 to 2,927 cycles. **Sadri et al.** reported a 1.2× image-filter speedup using the Zynq accelerator coherency port over the high-performance port. Both paths in their comparison use hardware interfaces, making their study particularly relevant to testing how much of our 3.16× convolution gain survives an efficient DMA baseline. [Hetero-Mark](https://www.researchgate.net/publication/309206460_Hetero-Mark_A_Benchmark_Suite_for_CPU-GPU_Collaborative_Computing) · [Sadri et al., 2013](https://cris.unibo.it/handle/11585/307125)
+Two memory-sharing studies help interpret the performance result. **Hetero-Mark** reports that copying consumed 97.64% of FIR runtime with explicit copies and 4.17% with unified memory. Our FIR measurement answers a complementary question: the entire timed job fell from 15,165 to 2,927 cycles. **Sadri et al.** reported a 1.2× image-filter speedup using the Zynq accelerator coherency port over the high-performance port. Both paths in their comparison use hardware interfaces, making their study particularly relevant to testing how much of our 3.16× cross-correlation gain survives an efficient DMA baseline. [Hetero-Mark](https://www.researchgate.net/publication/309206460_Hetero-Mark_A_Benchmark_Suite_for_CPU-GPU_Collaborative_Computing) · [Sadri et al., 2013](https://cris.unibo.it/handle/11585/307125)
 
 ## Experiments that would strengthen the paper
 

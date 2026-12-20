@@ -7,7 +7,7 @@ import tempfile
 from firmware import ROOT, cpu, gpu, oracle, layout
 
 CASES=[('add',n) for n in (*range(1,18),32,64,128,256,512)]+[
-    ('dot',16),('mat4',4),('mat16',16),('fir',512),('conv',512),('stride',512)]
+    ('dot',16),('mat4',4),('mat16',16),('fir',512),('xcorr',512),('stride',512)]
 FIELDS='cycles checked active_lanes lane_slots busy_cycles store_words store_lines cpu_wait gpu_wait cpu_lost_grant gpu_lost_grant copy_words'.split()
 MODES=('uma','split','scalar')
 

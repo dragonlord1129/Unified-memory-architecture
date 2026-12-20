@@ -11,7 +11,7 @@ R=HERE/'results'; OUT=HERE/'figures'; OUT.mkdir(exist_ok=True)
 data=pd.read_csv(R/'full.csv')
 names={'scalar':'Scalar CPU','split':'CPU copies','dma':'Word DMA','uma':'Global UMA','conservative':'Bank-aware stores','precise':'Bank-aware reads + stores'}
 colors=dict(zip(names,['#556578','#ce8036','#86529a','#427aaf','#93a43c','#087c71']))
-cases=['mat16','fir','conv','stride']
+cases=['mat16','fir','xcorr','stride']
 plt.rcParams.update({'axes.spines.top':False,'axes.spines.right':False,'pdf.fonttype':42,'font.size':10})
 
 def export(fig,name):
@@ -29,7 +29,7 @@ bench=clean.pivot(index=['kernel','size'],columns='mode',values='cycles')
 bench.to_csv(R/'matched.csv')
 main=bench.loc[[(k,16 if k=='mat16' else 512) for k in cases]].copy()
 fig,ax=plt.subplots(figsize=(9,4.5),layout='constrained')
-main.index=['Matrix 16 × 16','4-tap FIR','3 × 3 convolution','Stride 2']
+main.index=['Matrix 16 × 16','4-tap FIR','3 × 3 cross-correlation','Stride 2']
 main[list(names)].rename(columns=names).plot.bar(ax=ax,color=list(colors.values()),rot=0)
 ax.set_ylabel('Host-visible cycles (log scale)');ax.set_yscale('log')
 ax.set_title('Clean polling gives all three UMA variants the same cycle count')

@@ -3,7 +3,7 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanc
 | Tool Version : Vivado v.2025.2 (lin64) Build 6299465 Fri Nov 14 12:34:56 MST 2025
 | Date         : Tue Dec  1 20:16:52 2026
 | Host         : dragonlord-Legion-5-15ARH7H running 64-bit Ubuntu 24.04.4 LTS
-| Command      : report_drc -file /home/dragonlord/UMA_Vivado_K24/research/k24_uma/drc.rpt
+| Command      : report_drc -file <repo>/research/k24_uma/drc.rpt
 | Design       : uma_soc
 | Device       : xck24-ubva530-2LV-c
 | Speed File   : -2LV

@@ -8,7 +8,7 @@ At equal 16 KiB logical data capacity, replacing private buffers and scalar CPU 
 |---|---:|---:|---:|---:|---:|---:|
 | 16 × 16 matrix multiply | 3,072 | 85,863 | 13,498 | 5,301 | 2.55× | 4,248 → 5,281 |
 | Four-tap FIR, 512 outputs | 4,124 | 43,528 | 15,165 | 2,927 | 5.18× | 2,760 → 2,903 |
-| 3 × 3 convolution, 512 outputs | 4,532 | 98,952 | 19,449 | 6,152 | 3.16× | 5,824 → 6,128 |
+| 3 × 3 cross-correlation, 512 outputs | 4,532 | 98,952 | 19,449 | 6,152 | 3.16× | 5,824 → 6,128 |
 | 512 strided updates | 6,144 | 8,712 | 31,782 | 1,157 | 27.47× | 1,031 → 1,137 |
 
 ![Host-visible speedup and GPU-busy versus idle cycle counts](fig1-kernels.png)

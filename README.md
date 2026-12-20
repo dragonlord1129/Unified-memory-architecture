@@ -2,6 +2,20 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+## Overlapping DMA and the reuse crossover
+
+[Verified results and IEEE ESL paragraph](results/stream/k24_100/results.md) · [Measurements](results/stream/k24_100/summary.csv)
+
+At 100 MHz, maximum-delay post-route simulation verified all 1,536 FIR outputs with zero reported timing violations. Global UMA took 28.39 µs, serial DMA 51.43 µs and overlapping DMA 36.03 µs. These intervals exclude initialization and final validation.
+
+[Optimized K24 FIR implementation](results/stream/k24_100/README.md) · [Previous 25 MHz study](results/stream/k24/results.md)
+
+All three optimized FIR routes meet the 100 MHz internal clock. The integrated GPU implements the six ALU operations selected by the instruction decoder and uses one DSP per lane. The standalone full ALU retains division.
+
+[Stream study and FPGA demo](research/stream/README.md) · [Timing figure](results/stream/crossover.png) · [Independent batch predictions](results/stream/transfer.csv)
+
+Four FIR-128 jobs take 5,143 cycles with serial DMA, 3,603 with double buffering and 2,839 with Global UMA. With 96 additional CPU scratch reads per launch, the first split-memory win occurs at 27 launches per resident job. These are matched RTL batches using optional launch offsets. The older single-buffer results and routed timings below use the original launch interface.
+
 ## Matched RTL benchmarks
 
 Sharing SRAM saved **1,602 execution cycles** on a 16 × 16 matrix multiplication. The CPU and GPU used the same buffers, so the system avoided copying inputs to the GPU and copying results back. Reusing those buffers for 32 launches saved the same 1,602 cycles across the batch. The speedup fell from **1.375× to 1.012×** as computation took up more of the run.

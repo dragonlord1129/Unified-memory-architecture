@@ -4,8 +4,11 @@ digraph system {
   edge [fontname="DejaVu Sans", fontsize=10,color="#486178",fontcolor="#213747"];
   host [label="RV32I host\nFetch → Decode → Execute\n→ Memory → Writeback"];
   regs [label="MMIO\nSTART · STATUS"];
-  gpu [label="SIMT core\n4 warps × 16 lanes"];
-  coal [label="Memory scheduler\nSelect line → gather offsets\n→ issue → scatter / complete"];
+  gpu [label="SIMT core\n4 warps × 16 lanes\nSIMT ALU (Booth Mul)"];
+  coal [label="Memory scheduler & coalescer\nSelect line → gather offsets\n→ issue → scatter / complete"];
+  split [label="Split memory & copy DMA\nsplit_sram.sv",fillcolor="#ffedd0"];
+  coal -> split [label="line request / response",dir=both];
+  host -> split [label="word port / DMA control",dir=both];
   arb [label="Shared SRAM controller\nOne global grant or\ntwo disjoint grants",fillcolor="#ccebe5"];
   ram [label="16 single-port banks\n256 × 32 bits per bank",fillcolor="#dfecdf"];
   host -> regs [label="launch / poll"]; regs -> gpu [label="run"]; gpu -> regs [label="done",constraint=false];

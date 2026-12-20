@@ -62,7 +62,7 @@ def layout(kernel, size):
         return padded,padded,padded
     if kernel in ('mat4','mat16'): return size*size,size*size,size*size
     if kernel=='fir': return size+3,4,size
-    if kernel=='conv': return (size//32+2)*34,9,size
+    if kernel=='xcorr': return (size//32+2)*34,9,size
     if kernel.startswith('stride'): return size,0,stride_size(kernel)*size
     raise ValueError(kernel)
 
@@ -77,7 +77,8 @@ def oracle(k,n):
     if k.startswith('mat'):
         return [sum(a[r*n+j]*b[j*n+c] for j in range(n)) for r in range(n) for c in range(n)]
     if k=='fir':return [sum(a[i+j]*b[j] for j in range(4)) for i in range(n)]
-    if k=='conv':
+    if k=='xcorr':
+        # Valid 3x3 cross-correlation. Both firmware paths use unflipped row-major weights.
         return [sum(a[(r+y)*34+c+x]*b[3*y+x] for y in range(3) for x in range(3))
                 for r in range(n//32) for c in range(32)]
     c=[1+i%5 for i in range(nc)]
@@ -175,7 +176,7 @@ def cpu(k,n,mode, *, policy='legacy', traffic=1, reuse=1, offset=0, scratch_bank
                 else:p.alu(12,10,11)
             else:
                 for j in range(n if k.startswith('mat') else 4 if k=='fir' else 9):
-                    ai=j if k!='conv' else (j//3)*34+j%3
+                    ai=j if k!='xcorr' else (j//3)*34+j%3
                     bi=j*n if k.startswith('mat') else j
                     p.code.extend([load(10,1,4*ai),load(11,2,4*bi)]);mac()
             p.code.append(store(12,3,0));p.inc(3,4*stride_size(k) if k.startswith('stride') else 4)
@@ -188,7 +189,7 @@ def cpu(k,n,mode, *, policy='legacy', traffic=1, reuse=1, offset=0, scratch_bank
                 mac();p.inc(1,4);p.inc(2,4)
             p.loop(n,4,product)
             p.code.append(store(12,3,0))
-        elif k.startswith('mat') or k=='conv':
+        elif k.startswith('mat') or k=='xcorr':
             def row():
                 p.li(2,b*4);p.loop(n if k.startswith('mat') else 32,5,point)
                 p.inc(1,4*n if k.startswith('mat') else 8)
@@ -288,7 +289,7 @@ def gpu(k,n,offset=0):
             else:
                 op(0,3,0,0)
                 for j in range(n if k=='mat16' else 4 if k=='fir' else 9):
-                    ai=i+j if k!='conv' else (i//32+j//3)*34+i%32+j%3
+                    ai=i+j if k!='xcorr' else (i//32+j//3)*34+i%32+j%3
                     op(6,1,0 if k=='mat16' else 15,imm=ai)
                     op(6,2,15 if k=='mat16' else 0,imm=na+(j*n if k=='mat16' else j))
                     op(5,4,1,2);op(0,3,3,4)
