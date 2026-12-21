@@ -4,7 +4,7 @@ The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl
 
 ## KD240 hardware study and live demo
 
-[Executed Jupyter notebook](fpga/pynq/study/FIR_Comparison.ipynb) · [Overlay files](fpga/pynq/study/) · [Build and register guide](fpga/pynq/README.md) · [Raw measurements](fpga/pynq/study/figures/measurements.json) · [Nine figures in PDF and PNG](fpga/pynq/study/figures/)
+[Executed Jupyter notebook](fpga/pynq/study/FIR_Comparison.ipynb) · [Overlay files](fpga/pynq/study/) · [Build and register guide](fpga/pynq/README.md) · [Raw measurements](fpga/pynq/study/figures/measurements.json) · [Eleven figures in PDF and PNG](fpga/pynq/study/figures/)
 
 Copy `FIR_Comparison.ipynb`, `dual.bit`, `dual.hwh`, `optical.bit` and `optical.hwh` into one directory on the KD240. Use the Kria PYNQ Jupyter kernel and select **Run All**. This replaces the current FPGA configuration. All imports and experiment code are in the notebook. The tested environment used Ubuntu 22.04, PYNQ 3.0.1 and PL0 at 99.999 MHz.
 
@@ -17,7 +17,7 @@ The dashboard at the end switches between 26 and 27 GPU launches per job with on
 | 26 | 75,799 | 75,838 | +39 | +39 |
 | 27 | 78,715 | 78,686 | −29 | −29 |
 
-All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.73 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
+All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.72 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
 
 ![Signed DMA minus UMA cycle lead at the reuse boundary](fpga/pynq/study/figures/02-crossover.png)
 
@@ -25,13 +25,39 @@ All 20 comparisons agreed with RTL and the calibrated model. The median for both
 
 The baseline produces 512 real outputs from four-tap ramps. The application reconstructs 512 **complex** samples using a **512-tap** chromatic dispersion equalizer. The input is simulated 32 GBd QPSK after 800 km of dispersive fiber. The FPGA executes 512 four-job batches per frame. ARM software prepares the data and sums the integer partials. The waveform is synthetic and the board measurements are physical.
 
-| Schedule | Baseline cycles | Optical core ms | Optical host ms | Host kSa/s | GPU busy | Complex samples per 1,000 core cycles |
-|---|---:|---:|---:|---:|---:|---:|
-| Global UMA | 2,839 | 14.536 | 303.72 | 1.686 | 98.06% | 0.3522 |
-| Serial DMA | 5,143 | 26.332 | 314.79 | 1.626 | 54.13% | 0.1944 |
-| Overlapping DMA | 3,603 | 18.448 | 307.65 | 1.664 | 80.04% | 0.2775 |
+#### What runs on the FPGA?
 
-Core time sums the firmware marker intervals. Host time is the median of six timed frames per schedule, including packing, AXI transfers, readback and accumulation. It excludes channel generation, configuration and reference checks. Efficiency here measures useful work per cycle. No power measurements were taken. This prototype processes recorded blocks well below optical line rate.
+The [SoC](rtl/uma_soc.sv) instantiates this repository’s RISC-V pipeline, SIMT GPU and SRAM. The [AXI wrapper](fpga/pynq/uma_axi.sv) lets the ARM supply samples and weights, start a batch and read the captured hardware results. The [RISC-V firmware](research/stream/measure.py) schedules the jobs. The [GPU program](research/firmware.py) loads the operands, multiplies and accumulates four taps per real output, then writes the result. The UMA path shares SRAM. The split path uses [the copy engine](rtl/copy_dma.sv) under serial or overlapping scheduling.
+
+Each 512-sample complex frame uses **512 hardware batches, 2,048 GPU launches and 1,048,576 real products**. The ARM packs tiles, combines the four real products for complex arithmetic, sums across tap groups in 64-bit integers and rescales the result. NumPy convolution checks the output independently. This is a hardware-assisted receiver with host accumulation.
+
+[Hardware evidence for 21 frames](fpga/pynq/study/figures/hardware_evidence.csv) · [Performance data](fpga/pynq/study/figures/frame_metrics.csv)
+
+#### Optical performance
+
+| Schedule | Marker ms | Full FPGA ms | End-to-end ms | End-to-end FPS | Complex kSa/s | GPU busy | DMA overlap |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| UMA | 14.536 | 63.258 | 303.908 | 3.290 | 1.685 | 98.06% | N/A |
+| Serial DMA | 26.332 | 75.055 | 315.972 | 3.165 | 1.620 | 54.13% | 0.00% |
+| Overlap DMA | 18.448 | 67.170 | 307.325 | 3.254 | 1.666 | 80.04% | 77.79% |
+
+One frame contains 512 valid complex samples. End-to-end FPS is 1,000 divided by the median frame time in ms over six timed frames, including ARM packing, AXI I/O, polling, counter reads, and reconstruction. FPGA programming, channel generation and reference validation are outside that timer. Marker time sums the 512 firmware intervals. Full FPGA time also counts RISC-V setup and result collection. Neither on-chip interval includes gaps between batches.
+
+![Optical frame rates under two timing boundaries](fpga/pynq/study/figures/10-fps.png)
+
+![Latency breakdown and speedup over serial DMA](fpga/pynq/study/figures/11-breakdown.png)
+
+#### Four-tap baseline
+
+| Schedule | Cycles | Marker µs | Mword/s | Marker FPS | Useful words/cycle |
+|---|---:|---:|---:|---:|---:|
+| UMA | 2,839 | 28.390 | 18.034 | 35,223.3 | 0.1803 |
+| Serial DMA | 5,143 | 51.431 | 9.955 | 19,443.7 | 0.0996 |
+| Overlap DMA | 3,603 | 36.030 | 14.210 | 27,754.4 | 0.1421 |
+
+The baseline counts one four-job ramp batch as 512 real words. Its marker FPS excludes input preparation and readback. The workload differs from both the reuse experiment and the optical frame. Efficiency is work per cycle. No power measurements were taken.
+
+#### Optical accuracy
 
 All three schedules matched all 262,144 real partial sums in an audit frame and every complex output in each timed frame. RMS error vector magnitude fell from 139.281% to 1.797% with the fixed-point implementation. The floating-point reference reached 0.357%. The receiver made zero bit errors in this 512-bit noiseless test. This sample does not establish a field bit-error rate.
 
