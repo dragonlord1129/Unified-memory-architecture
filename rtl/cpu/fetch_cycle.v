@@ -1,5 +1,12 @@
-module fetch_cycle #(parameter MEMFILE = "programs/cpu_add.hex") (enable, clk, rst, PCSrcE, PCTargetE, InstrD, PCD, PCPlus4D);
+module fetch_cycle #(parameter MEMFILE = "programs/cpu_add.hex") (enable, clk, rst,
+`ifdef FIR_DUAL
+    reuse27,
+`endif
+    PCSrcE, PCTargetE, InstrD, PCD, PCPlus4D);
     //inputs and output declaration
+`ifdef FIR_DUAL
+    input reuse27;
+`endif
     input enable;
     input clk, rst;
     input PCSrcE;
@@ -34,6 +41,9 @@ module fetch_cycle #(parameter MEMFILE = "programs/cpu_add.hex") (enable, clk, r
     );
     cpu_instruction_memory #(.MEMFILE(MEMFILE)) Instruction_Memory(// declaring Instruction memory
         .rst(rst),
+`ifdef FIR_DUAL
+        .reuse27(reuse27),
+`endif
         .A(PCF),
         .RD(InstrF)
     );

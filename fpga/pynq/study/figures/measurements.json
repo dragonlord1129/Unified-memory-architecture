@@ -1,0 +1,627 @@
+{
+  "clock_MHz": 99.999,
+  "architectures": [
+    "UMA",
+    "Serial DMA",
+    "Overlap DMA"
+  ],
+  "fields": [
+    "cycles",
+    "gpu_cycles",
+    "dma_cycles",
+    "overlap_cycles",
+    "dma_words",
+    "count",
+    "total"
+  ],
+  "baseline": [
+    [
+      2839,
+      2784,
+      0,
+      0,
+      0,
+      512,
+      12355
+    ],
+    [
+      5143,
+      2784,
+      2120,
+      0,
+      1052,
+      512,
+      14659
+    ],
+    [
+      3603,
+      2884,
+      2728,
+      2122,
+      1052,
+      512,
+      13119
+    ]
+  ],
+  "crossover": [
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 3.222952,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.786328,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.692017,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.730837,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.683617,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.727747,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.668526,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.729308,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.675506,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.722928,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.688777,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.731857,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.674117,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.722007,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.663527,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.796758,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.729597,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.772758,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.725557,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.782318,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    }
+  ],
+  "optical_counters": [
+    [
+      1453568,
+      1425408,
+      0,
+      0,
+      0,
+      262144,
+      6325760
+    ],
+    [
+      2633216,
+      1425408,
+      1085440,
+      0,
+      538624,
+      262144,
+      7505408
+    ],
+    [
+      1844736,
+      1476608,
+      1396736,
+      1086464,
+      538624,
+      262144,
+      6716928
+    ]
+  ],
+  "host_ms": [
+    [
+      307.522635,
+      303.808089,
+      304.556676,
+      303.634147,
+      302.733418,
+      302.95331
+    ],
+    [
+      314.658257,
+      314.644087,
+      315.498475,
+      314.478505,
+      316.267973,
+      314.928279
+    ],
+    [
+      310.054001,
+      307.048561,
+      307.825638,
+      308.383695,
+      307.474595,
+      307.151992
+    ]
+  ],
+  "evm_percent": [
+    139.28114981006772,
+    0.3566753601832826,
+    1.7973876380666,
+    1.7973876380666,
+    1.7973876380666
+  ],
+  "bit_errors": [
+    254,
+    0,
+    0,
+    0,
+    0
+  ],
+  "taps": 512,
+  "samples": 512,
+  "verified_partials_per_design": 262144,
+  "verified_complex_per_frame": 512,
+  "hashes": {
+    "dual.bit": "78bf45e5b904cb96036c984bff0e7690bdb8ad72ae7a0cd439e6ff8b3911776b",
+    "dual.hwh": "0a014056621e9875e04815a7093f72b9212eb6d6cc2cd2f00f8b5e3d440c2c57",
+    "optical.bit": "1fea0d8e1e163f83f06921751b0b1d6faa1a385915305aec15707935e464606e",
+    "optical.hwh": "3f3bd39b7da08e978435728bde6a50b324aba291b2df65cf87450348afcd21cb"
+  }
+}

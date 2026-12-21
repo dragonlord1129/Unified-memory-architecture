@@ -14,6 +14,9 @@ module split_sram #(parameter DMA=0) (
     output wire gpu_rsp,
     output wire [31:0] gpu_rdata [0:15],
     output wire fault
+`ifdef UMA_AXI_MONITOR
+    , output wire dma_word
+`endif
 );
     wire device = cpu_addr >= 32'h2000 && cpu_addr < 32'h4000;
     wire host_ready, host_rsp, host_fault, dev_ready, dev_rsp, dev_fault;
@@ -30,6 +33,9 @@ module split_sram #(parameter DMA=0) (
     end else begin
         assign {dma_status,busy,to_dev,rd,wr,ra,wa,wd}='0;
     end
+`ifdef UMA_AXI_MONITOR
+    assign dma_word = wr && (to_dev ? dev_ready : host_ready);
+`endif
     assign cpu_ready = !busy && (device ? dev_ready : host_ready);
     assign cpu_rsp = !busy && (host_rsp || dev_rsp);
     assign cpu_rdata = dev_rsp ? dev_data : host_data;

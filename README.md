@@ -2,6 +2,43 @@
 
 The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl/gpu` share a single 16 KiB SRAM. The integration uses local copies of the Pipeline Core and GPU RTL. The SoC has one clock and an active-high reset. CPU and GPU instruction images are separate parameters on `uma_soc`. The default pair runs matrix addition.
 
+## KD240 hardware study and live demo
+
+[Executed Jupyter notebook](fpga/pynq/study/FIR_Comparison.ipynb) · [Overlay files](fpga/pynq/study/) · [Build and register guide](fpga/pynq/README.md) · [Raw measurements](fpga/pynq/study/figures/measurements.json) · [Nine figures in PDF and PNG](fpga/pynq/study/figures/)
+
+Copy `FIR_Comparison.ipynb`, `dual.bit`, `dual.hwh`, `optical.bit` and `optical.hwh` into one directory on the KD240. Use the Kria PYNQ Jupyter kernel and select **Run All**. This replaces the current FPGA configuration. All imports and experiment code are in the notebook. The tested environment used Ubuntu 22.04, PYNQ 3.0.1 and PL0 at 99.999 MHz.
+
+### The crossover
+
+The dashboard at the end switches between 26 and 27 GPU launches per job with one register write per system. Both systems remain resident. Each switch measures both systems and checks all 512 final words per design. **Auto play** repeats the comparison every two seconds.
+
+| Launches per job | UMA cycles | Overlapping DMA cycles | Predicted DMA − UMA | Measured DMA − UMA |
+|---:|---:|---:|---:|---:|
+| 26 | 75,799 | 75,838 | +39 | +39 |
+| 27 | 78,715 | 78,686 | −29 | −29 |
+
+All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.73 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
+
+![Signed DMA minus UMA cycle lead at the reuse boundary](fpga/pynq/study/figures/02-crossover.png)
+
+### Optical receiver case study
+
+The baseline produces 512 real outputs from four-tap ramps. The application reconstructs 512 **complex** samples using a **512-tap** chromatic dispersion equalizer. The input is simulated 32 GBd QPSK after 800 km of dispersive fiber. The FPGA executes 512 four-job batches per frame. ARM software prepares the data and sums the integer partials. The waveform is synthetic and the board measurements are physical.
+
+| Schedule | Baseline cycles | Optical core ms | Optical host ms | Host kSa/s | GPU busy | Complex samples per 1,000 core cycles |
+|---|---:|---:|---:|---:|---:|---:|
+| Global UMA | 2,839 | 14.536 | 303.72 | 1.686 | 98.06% | 0.3522 |
+| Serial DMA | 5,143 | 26.332 | 314.79 | 1.626 | 54.13% | 0.1944 |
+| Overlapping DMA | 3,603 | 18.448 | 307.65 | 1.664 | 80.04% | 0.2775 |
+
+Core time sums the firmware marker intervals. Host time is the median of six timed frames per schedule, including packing, AXI transfers, readback and accumulation. It excludes channel generation, configuration and reference checks. Efficiency here measures useful work per cycle. No power measurements were taken. This prototype processes recorded blocks well below optical line rate.
+
+All three schedules matched all 262,144 real partial sums in an audit frame and every complex output in each timed frame. RMS error vector magnitude fell from 139.281% to 1.797% with the fixed-point implementation. The floating-point reference reached 0.357%. The receiver made zero bit errors in this 512-bit noiseless test. This sample does not establish a field bit-error rate.
+
+![Dispersed, floating-point and KD240 constellations](fpga/pynq/study/figures/05-constellations.png)
+
+For the optical filtering background see S. J. Savory, [Digital filters for coherent optical receivers](https://doi.org/10.1364/OE.16.000804), *Optics Express* 16, 804–817 (2008).
+
 ## Overlapping DMA and the reuse crossover
 
 [Verified results and IEEE ESL paragraph](results/stream/k24_100/results.md) · [Measurements](results/stream/k24_100/summary.csv)

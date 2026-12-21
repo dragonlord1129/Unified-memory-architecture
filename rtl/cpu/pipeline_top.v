@@ -1,5 +1,9 @@
 module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
     input clk, rst,
+`ifdef FIR_DUAL
+    input reuse27,
+`endif
+
     output req_valid, req_write,
     output [31:0] req_addr, req_wdata,
     input req_ready, rsp_valid,
@@ -45,6 +49,10 @@ module pipeline_top #(parameter MEMFILE = "programs/cpu_add.hex") (
 
     // Instantiate pipeline stages
     fetch_cycle #(.MEMFILE(MEMFILE)) fetch (
+`ifdef FIR_DUAL
+        .reuse27(reuse27),
+`endif
+
         .enable(advance),
         .clk(clk), 
         .rst(rst), 
