@@ -1,0 +1,68 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>KD240 · Live FIR notebook</title>
+<style>
+body{background:#f4f7fa;color:#193346;font:16px/1.5 system-ui;margin:3% auto;padding:0 4%;max-width:1050px}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-1px;margin:6px 0}small{color:#376277;font-weight:700;letter-spacing:1px}button{border:1px solid #b3c6d1;border-radius:9px;padding:10px 16px;background:white;font:inherit;color:inherit;cursor:pointer;margin:4px 3px 4px 0}button.on{background:#17384c;color:white}section,details{background:white;border:1px solid #d5e0e6;border-radius:14px;padding:16px;margin:12px 0;overflow:auto}#cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}b{font-size:clamp(22px,4vw,34px)}#win{color:#007465;font-size:21px;font-weight:bold;margin-top:14px}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}img,svg{width:100%}table{border-collapse:collapse;font-size:14px;margin:auto}td,th{padding:6px;border-bottom:1px solid #ccc}p{margin:6px 0}#status{font-size:14px}h2{font-size:20px}#study{overflow:auto}
+</style>
+<small>KRIA KD240 &nbsp; / &nbsp; RISC-V + SIMT GPU &nbsp; / &nbsp; AXI4-LITE</small>
+<h1>When does data movement pay off?</h1>
+<section style="border-top:4px solid #7949ae"><small>LIVE OPTICAL RECEIVER · 512 COMPLEX TAPS</small>
+<h2 style="margin:5px 0">Chromatic dispersion compensation</h2>
+<p>800 km simulated fiber · 32 GBd QPSK · 512 complex outputs per frame</p>
+<button id=fire style="background:#573584;color:white" onclick="receive()">Run all three architectures</button>
+<span id=msg> Loads optical hardware, then restores crossover.</span>
+<div id=metrics></div>
+<details><summary>How the measurements work</summary>
+<p>The board reuses the notebook’s quantized input and coefficients. Each schedule runs three frames in rotating order. ARM time covers tile packing, AXI transfers, FPGA execution and complex accumulation. Rates use median frame time. Overlay switching, the accuracy checks and browser rendering are excluded. The native ARM loop differs from the saved Python run.</p>
+<p>FPGA active time sums the hardware total counters at nominal 100 MHz. Accuracy shows the worst of three frames compared with a direct integer convolution and the original transmitted signal. EVM is RMS error relative to the transmitted waveform. Bit decisions use 256 QPSK symbol centers.</p></details></section>
+<script>
+function constellation(z,title){
+return '<div style="flex:1"><strong>'+title+'</strong><svg viewBox="-190 -175 380 350"><path d="M-190 0H190 M0 -175V175" stroke="#c1cdda"/>'+z.map((u,i)=>i%2?'':'<circle cx="'+((u-5000)/12)+'" cy="'+((5000-z[i+1])/12)+'" r="2.6" fill="#006e82" opacity=".65"/>').join('')+'</svg></div>'}
+async function receive(){
+if(busy)return;if(timer)toggle();busy=true;let key=el('fire');key.disabled=true;
+el('metrics').innerHTML='';el('msg').textContent=' Running 4,608 FPGA batches. Please wait…';
+el('status').textContent='Crossover paused · last verified run shown';
+try{
+let response=await fetch('/optical',{method:'POST',headers:{'X-KD':'live'},signal:AbortSignal.timeout(30000)});
+if(!response.ok)throw Error('Hardware or overlay check failed');
+let data=await response.json(),rows=data.slice(1,4),labels=['UMA','Serial DMA','Overlap DMA'],colors=['#00796c','#a65524','#3265ac'];
+let ms=rows.map(r=>r.slice(2,5).sort((a,b)=>a-b)[1]/1000);
+let table='<table style="width:100%;text-align:right"><tr><th>Schedule</th><th>Median ms</th><th>kSa/s</th><th>FPS</th><th>Matches</th><th>Bit errors</th><th>EVM</th></tr>';
+let detail='<table><tr><th>Schedule</th><th>Core cycles</th><th>FPGA ms</th><th>GPU busy</th><th>DMA overlap</th><th>Last batch</th></tr>';
+let bars='';
+rows.forEach((r,i)=>{let t=ms[i],name='<tr><th style="color:'+colors[i]+'">'+labels[i]+'</th>';
+let cells=arr=>arr.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+table+=name+cells([t.toFixed(3),(512/t).toFixed(3),(1000/t).toFixed(2),r[5]+'/512',r[6]+'/512',(r[7]/10000).toFixed(4)+'%']);
+detail+=name+cells([r[0].toLocaleString(),(r[1]/100000).toFixed(3),(100*r[8]/r[0]).toFixed(2)+'%',r[9]?(100*r[10]/r[9]).toFixed(2)+'%':'—',r[11]]);
+bars+='<div style="display:grid;grid-template-columns:115px 1fr 95px;align-items:center;margin:6px"><span>'+labels[i]+'</span><div style="background:'+colors[i]+';height:12px;border-radius:5px;width:'+100*t/Math.max(...ms)+'%"></div><span style="text-align:right">'+t.toFixed(2)+' ms</span></div>'});
+el('msg').textContent=' Run '+data[0]+' · '+new Date().toLocaleTimeString()+' · dual overlay restored';
+el('metrics').innerHTML='<h2>Board latency per frame</h2>'+bars+table+'</table><p>Before compensation · 254 bit errors out of 512 · 139.28% EVM</p><div style="display:flex;text-align:center">'+constellation(data[4],'Dispersed input')+constellation(data[5],'Recovered · overlap DMA')+'</div>'+detail+'</table>';
+el('status').textContent='Crossover restored · select 26 or 27 to refresh the counters';
+}catch(e){el('msg').textContent=' '+e.message;el('status').textContent='Check FPGA state before continuing'}
+finally{busy=false;key.disabled=false}}
+</script>
+<h2>Live crossover</h2><p>Switch the launch count to run both cores on the FPGA. Lower cycle count wins.</p>
+<button id=a onclick="go(26)">26 launches</button><button id=b onclick="go(27)">27 launches</button><button onclick="go(n)">Run again</button><button id=play onclick="toggle()">Auto play</button>
+<div id=win></div><div id=status>Connecting to the FPGA…</div><div id=cards></div>
+<section><strong>FIR output · 512 samples per core</strong><div id=plot></div><div id=note></div></section>
+<details><summary>All 512 outputs · UMA and overlapping DMA</summary><pre id=raw></pre></details>
+<details id=paper><summary>Executed KD240 notebook · optical FIR, FPS and 11 figures</summary><p>Saved PYNQ run from board RAM. The controls above run live. These saved notebook cells use Python timings.</p><div id=study></div></details>
+<script>
+const el=id=>document.getElementById(id);let n=26,busy=false,timer;
+function toggle(){if(busy&&!timer)return;if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>go(53-n),2000);el('play').textContent=timer?'Pause':'Auto play'}
+async function go(v){if(busy)return;busy=true;try{
+let r=await fetch('/'+v,{method:'POST',headers:{'X-KD':'live'},signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Hardware check failed')
+let q=await r.json(),d=q[1][1]-q[0][1];n=v;
+el('a').className=v==26?'on':'';el('b').className=v==27?'on':'';
+el('win').textContent=(d>0?'UMA':'Overlapping DMA')+' wins by '+Math.abs(d)+' cycles at '+v+' launches';
+el('status').textContent='Live FPGA readback · '+new Date().toLocaleTimeString()+' · batches '+q[0][0]+' / '+q[1][0]+' · both cores verified';
+el('cards').innerHTML=q.map(([id,c,g,m,o],k)=>'<section style="border-top:4px solid '+(k?'#3265ac':'#00796c')+'"><strong>'+(k?'Overlapping DMA':'Global UMA')+'</strong><br><b>'+c.toLocaleString()+'</b> cycles<br>Predicted '+(k?4638+2848*(v-1):2899+2916*(v-1))+' · '+(c/100).toFixed(2)+' µs at 100 MHz<br>GPU '+(100*g/c).toFixed(2)+'% · DMA overlap '+(m?(100*o/m).toFixed(2)+'%':'N/A')+'</section>').join('');
+let vals=q.map(z=>z.slice(8)),mx=Math.max(...vals[0]);el('plot').innerHTML='<svg viewBox="0 0 1024 150">'+vals.map((z,k)=>'<polyline fill="none" stroke="'+(k?'#2856ac':'#00937b')+'" stroke-width="'+(k?2:5)+'" stroke-dasharray="'+(k?'6 4':'none')+'" points="'+z.map((y,i)=>[i*2+1,145-y*138/mx].join(',')).join(' ')+'"/>').join('')+'</svg>';
+el('note').textContent='512/512 correct on each core · traces coincide · peak '+mx;
+el('raw').textContent='Index   UMA   DMA\n'+vals[0].map((y,i)=>[i,y,vals[1][i]].map(t=>String(t).padStart(5)).join(' ')).join('\n')
+}catch(e){if(timer)toggle();el('win').textContent='Live read failed';el('status').textContent=String(e);for(let i of ['cards','raw','plot','note'])el(i).textContent=''}finally{busy=false}}
+go(26);
+el('paper').ontoggle=async()=>{let root=el('study');if(!el('paper').open||root.childNodes.length)return;
+let nb=await(await fetch('/study')).json();function add(p,t,s){let e=document.createElement(t);e.textContent=s;p.append(e);return e}
+for(let c of nb.cells){let txt=c.source.join('');if(c.cell_type=='markdown'){let lines=txt.split('\n');if(txt.startsWith('#'))add(root,'h2',lines.shift().replace(/^#+ /,''));add(root,'p',lines.join(' ').replaceAll('**',''));continue}
+let box=add(root,'details','');add(box,'summary','Code ['+c.execution_count+']');add(box,'pre',txt);
+for(let o of c.outputs){let d=o.data||{};if(d['image/png'])add(root,'img','').src='data:image/png;base64,'+d['image/png'];else if(d['text/html'])add(root,'div','').innerHTML=[d['text/html']].flat().join('');else if(o.text)add(root,'pre',[o.text].flat().join(''))}}}
+</script>

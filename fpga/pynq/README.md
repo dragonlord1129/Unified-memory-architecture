@@ -1,5 +1,7 @@
 # KD240 FIR experiments
 
+[Run the native browser dashboard and reproduce the live optical comparison](dashboard/README.md)
+
 [Open the executed research notebook](study/FIR_Comparison.ipynb) or [inspect the measurements](study/figures/measurements.json).
 
 Copy the notebook and the two matching overlay pairs from `study/` into one writable Jupyter directory on the KD240. Use the Kria PYNQ Python kernel. Run All performs three configurations in sequence, first the crossover, then the programmable experiment, then the live dashboard. It replaces any design currently loaded. After that, switching 26/27 launches requires no further FPGA downloads. All Python used for the experiments is in the notebook. The only third-party imports are PYNQ, NumPy, Matplotlib, ipywidgets and IPython. The notebook writes its results under `figures/` and saves the latest live readings as JSON.

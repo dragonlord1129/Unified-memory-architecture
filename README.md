@@ -8,6 +8,33 @@ The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl
 
 Copy `FIR_Comparison.ipynb`, `dual.bit`, `dual.hwh`, `optical.bit` and `optical.hwh` into one directory on the KD240. Use the Kria PYNQ Jupyter kernel and select **Run All**. This replaces the current FPGA configuration. All imports and experiment code are in the notebook. The tested environment used Ubuntu 22.04, PYNQ 3.0.1 and PL0 at 99.999 MHz.
 
+### Run the live hardware dashboard
+
+[Setup, cross-compilation and capture guide](fpga/pynq/dashboard/README.md) · [Dashboard source](fpga/pynq/dashboard/) · [Native measurements](fpga/pynq/dashboard/results/metrics.csv) · [Raw FPGA responses](fpga/pynq/dashboard/results/raw.json)
+
+Use a healthy Ubuntu 22.04 KD240 with Kria PYNQ 3.0.1, GCC and NumPy. Connect the board and PC on isolated Ethernet, for example **192.168.50.20/24** and **192.168.50.10/24**. Stop other FPGA clients. From the checkout on the board, run the following commands. The launcher replaces the active FPGA configuration and requires root for hardware access.
+
+```bash
+cd fpga/pynq/dashboard
+PY=/usr/local/share/pynq-venv/bin/python
+"$PY" build.py --board 192.168.50.20 --client 192.168.50.10
+sudo "$PY" start.py
+```
+
+Open **http://192.168.50.20:9094/** from that PC. Select **Run all three architectures** to measure the optical FIR, then **26 launches** and **27 launches** to see the crossover. The optical run loads a different overlay and automatically restores the crossover design. The server has no authentication. Keep it on the direct link.
+
+#### Native ARM dashboard results
+
+| Architecture | Median ms | Complex kSa/s | FPS | Correct | Bit errors | EVM |
+|---|---:|---:|---:|---:|---:|---:|
+| UMA | 167.734 | 3.052 | 5.962 | 512/512 | 0/512 | 1.7974% |
+| Serial DMA | 179.542 | 2.852 | 5.570 | 512/512 | 0/512 | 1.7974% |
+| Overlap DMA | 171.527 | 2.985 | 5.830 | 512/512 | 0/512 | 1.7974% |
+
+These medians cover three frames per schedule, with 512 hardware batches per frame. The native ARM timer includes packing, register I/O and complex accumulation. It excludes programming, accuracy checks and display. The Python notebook below uses a separate host implementation and six timed frames. Both implementations measured the same FPGA marker counts of 1,453,568, 2,633,216 and 1,844,736 cycles, respectively.
+
+![Measured native latency, throughput, FPS and FPGA active time](fpga/pynq/dashboard/results/performance.png)
+
 ### The crossover
 
 The dashboard at the end switches between 26 and 27 GPU launches per job with one register write per system. Both systems remain resident. Each switch measures both systems and checks all 512 final words per design. **Auto play** repeats the comparison every two seconds.
@@ -17,7 +44,7 @@ The dashboard at the end switches between 26 and 27 GPU launches per job with on
 | 26 | 75,799 | 75,838 | +39 | +39 |
 | 27 | 78,715 | 78,686 | −29 | −29 |
 
-All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.72 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
+All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.794 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
 
 ![Signed DMA minus UMA cycle lead at the reuse boundary](fpga/pynq/study/figures/02-crossover.png)
 
@@ -29,17 +56,17 @@ The baseline produces 512 real outputs from four-tap ramps. The application reco
 
 The [SoC](rtl/uma_soc.sv) instantiates this repository’s RISC-V pipeline, SIMT GPU and SRAM. The [AXI wrapper](fpga/pynq/uma_axi.sv) lets the ARM supply samples and weights, start a batch and read the captured hardware results. The [RISC-V firmware](research/stream/measure.py) schedules the jobs. The [GPU program](research/firmware.py) loads the operands, multiplies and accumulates four taps per real output, then writes the result. The UMA path shares SRAM. The split path uses [the copy engine](rtl/copy_dma.sv) under serial or overlapping scheduling.
 
-Each 512-sample complex frame uses **512 hardware batches, 2,048 GPU launches and 1,048,576 real products**. The ARM packs tiles, combines the four real products for complex arithmetic, sums across tap groups in 64-bit integers and rescales the result. NumPy convolution checks the output independently. This is a hardware-assisted receiver with host accumulation.
+Each 512-sample complex frame uses **512 hardware batches, 2,048 GPU launches and 1,048,576 real products**. In the notebook, the ARM packs tiles, combines the four real products for complex arithmetic, sums across tap groups in 64-bit integers and rescales the result. NumPy convolution checks the output independently. This is a hardware-assisted receiver with host accumulation.
 
 [Hardware evidence for 21 frames](fpga/pynq/study/figures/hardware_evidence.csv) · [Performance data](fpga/pynq/study/figures/frame_metrics.csv)
 
-#### Optical performance
+#### PYNQ notebook performance
 
 | Schedule | Marker ms | Full FPGA ms | End-to-end ms | End-to-end FPS | Complex kSa/s | GPU busy | DMA overlap |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| UMA | 14.536 | 63.258 | 303.908 | 3.290 | 1.685 | 98.06% | N/A |
-| Serial DMA | 26.332 | 75.055 | 315.972 | 3.165 | 1.620 | 54.13% | 0.00% |
-| Overlap DMA | 18.448 | 67.170 | 307.325 | 3.254 | 1.666 | 80.04% | 77.79% |
+| UMA | 14.536 | 63.258 | 305.905 | 3.269 | 1.674 | 98.06% | N/A |
+| Serial DMA | 26.332 | 75.055 | 316.121 | 3.163 | 1.620 | 54.13% | 0.00% |
+| Overlap DMA | 18.448 | 67.170 | 308.721 | 3.239 | 1.658 | 80.04% | 77.79% |
 
 One frame contains 512 valid complex samples. End-to-end FPS is 1,000 divided by the median frame time in ms over six timed frames, including ARM packing, AXI I/O, polling, counter reads, and reconstruction. FPGA programming, channel generation and reference validation are outside that timer. Marker time sums the 512 firmware intervals. Full FPGA time also counts RISC-V setup and result collection. Neither on-chip interval includes gaps between batches.
 
