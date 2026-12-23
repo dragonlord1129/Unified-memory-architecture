@@ -1,0 +1,195 @@
+{
+  "metrics": [
+    {
+      "schedule": "UMA",
+      "median_ms": 299.120592,
+      "complex_kSa_s": 1.7116842293492118,
+      "fps": 3.3431332604476793,
+      "matches": 512,
+      "bit_errors": 0,
+      "evm_percent": 1.7973876380666,
+      "marker_cycles": 1453568,
+      "gpu_percent": 98.06269813314547,
+      "dma_overlap_percent": null
+    },
+    {
+      "schedule": "Serial DMA",
+      "median_ms": 312.444797,
+      "complex_kSa_s": 1.6386894738400781,
+      "fps": 3.2005653785939026,
+      "matches": 512,
+      "bit_errors": 0,
+      "evm_percent": 1.7973876380666,
+      "marker_cycles": 2633216,
+      "gpu_percent": 54.131829671398016,
+      "dma_overlap_percent": 0.0
+    },
+    {
+      "schedule": "Overlap DMA",
+      "median_ms": 302.874609,
+      "complex_kSa_s": 1.6904685463415652,
+      "fps": 3.30169637957337,
+      "matches": 512,
+      "bit_errors": 0,
+      "evm_percent": 1.7973876380666,
+      "marker_cycles": 1844736,
+      "gpu_percent": 80.04440743824591,
+      "dma_overlap_percent": 77.78592375366568
+    }
+  ],
+  "elapsed_ms": [
+    [
+      310.927594,
+      299.075757,
+      299.120592
+    ],
+    [
+      312.278685,
+      312.444797,
+      313.07562
+    ],
+    [
+      303.66826,
+      302.810362,
+      302.874609
+    ]
+  ],
+  "hardware_evidence": [
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 0,
+      "after": 512,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 0,
+      "after": 512,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 512,
+      "after": 1024,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 1024,
+      "after": 1536,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 1536,
+      "after": 2048,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 512,
+      "after": 1024,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 2048,
+      "after": 2560,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 1024,
+      "after": 1536,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 2560,
+      "after": 3072,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    }
+  ],
+  "clock_MHz": 99.999
+}

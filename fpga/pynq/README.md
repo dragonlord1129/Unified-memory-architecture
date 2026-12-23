@@ -1,10 +1,14 @@
 # KD240 FIR experiments
 
-[Run the native browser dashboard and reproduce the live optical comparison](dashboard/README.md)
+[Open the single notebook](study/FIR_Comparison.ipynb) · [Six-frame metrics](study/figures/frame_metrics.csv) · [Live trial](study/figures/live_results.json)
 
-[Open the executed research notebook](study/FIR_Comparison.ipynb) or [inspect the measurements](study/figures/measurements.json).
+Copy only the notebook and the matching dual and optical .bit/.hwh pairs from [study](study/) into a writable KD240 Jupyter folder. Use the Kria PYNQ Python kernel and **Run All**. This replaces the current FPGA configuration. The first cell imports PYNQ, NumPy, Matplotlib, ipywidgets, IPython and standard library modules. All experiment code and exports are in the notebook.
 
-Copy the notebook and the two matching overlay pairs from `study/` into one writable Jupyter directory on the KD240. Use the Kria PYNQ Python kernel. Run All performs three configurations in sequence, first the crossover, then the programmable experiment, then the live dashboard. It replaces any design currently loaded. After that, switching 26/27 launches requires no further FPGA downloads. All Python used for the experiments is in the notebook. The only third-party imports are PYNQ, NumPy, Matplotlib, ipywidgets and IPython. The notebook writes its results under `figures/` and saves the latest live readings as JSON.
+The study verifies 20 crossover comparisons, a four-tap ramp regression and 21 optical frames. Section 18 then runs a nine-frame optical trial, returns to the dual overlay and verifies both launch choices. The 26/27 controls reuse the loaded design. The optical button reprograms the FPGA twice. Avoid concurrent hardware clients.
+
+The notebook writes 13 PNG/PDF pairs, JSON counters, CSV metrics, frame evidence and the complex samples to the figures directory. The two dual-live JSON files beside the notebook contain crossover readbacks. A new optical trial replaces the latest live results. Save the notebook to preserve the static cell outputs. After a kernel restart, run all cells to reconnect the widgets.
+
+The [older native dashboard](dashboard/README.md) is independent of the notebook.
 
 ## Rebuild and verify
 

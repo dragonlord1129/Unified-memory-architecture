@@ -4,36 +4,33 @@ The five-stage RV32I-subset pipeline in `rtl/cpu` and four-warp SIMT GPU in `rtl
 
 ## KD240 hardware study and live demo
 
-[Executed Jupyter notebook](fpga/pynq/study/FIR_Comparison.ipynb) · [Overlay files](fpga/pynq/study/) · [Build and register guide](fpga/pynq/README.md) · [Raw measurements](fpga/pynq/study/figures/measurements.json) · [Eleven figures in PDF and PNG](fpga/pynq/study/figures/)
+[Executed Jupyter notebook](fpga/pynq/study/FIR_Comparison.ipynb) · [Overlay files](fpga/pynq/study/) · [Build and register guide](fpga/pynq/README.md) · [Raw measurements](fpga/pynq/study/figures/measurements.json) · [Thirteen figures in PDF and PNG](fpga/pynq/study/figures/)
 
 Copy `FIR_Comparison.ipynb`, `dual.bit`, `dual.hwh`, `optical.bit` and `optical.hwh` into one directory on the KD240. Use the Kria PYNQ Jupyter kernel and select **Run All**. This replaces the current FPGA configuration. All imports and experiment code are in the notebook. The tested environment used Ubuntu 22.04, PYNQ 3.0.1 and PL0 at 99.999 MHz.
 
 ### Run the live hardware dashboard
 
-[Setup, cross-compilation and capture guide](fpga/pynq/dashboard/README.md) · [Dashboard source](fpga/pynq/dashboard/) · [Native measurements](fpga/pynq/dashboard/results/metrics.csv) · [Raw FPGA responses](fpga/pynq/dashboard/results/raw.json)
+The [single notebook](fpga/pynq/study/FIR_Comparison.ipynb) contains all Python code, beginning with the imports and device discovery. Upload the notebook and its four adjacent hardware files to the same Jupyter folder. Stop any other FPGA client first. Open JupyterLab on the board at port 9090, select **Run All**, then scroll to **18 · Launch and verify the dashboard**. No helper scripts, compiler or separate web server are required.
 
-Use a healthy Ubuntu 22.04 KD240 with Kria PYNQ 3.0.1, GCC and NumPy. Connect the board and PC on isolated Ethernet, for example **192.168.50.20/24** and **192.168.50.10/24**. Stop other FPGA clients. From the checkout on the board, run the following commands. The launcher replaces the active FPGA configuration and requires root for hardware access.
+- **26 launches** and **27 launches** select resident firmware banks. **Auto play** alternates every two seconds. The sample selector changes the plotted FIR job.
+- **Run optical FIR on all three** pauses playback, loads the optical overlay, measures nine frames, saves the results and reloads the crossover overlay. It verifies both launch settings before returning control.
+- **Save Notebook** preserves the cell outputs. GitHub displays the static results. A live PYNQ kernel is required for the buttons.
 
-```bash
-cd fpga/pynq/dashboard
-PY=/usr/local/share/pynq-venv/bin/python
-"$PY" build.py --board 192.168.50.20 --client 192.168.50.10
-sudo "$PY" start.py
-```
-
-Open **http://192.168.50.20:9094/** from that PC. Select **Run all three architectures** to measure the optical FIR, then **26 launches** and **27 launches** to see the crossover. The optical run loads a different overlay and automatically restores the crossover design. The server has no authentication. Keep it on the direct link.
-
-#### Native ARM dashboard results
+The final cell exercises the optical control automatically. These medians use three repetitions per architecture on the KD240. Each repetition reconstructs 512 complex outputs. The six-frame study below uses the same timing boundaries with a separate audit frame.
 
 | Architecture | Median ms | Complex kSa/s | FPS | Correct | Bit errors | EVM |
 |---|---:|---:|---:|---:|---:|---:|
-| UMA | 167.734 | 3.052 | 5.962 | 512/512 | 0/512 | 1.7974% |
-| Serial DMA | 179.542 | 2.852 | 5.570 | 512/512 | 0/512 | 1.7974% |
-| Overlap DMA | 171.527 | 2.985 | 5.830 | 512/512 | 0/512 | 1.7974% |
+| UMA | 299.121 | 1.712 | 3.343 | 512/512 | 0/512 | 1.7974% |
+| Serial DMA | 312.445 | 1.639 | 3.201 | 512/512 | 0/512 | 1.7974% |
+| Overlap DMA | 302.875 | 1.690 | 3.302 | 512/512 | 0/512 | 1.7974% |
 
-These medians cover three frames per schedule, with 512 hardware batches per frame. The native ARM timer includes packing, register I/O and complex accumulation. It excludes programming, accuracy checks and display. The Python notebook below uses a separate host implementation and six timed frames. Both implementations measured the same FPGA marker counts of 1,453,568, 2,633,216 and 1,844,736 cycles, respectively.
+[Live trial records](fpga/pynq/study/figures/live_results.json) · [Live metrics](fpga/pynq/study/figures/live_metrics.csv) · [512 complex samples](fpga/pynq/study/figures/optical_samples.csv)
 
-![Measured native latency, throughput, FPS and FPGA active time](fpga/pynq/dashboard/results/performance.png)
+![Live dashboard latency and frame rates](fpga/pynq/study/figures/12-live-performance.png)
+
+![QPSK constellation before and after FIR compensation](fpga/pynq/study/figures/13-live-recovery.png)
+
+The [earlier native ARM dashboard](fpga/pynq/dashboard/README.md) is archived separately. Its host timing reflects a different driver. Keep that server stopped when using the notebook.
 
 ### The crossover
 
@@ -44,7 +41,7 @@ The dashboard at the end switches between 26 and 27 GPU launches per job with on
 | 26 | 75,799 | 75,838 | +39 | +39 |
 | 27 | 78,715 | 78,686 | −29 | −29 |
 
-All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.794 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
+All 20 comparisons agreed with RTL and the calibrated model. The median for both runs and readback was 2.745 ms, excluding browser rendering. This boundary applies to four independent FIR jobs with a concurrent CPU checksum and input reuse.
 
 ![Signed DMA minus UMA cycle lead at the reuse boundary](fpga/pynq/study/figures/02-crossover.png)
 
@@ -64,9 +61,9 @@ Each 512-sample complex frame uses **512 hardware batches, 2,048 GPU launches an
 
 | Schedule | Marker ms | Full FPGA ms | End-to-end ms | End-to-end FPS | Complex kSa/s | GPU busy | DMA overlap |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| UMA | 14.536 | 63.258 | 305.905 | 3.269 | 1.674 | 98.06% | N/A |
-| Serial DMA | 26.332 | 75.055 | 316.121 | 3.163 | 1.620 | 54.13% | 0.00% |
-| Overlap DMA | 18.448 | 67.170 | 308.721 | 3.239 | 1.658 | 80.04% | 77.79% |
+| UMA | 14.536 | 63.258 | 300.293 | 3.330 | 1.705 | 98.06% | N/A |
+| Serial DMA | 26.332 | 75.055 | 311.428 | 3.211 | 1.644 | 54.13% | 0.00% |
+| Overlap DMA | 18.448 | 67.170 | 304.045 | 3.289 | 1.684 | 80.04% | 77.79% |
 
 One frame contains 512 valid complex samples. End-to-end FPS is 1,000 divided by the median frame time in ms over six timed frames, including ARM packing, AXI I/O, polling, counter reads, and reconstruction. FPGA programming, channel generation and reference validation are outside that timer. Marker time sums the 512 firmware intervals. Full FPGA time also counts RISC-V setup and result collection. Neither on-chip interval includes gaps between batches.
 
