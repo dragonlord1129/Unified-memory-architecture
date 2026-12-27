@@ -2,7 +2,7 @@
 
 [Open the single notebook](study/FIR_Comparison.ipynb) · [Six-frame metrics](study/figures/frame_metrics.csv) · [Live trial](study/figures/live_results.json)
 
-Copy only the notebook and the matching dual and optical .bit/.hwh pairs from [study](study/) into a writable KD240 Jupyter folder. Use the Kria PYNQ Python kernel and **Run All**. This replaces the current FPGA configuration. The first cell imports PYNQ, NumPy, Matplotlib, ipywidgets, IPython and standard library modules. All experiment code and exports are in the notebook.
+From the root of a full Git clone, run `python3 fpga/pynq/restore_demo.py` to restore and verify the archived overlay pairs. Copy only the notebook and the matching dual and optical .bit/.hwh pairs from [study](study/) into a writable KD240 Jupyter folder. Use the Kria PYNQ Python kernel and **Run All**. This replaces the current FPGA configuration. The first cell imports PYNQ, NumPy, Matplotlib, ipywidgets, IPython and standard library modules. All experiment code and exports are in the notebook.
 
 The study verifies 20 crossover comparisons, a four-tap ramp regression and 21 optical frames. Section 18 then runs a nine-frame optical trial, returns to the dual overlay and verifies both launch choices. The 26/27 controls reuse the loaded design. The optical button reprograms the FPGA twice. Avoid concurrent hardware clients.
 

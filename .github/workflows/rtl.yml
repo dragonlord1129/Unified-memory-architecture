@@ -1,0 +1,22 @@
+name: RTL regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rtl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulators
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator python3-numpy
+      - name: Lint and test the integrated system and SRAM arbitration
+        run: make lint test research-memory-test
+      - name: Check the optical output digest
+        run: /usr/bin/python3 fpga/pynq/arm_baseline.py
+      - name: Generate firmware and exercise the board wrapper
+        run: |
+          make stream-demo
+          python3 fpga/pynq/test.py
+          python3 fpga/pynq/test.py --dual
+          python3 fpga/pynq/test.py --optical

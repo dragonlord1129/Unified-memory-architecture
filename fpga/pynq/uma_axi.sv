@@ -43,17 +43,54 @@ module uma_axi #(
         preload <= stimulus[next_word];
     end
 `endif
-    uma_soc #(.CPU_IMAGE(CPU_IMAGE), .GPU_IMAGE(GPU_IMAGE),
-              .SPLIT(SPLIT), .DMA(SPLIT), .BASED_LAUNCH(1)) soc (
+    // Board firmware selection and input injection live entirely on the
+    // initiator side of the bus. MMIO and marker stores always pass through.
+    wire cpu_valid, cpu_write, cpu_ready, cpu_rsp, bus_control;
+    wire launch_accept, gpu_request, gpu_accept;
+    wire [31:0] cpu_addr, cpu_wdata, cpu_rdata;
+    wire soc_reset = reset || !running;
+    pipeline_top #(.MEMFILE(CPU_IMAGE)) cpu (
 `ifdef FIR_DUAL
         .reuse27(reuse27),
 `endif
+        .clk(clk), .rst(!soc_reset), .req_valid(cpu_valid), .req_write(cpu_write),
+        .req_addr(cpu_addr), .req_wdata(cpu_wdata), .req_ready(cpu_ready),
+        .rsp_valid(cpu_rsp), .rsp_data(cpu_rdata)
+    );
 `ifdef FIR_INPUT
-        .preload(preload), .consume(consume),
+    wire inject = cpu_write && cpu_addr < 32'h1000;
+    assign consume = inject && cpu_valid && cpu_ready;
+    wire [31:0] store_data = inject ? {16'b0,preload} : cpu_wdata;
+`else
+    wire [31:0] store_data = cpu_wdata;
 `endif
-        .clk(clk), .reset(reset || !running), .busy(busy), .done(), .fault(fault),
-        .marker_valid(marker_valid), .marker_value(marker_value),
-        .read_response(read_response), .read_value(read_value),
+    assign marker_valid = cpu_valid && cpu_ready && cpu_write && cpu_addr == 32'h1ff0;
+    assign marker_value = cpu_wdata;
+    reg pending_load;
+    always @(posedge clk) begin
+        if (soc_reset) pending_load <= 0;
+        else if (cpu_valid && cpu_ready) pending_load <= !cpu_write && !bus_control;
+        else if (cpu_rsp) pending_load <= 0;
+    end
+    assign read_response = pending_load && cpu_rsp;
+    assign read_value = cpu_rdata;
+`ifdef CAL_MONITOR
+    wire cal_launch = launch_accept;
+    wire cal_cpu_wait = cpu_valid && !bus_control && !cpu_ready;
+    wire cal_gpu_wait = gpu_request && !gpu_accept;
+    wire cal_joint = cpu_valid && !bus_control && cpu_ready && gpu_accept;
+`endif
+    uma_soc #(.CPU_IMAGE(CPU_IMAGE), .GPU_IMAGE(GPU_IMAGE),
+`ifdef CAL_MONITOR
+              .RESIDENT_SWAP(1), .BANK_MODE(SPLIT ? 0 : `CAL_BANK),
+              .PORT_GAP(`CAL_GAP), .DMA_GAP(`CAL_PACE),
+`endif
+              .SPLIT(SPLIT), .DMA(SPLIT), .BASED_LAUNCH(1)) soc (
+        .cpu_valid(cpu_valid), .cpu_write(cpu_write), .cpu_addr(cpu_addr),
+        .cpu_wdata(store_data), .cpu_rdata(cpu_rdata), .cpu_ready(cpu_ready),
+        .cpu_rsp(cpu_rsp), .bus_control(bus_control), .launch_accept(launch_accept),
+        .gpu_request(gpu_request), .gpu_accept(gpu_accept),
+        .clk(clk), .reset(soc_reset), .busy(busy), .done(), .fault(fault),
         .dma_active(dma_active), .dma_error(dma_error), .dma_word(dma_word)
     );
 
@@ -122,6 +159,29 @@ module uma_axi #(
     end
 
     reg [31:0] cycles, gpu_cycles, dma_cycles, overlap_cycles, words, total;
+`ifdef CAL_MONITOR
+    // Accumulate only launch-to-launch intervals internal to resident loops.
+    // First launch has DMA overlap; job boundaries include fill/drain.
+    reg [31:0] cal_previous, cal_period, cal_cpu, cal_gpu, cal_dual, cal_count;
+    reg [8:0] cal_index;
+    wire [8:0] cal_reuse = reuse27 ? `CAL_HIGH : `CAL_LOW;
+    always @(posedge clk) begin
+        if (reset || clear || start) begin
+            cal_previous <= 0; cal_period <= 0; cal_cpu <= 0; cal_gpu <= 0;
+            cal_dual <= 0; cal_count <= 0; cal_index <= 0;
+        end else if (running && measuring) begin
+            if (cal_cpu_wait) cal_cpu <= cal_cpu + 1;
+            if (cal_gpu_wait) cal_gpu <= cal_gpu + 1;
+            if (cal_joint) cal_dual <= cal_dual + 1;
+            if (cal_launch) begin
+                cal_index <= (cal_index+1'b1 == cal_reuse) ? 0 : cal_index+1'b1;
+                cal_previous <= cycles;
+                cal_count <= cal_count + 1;
+                if (cal_index >= 2) cal_period <= cal_period + (cycles-cal_previous);
+            end
+        end
+    end
+`endif
     reg [9:0] count;
     wire bad_marker = marker_valid && !(
         (marker_value == 1 && !measuring && !collecting) ||
@@ -206,7 +266,17 @@ module uma_axi #(
 `ifdef FIR_INPUT
                 12'h024: data_q <= 32'h554d4103;
 `else
+`ifdef CAL_MONITOR
+                12'h024: data_q <= 32'h43414c01;
+                12'h034: data_q <= cal_period;
+                12'h038: data_q <= cal_cpu;
+                12'h03c: data_q <= cal_gpu;
+                12'h040: data_q <= cal_dual;
+                12'h044: data_q <= cal_count;
+                12'h048: data_q <= `CAL_ID;
+`else
                 12'h024: data_q <= 32'h554d4102;
+`endif
 `endif
                 12'h02c: data_q <= {31'b0,reuse27} + 32'd26;
                 12'h030: data_q <= batches;

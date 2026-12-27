@@ -5,3 +5,14 @@
 __pycache__/
 
 /results/timing/
+
+# Generated waveforms, implementation products and packaged exports
+*.vcd
+*.wdb
+*.bit
+*.hwh
+*.dcp
+*.xsa
+*.zip
+*.pptx
+xelab.pb

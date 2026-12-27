@@ -1,5 +1,5 @@
 // 4096 words interleaved across sixteen single-port banks.
-module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
+module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0, parameter PORT_GAP=0) (
     input clk, reset,
     input cpu_valid, cpu_write,
     input [31:0] cpu_addr, cpu_wdata,
@@ -15,7 +15,11 @@ module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
     output reg fault
 );
     reg prefer_gpu;
-    wire available = !reset && !cpu_rsp && !gpu_rsp;
+    // Minimum grant interval is two cycles plus PORT_GAP. Responses
+    // retain their original one-cycle latency.
+    localparam CW = $clog2(PORT_GAP+2);
+    reg [CW-1:0] cooldown;
+    wire available = !reset && !cpu_rsp && !gpu_rsp && (PORT_GAP==0 || cooldown==0);
     // In precise mode gpu_mask carries demanded word offsets for reads as well.
     wire [15:0] demand = (gpu_write || BANK_MODE==2) ? gpu_mask : 16'hffff;
     wire disjoint = BANK_MODE!=0 && !demand[cpu_addr[5:2]] &&
@@ -24,6 +28,11 @@ module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
     assign gpu_ready = available && (!cpu_valid || prefer_gpu || disjoint);
     wire cpu_fire = cpu_ready && cpu_valid;
     wire gpu_fire = gpu_ready && gpu_valid;
+    always @(posedge clk) begin
+        if (reset) cooldown <= 0;
+        else if (cpu_fire || gpu_fire) cooldown <= CW'(PORT_GAP+1);
+        else if (cooldown!=0) cooldown <= cooldown-1'b1;
+    end
     wire cpu_legal = cpu_addr < WORDS * 4 && cpu_addr[1:0] == 0;
     wire gpu_legal = gpu_addr < WORDS && gpu_addr[3:0] == 0;
     localparam ROW_BITS = $clog2(WORDS / 16);

@@ -1,6 +1,6 @@
 // Word stream between two physically independent memories. One buffered word;
 // the next read may be accepted on the edge that consumes the buffered write.
-module copy_dma(
+module copy_dma #(parameter DMA_GAP=0) (
     input clk, reset, command, input [1:0] reg_index, input [31:0] wdata,
     output reg [31:0] status,
     output busy, output reg to_device,
@@ -14,7 +14,15 @@ module copy_dma(
     always @* status = {29'd0,error,completed,running};
     assign write_valid = running && buffered && !writing;
     wire pop = write_valid && write_ready;
-    assign read_valid = running && unread != 0 && !reading && (!buffered || pop);
+    // Throttle read issue only. Never withdraw a pending handshake.
+    localparam DW = $clog2(DMA_GAP+2);
+    reg [DW-1:0] delay_count;
+    always @(posedge clk) begin
+        if (reset || !running) delay_count <= 0;
+        else if (read_valid && read_ready) delay_count <= DW'(DMA_GAP+1);
+        else if (delay_count!=0) delay_count <= delay_count-1'b1;
+    end
+    assign read_valid = (DMA_GAP==0 || delay_count==0) && running && unread != 0 && !reading && (!buffered || pop);
     wire valid_range = src < 'h4000 && dst < 'h4000 && src[13]!=dst[13] &&
         src[1:0]==0 && dst[1:0]==0 && length <= 2048 &&
         length <= (32'h2000-{19'd0,src[12:0]})/4 &&
