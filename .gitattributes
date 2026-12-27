@@ -1,0 +1,6 @@
+# Keep instrument exports, archived RTL inputs and captured tables byte-stable.
+results/cal/**/*.csv -text whitespace=cr-at-eol
+results/cal/**/*.rpt -text -whitespace
+results/cal/**/*.patch -text -whitespace
+results/cal/**/*.json -text
+results/cal/**/*.jsonl -text

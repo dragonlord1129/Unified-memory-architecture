@@ -1,0 +1,53 @@
+build/cal/regression/test.log:PASS programs/gpu_add.hex: two launches, 96 CPU initialization stores, 32 verified results
+build/cal/regression/test.log:PASS programs/gpu_dot.hex: two launches, 96 CPU initialization stores, 32 verified results
+build/cal/regression/test.log:PASS programs/gpu_mul.hex: two launches, 96 CPU initialization stores, 32 verified results
+build/cal/regression/test.log:PASS shared SRAM arbitration, masks, ordering and bounds
+build/cal/regression/test.log:PASS sparse two-line GPU requests under backpressure
+build/cal/regression/test.log:PASS CPU stalls, load forwarding, and wrong-path store flush
+build/cal/regression/research-memory-test.log:PASS DMA legal, invalid, busy start, backpressure, reset and directions
+build/cal/regression/research-memory-test.log:PASS DMA held CPU load, independent GPU result check and invalid descriptor
+build/cal/regression/research-memory-test.log:PASS mode=1 words=1024 seed=17 pairs=4000 dual=982 conflict=3018
+build/cal/regression/research-memory-test.log:PASS mode=1 words=1024 seed=1729 pairs=4000 dual=964 conflict=3036
+build/cal/regression/research-memory-test.log:PASS mode=1 words=1024 seed=8041 pairs=4000 dual=965 conflict=3035
+build/cal/regression/research-memory-test.log:PASS mode=1 words=2048 seed=17 pairs=4000 dual=1010 conflict=2990
+build/cal/regression/research-memory-test.log:PASS mode=1 words=2048 seed=1729 pairs=4000 dual=1005 conflict=2995
+build/cal/regression/research-memory-test.log:PASS mode=1 words=2048 seed=8041 pairs=4000 dual=986 conflict=3014
+build/cal/regression/research-memory-test.log:PASS mode=1 words=4096 seed=17 pairs=4000 dual=968 conflict=3032
+build/cal/regression/research-memory-test.log:PASS mode=1 words=4096 seed=1729 pairs=4000 dual=956 conflict=3044
+build/cal/regression/research-memory-test.log:PASS mode=1 words=4096 seed=8041 pairs=4000 dual=996 conflict=3004
+build/cal/regression/research-memory-test.log:PASS mode=1 words=8192 seed=17 pairs=4000 dual=1017 conflict=2983
+build/cal/regression/research-memory-test.log:PASS mode=1 words=8192 seed=1729 pairs=4000 dual=980 conflict=3020
+build/cal/regression/research-memory-test.log:PASS mode=1 words=8192 seed=8041 pairs=4000 dual=1038 conflict=2962
+build/cal/regression/research-memory-test.log:PASS mode=1 words=16384 seed=17 pairs=4000 dual=977 conflict=3023
+build/cal/regression/research-memory-test.log:PASS mode=1 words=16384 seed=1729 pairs=4000 dual=966 conflict=3034
+build/cal/regression/research-memory-test.log:PASS mode=1 words=16384 seed=8041 pairs=4000 dual=979 conflict=3021
+build/cal/regression/research-memory-test.log:PASS mode=2 words=1024 seed=17 pairs=4000 dual=1976 conflict=2024
+build/cal/regression/research-memory-test.log:PASS mode=2 words=1024 seed=1729 pairs=4000 dual=1940 conflict=2060
+build/cal/regression/research-memory-test.log:PASS mode=2 words=1024 seed=8041 pairs=4000 dual=1960 conflict=2040
+build/cal/regression/research-memory-test.log:PASS mode=2 words=2048 seed=17 pairs=4000 dual=1993 conflict=2007
+build/cal/regression/research-memory-test.log:PASS mode=2 words=2048 seed=1729 pairs=4000 dual=1963 conflict=2037
+build/cal/regression/research-memory-test.log:PASS mode=2 words=2048 seed=8041 pairs=4000 dual=2021 conflict=1979
+build/cal/regression/research-memory-test.log:PASS mode=2 words=4096 seed=17 pairs=4000 dual=1999 conflict=2001
+build/cal/regression/research-memory-test.log:PASS mode=2 words=4096 seed=1729 pairs=4000 dual=1957 conflict=2043
+build/cal/regression/research-memory-test.log:PASS mode=2 words=4096 seed=8041 pairs=4000 dual=2026 conflict=1974
+build/cal/regression/research-memory-test.log:PASS mode=2 words=8192 seed=17 pairs=4000 dual=1997 conflict=2003
+build/cal/regression/research-memory-test.log:PASS mode=2 words=8192 seed=1729 pairs=4000 dual=2023 conflict=1977
+build/cal/regression/research-memory-test.log:PASS mode=2 words=8192 seed=8041 pairs=4000 dual=2025 conflict=1975
+build/cal/regression/research-memory-test.log:PASS mode=2 words=16384 seed=17 pairs=4000 dual=1993 conflict=2007
+build/cal/regression/research-memory-test.log:PASS mode=2 words=16384 seed=1729 pairs=4000 dual=2023 conflict=1977
+build/cal/regression/research-memory-test.log:PASS mode=2 words=16384 seed=8041 pairs=4000 dual=1985 conflict=2015
+build/cal/regression/lane-isa.log:PASS 16960 decoded lane comparisons
+SAT proof finished - no model found: SUCCESS!
+system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] add: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(208) @ 7950000: uvm_test_top [SYSTEM_PASS] dot: restarted during GPU traffic, 2 completions, 32 readbacks, 0 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(208) @ 26770000: uvm_test_top [SYSTEM_PASS] mul: restarted during GPU traffic, 2 completions, 32 readbacks, 140 contention cycles
+[SYSTEM_PASS]     1
+system_tests.sv(136) @ 3575000: uvm_test_top.scoreboard [RESULT] Kernel add word 0 expected 00000000 got 0000ffff

@@ -7,6 +7,43 @@ Both run on the AMD Kria KD240.
 **Where does sharing help?** It avoids copies for short jobs. As data reuse grows, private ports can save enough contention to repay the copy.
 For the complete optical demo, the KD240 ARM processor running NumPy is faster than either FPGA path.
 
+## Repository structure
+
+```text
+.
+├── rtl/                 Integrated SoC, SRAMs, DMA, cpu/ and gpu/
+├── programs/            Firmware images and generator
+├── tests/               Testbenches and UVM verification
+├── fpga/pynq/           AXI wrapper, board builds and ARM baseline
+│   ├── study/           Single FIR notebook and optical measurements
+│   ├── dashboard/       Earlier native ARM dashboard
+│   └── legacy/          Earlier multi-file demo helpers
+├── research/            Experiment sources
+│   ├── bank_study/      Arbitration, timing and memory sweeps
+│   ├── stream/          Independent FIR jobs and DMA overlap
+│   └── cal/             Dependent workloads and kd240/ build tools
+├── results/cal/         Resident launch evidence
+│   ├── rtl/             Simulation grids, predictions and errors
+│   ├── vivado/          Full-image utilization and routed reports
+│   ├── kd240/           Expected outputs, measured trials and notebook
+│   ├── evidence/        Regression and cross-simulator logs
+│   └── provenance/      Historical RTL delta for the measured builds
+├── docs/                Guides, module reference and ARM timings
+├── report/              Architecture illustrations and earlier reports
+└── .github/workflows/   Automated verification
+```
+
+## Dependent launches on the KD240
+
+The [resident launch study](results/cal/) covers 7,928 RTL simulations and 11 dual images routed at 100 MHz.
+On the physical KD240, 1,320 batches checked 675,840 output words.
+The winner changed between 11 and 12 launches for mixed arithmetic, 19 and 20 for matrix, and 22 and 23 for paced matrix.
+These firmware counts belong to a different experiment from the independent FIR jobs below.
+
+[Timing and resources](results/cal/vivado/implementation.csv) · [Hardware trials](results/cal/kd240/capture/trials.csv) · [Measured gaps](results/cal/kd240/capture/gaps.csv) · [Executed notebook](results/cal/kd240/Executed.ipynb)
+
+Audit the archived measurements without a board using `python3 research/cal/kd240/check_archive.py`.
+
 ## Measured optical receiver performance
 
 Each frame has 512 complex outputs from a 512-tap equalizer. The channel is synthetic.

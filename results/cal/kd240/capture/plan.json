@@ -1,0 +1,90 @@
+[
+  {
+    "image": "mix_cal",
+    "shared": "Precise",
+    "A": 2,
+    "B": 3,
+    "grant_cycles": 4,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mix_switch",
+    "shared": "Precise",
+    "A": 11,
+    "B": 12,
+    "grant_cycles": 4,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mix_global",
+    "shared": "Global",
+    "A": 11,
+    "B": 12,
+    "grant_cycles": 4,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mat_switch",
+    "shared": "Global",
+    "A": 19,
+    "B": 20,
+    "grant_cycles": 2,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "fir_cal",
+    "shared": "Precise",
+    "A": 3,
+    "B": 4,
+    "grant_cycles": 4,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "fir_long",
+    "shared": "Precise",
+    "A": 13,
+    "B": 22,
+    "grant_cycles": 4,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mat_slow",
+    "shared": "Precise",
+    "A": 22,
+    "B": 23,
+    "grant_cycles": 4,
+    "DMA_cycles": 7
+  },
+  {
+    "image": "mat_triple",
+    "shared": "Precise",
+    "A": 8,
+    "B": 31,
+    "grant_cycles": 3,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mat_phase_a",
+    "shared": "Precise",
+    "A": 3,
+    "B": 4,
+    "grant_cycles": 3,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mat_phase_b",
+    "shared": "Precise",
+    "A": 5,
+    "B": 6,
+    "grant_cycles": 3,
+    "DMA_cycles": 2
+  },
+  {
+    "image": "mat_phase_c",
+    "shared": "Precise",
+    "A": 7,
+    "B": 8,
+    "grant_cycles": 3,
+    "DMA_cycles": 2
+  }
+]

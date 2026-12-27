@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "images": 11,
+  "trials": 1320,
+  "words": 675840,
+  "predictions": 10,
+  "clock_mhz": [
+    99.999
+  ]
+}

@@ -1,0 +1,11 @@
+image,core,R,predicted,observed,error
+mix_switch,Precise,11,21067,21067,0
+mix_switch,Precise,12,22983,22983,0
+fir_long,Precise,13,36279,36279,0
+fir_long,Precise,22,61943,61943,0
+mat_triple,Precise,31,290423,290423,0
+mix_switch,DMA,11,21140,21140,0
+mix_switch,DMA,12,22592,22592,0
+fir_long,DMA,13,36904,36904,0
+fir_long,DMA,22,59500,59500,0
+mat_triple,DMA,31,267616,267616,0

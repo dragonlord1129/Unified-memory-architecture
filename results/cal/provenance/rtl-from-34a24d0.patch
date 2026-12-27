@@ -1,0 +1,300 @@
+diff --git a/fpga/pynq/uma_axi.sv b/fpga/pynq/uma_axi.sv
+index 7d50f54..a3ce28f 100644
+--- a/fpga/pynq/uma_axi.sv
++++ b/fpga/pynq/uma_axi.sv
+@@ -42,14 +42,24 @@ module uma_axi #(
+         cursor <= next_word;
+         preload <= stimulus[next_word];
+     end
++`endif
++`ifdef CAL_MONITOR
++    wire cal_launch, cal_cpu_wait, cal_gpu_wait, cal_joint;
+ `endif
+     uma_soc #(.CPU_IMAGE(CPU_IMAGE), .GPU_IMAGE(GPU_IMAGE),
++`ifdef CAL_MONITOR
++              .RESIDENT_SWAP(1), .BANK_MODE(SPLIT ? 0 : `CAL_BANK),
++              .PORT_GAP(`CAL_GAP), .DMA_GAP(`CAL_PACE),
++`endif
+               .SPLIT(SPLIT), .DMA(SPLIT), .BASED_LAUNCH(1)) soc (
+ `ifdef FIR_DUAL
+         .reuse27(reuse27),
+ `endif
+ `ifdef FIR_INPUT
+         .preload(preload), .consume(consume),
++`endif
++`ifdef CAL_MONITOR
++        .cal_launch(cal_launch), .cal_cpu_wait(cal_cpu_wait), .cal_gpu_wait(cal_gpu_wait), .cal_joint(cal_joint),
+ `endif
+         .clk(clk), .reset(reset || !running), .busy(busy), .done(), .fault(fault),
+         .marker_valid(marker_valid), .marker_value(marker_value),
+@@ -122,6 +132,29 @@ module uma_axi #(
+     end
+ 
+     reg [31:0] cycles, gpu_cycles, dma_cycles, overlap_cycles, words, total;
++`ifdef CAL_MONITOR
++    // Accumulate only launch-to-launch intervals internal to resident loops.
++    // First launch has DMA overlap; job boundaries include fill/drain.
++    reg [31:0] cal_previous, cal_period, cal_cpu, cal_gpu, cal_dual, cal_count;
++    reg [8:0] cal_index;
++    wire [8:0] cal_reuse = reuse27 ? `CAL_HIGH : `CAL_LOW;
++    always @(posedge clk) begin
++        if (reset || clear || start) begin
++            cal_previous <= 0; cal_period <= 0; cal_cpu <= 0; cal_gpu <= 0;
++            cal_dual <= 0; cal_count <= 0; cal_index <= 0;
++        end else if (running && measuring) begin
++            if (cal_cpu_wait) cal_cpu <= cal_cpu + 1;
++            if (cal_gpu_wait) cal_gpu <= cal_gpu + 1;
++            if (cal_joint) cal_dual <= cal_dual + 1;
++            if (cal_launch) begin
++                cal_index <= (cal_index+1'b1 == cal_reuse) ? 0 : cal_index+1'b1;
++                cal_previous <= cycles;
++                cal_count <= cal_count + 1;
++                if (cal_index >= 2) cal_period <= cal_period + (cycles-cal_previous);
++            end
++        end
++    end
++`endif
+     reg [9:0] count;
+     wire bad_marker = marker_valid && !(
+         (marker_value == 1 && !measuring && !collecting) ||
+@@ -205,8 +238,18 @@ module uma_axi #(
+ `ifdef FIR_DUAL
+ `ifdef FIR_INPUT
+                 12'h024: data_q <= 32'h554d4103;
++`else
++`ifdef CAL_MONITOR
++                12'h024: data_q <= 32'h43414c01;
++                12'h034: data_q <= cal_period;
++                12'h038: data_q <= cal_cpu;
++                12'h03c: data_q <= cal_gpu;
++                12'h040: data_q <= cal_dual;
++                12'h044: data_q <= cal_count;
++                12'h048: data_q <= `CAL_ID;
+ `else
+                 12'h024: data_q <= 32'h554d4102;
++`endif
+ `endif
+                 12'h02c: data_q <= {31'b0,reuse27} + 32'd26;
+                 12'h030: data_q <= batches;
+diff --git a/rtl/copy_dma.sv b/rtl/copy_dma.sv
+index cf174b8..dbbf382 100644
+--- a/rtl/copy_dma.sv
++++ b/rtl/copy_dma.sv
+@@ -1,6 +1,6 @@
+ // Word stream between two physically independent memories. One buffered word;
+ // the next read may be accepted on the edge that consumes the buffered write.
+-module copy_dma(
++module copy_dma #(parameter DMA_GAP=0) (
+     input clk, reset, command, input [1:0] reg_index, input [31:0] wdata,
+     output reg [31:0] status,
+     output busy, output reg to_device,
+@@ -14,7 +14,15 @@ module copy_dma(
+     always @* status = {29'd0,error,completed,running};
+     assign write_valid = running && buffered && !writing;
+     wire pop = write_valid && write_ready;
+-    assign read_valid = running && unread != 0 && !reading && (!buffered || pop);
++    // Throttle read issue only. Never withdraw a pending handshake.
++    localparam DW = $clog2(DMA_GAP+2);
++    reg [DW-1:0] delay_count;
++    always @(posedge clk) begin
++        if (reset || !running) delay_count <= 0;
++        else if (read_valid && read_ready) delay_count <= DW'(DMA_GAP+1);
++        else if (delay_count!=0) delay_count <= delay_count-1'b1;
++    end
++    assign read_valid = (DMA_GAP==0 || delay_count==0) && running && unread != 0 && !reading && (!buffered || pop);
+     wire valid_range = src < 'h4000 && dst < 'h4000 && src[13]!=dst[13] &&
+         src[1:0]==0 && dst[1:0]==0 && length <= 2048 &&
+         length <= (32'h2000-{19'd0,src[12:0]})/4 &&
+diff --git a/rtl/scalar_sram.sv b/rtl/scalar_sram.sv
+index eefff8a..49736e8 100644
+--- a/rtl/scalar_sram.sv
++++ b/rtl/scalar_sram.sv
+@@ -1,5 +1,5 @@
+ // One synchronous word port with the same one-response-per-request contract as shared_sram.
+-module scalar_sram #(parameter WORDS = 4096)(
++module scalar_sram #(parameter WORDS = 4096, parameter PORT_GAP=0)(
+     input clk, reset, valid, write,
+     input [31:0] addr, wdata,
+     output ready, output reg rsp, output reg [31:0] rdata, output reg fault
+@@ -10,7 +10,14 @@ module scalar_sram #(parameter WORDS = 4096)(
+     reg [31:0] words [0:WORDS-1];
+     wire legal = addr < WORDS * 4 && addr[1:0] == 0;
+     wire [$clog2(WORDS)-1:0] index = addr[2 +: $clog2(WORDS)];
+-    assign ready = !reset && !rsp;
++    localparam CW = $clog2(PORT_GAP+2);
++    reg [CW-1:0] cooldown;
++    always @(posedge clk) begin
++        if (reset) cooldown <= 0;
++        else if (valid && ready) cooldown <= CW'(PORT_GAP+1);
++        else if (cooldown!=0) cooldown <= cooldown-1'b1;
++    end
++    assign ready = !reset && !rsp && (PORT_GAP==0 || cooldown==0);
+     always @(posedge clk) begin
+         rsp <= valid && ready;
+         if (reset) fault <= 0;
+diff --git a/rtl/shared_sram.sv b/rtl/shared_sram.sv
+index 3b63d55..a937561 100644
+--- a/rtl/shared_sram.sv
++++ b/rtl/shared_sram.sv
+@@ -1,5 +1,5 @@
+ // 4096 words interleaved across sixteen single-port banks.
+-module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
++module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0, parameter PORT_GAP=0) (
+     input clk, reset,
+     input cpu_valid, cpu_write,
+     input [31:0] cpu_addr, cpu_wdata,
+@@ -15,7 +15,11 @@ module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
+     output reg fault
+ );
+     reg prefer_gpu;
+-    wire available = !reset && !cpu_rsp && !gpu_rsp;
++    // Minimum grant interval is two cycles plus PORT_GAP. Responses
++    // retain their original one-cycle latency.
++    localparam CW = $clog2(PORT_GAP+2);
++    reg [CW-1:0] cooldown;
++    wire available = !reset && !cpu_rsp && !gpu_rsp && (PORT_GAP==0 || cooldown==0);
+     // In precise mode gpu_mask carries demanded word offsets for reads as well.
+     wire [15:0] demand = (gpu_write || BANK_MODE==2) ? gpu_mask : 16'hffff;
+     wire disjoint = BANK_MODE!=0 && !demand[cpu_addr[5:2]] &&
+@@ -24,6 +28,11 @@ module shared_sram #(parameter WORDS = 4096, parameter BANK_MODE=0) (
+     assign gpu_ready = available && (!cpu_valid || prefer_gpu || disjoint);
+     wire cpu_fire = cpu_ready && cpu_valid;
+     wire gpu_fire = gpu_ready && gpu_valid;
++    always @(posedge clk) begin
++        if (reset) cooldown <= 0;
++        else if (cpu_fire || gpu_fire) cooldown <= CW'(PORT_GAP+1);
++        else if (cooldown!=0) cooldown <= cooldown-1'b1;
++    end
+     wire cpu_legal = cpu_addr < WORDS * 4 && cpu_addr[1:0] == 0;
+     wire gpu_legal = gpu_addr < WORDS && gpu_addr[3:0] == 0;
+     localparam ROW_BITS = $clog2(WORDS / 16);
+diff --git a/rtl/split_sram.sv b/rtl/split_sram.sv
+index aeea270..43b5f34 100644
+--- a/rtl/split_sram.sv
++++ b/rtl/split_sram.sv
+@@ -1,5 +1,5 @@
+ // Equal-capacity baseline: 8 KiB host + 8 KiB device, with a CPU copy aperture.
+-module split_sram #(parameter DMA=0) (
++module split_sram #(parameter DMA=0, parameter PORT_GAP=0, parameter DMA_GAP=0) (
+     input command, input [1:0] reg_index, output [31:0] dma_status,
+     input clk, reset,
+     input cpu_valid, cpu_write,
+@@ -24,7 +24,7 @@ module split_sram #(parameter DMA=0) (
+     wire busy, to_dev, rd, wr;
+     wire [31:0] ra, wa, wd;
+     if(DMA) begin : engine
+-        copy_dma dma(.clk(clk),.reset(reset),.command(command),.reg_index(reg_index),
++        copy_dma #(.DMA_GAP(DMA_GAP)) dma(.clk(clk),.reset(reset),.command(command),.reg_index(reg_index),
+             .wdata(cpu_wdata),.status(dma_status),.busy(busy),.to_device(to_dev),
+             .read_valid(rd),.read_ready(to_dev ? host_ready : dev_ready),
+             .read_rsp(to_dev ? host_rsp : dev_rsp),.read_data(to_dev ? host_data : dev_data),
+@@ -40,12 +40,12 @@ module split_sram #(parameter DMA=0) (
+     assign cpu_rsp = !busy && (host_rsp || dev_rsp);
+     assign cpu_rdata = dev_rsp ? dev_data : host_data;
+     assign fault = host_fault || dev_fault;
+-    scalar_sram #(.WORDS(2048)) host (
++    scalar_sram #(.WORDS(2048),.PORT_GAP(PORT_GAP)) host (
+         .clk(clk), .reset(reset), .valid(busy ? (to_dev ? rd : wr) : cpu_valid && !device), .write(busy ? !to_dev : cpu_write),
+         .addr(busy ? (to_dev ? ra : wa) : cpu_addr), .wdata(busy ? wd : cpu_wdata), .ready(host_ready), .rsp(host_rsp),
+         .rdata(host_data), .fault(host_fault)
+     );
+-    shared_sram #(.WORDS(2048)) accelerator (
++    shared_sram #(.WORDS(2048),.PORT_GAP(PORT_GAP)) accelerator (
+         .clk(clk), .reset(reset), .cpu_valid(busy ? (to_dev ? wr : rd) : cpu_valid && device), .cpu_write(busy ? to_dev : cpu_write),
+         .cpu_addr(busy ? (to_dev ? wa : ra) : cpu_addr - 32'h2000), .cpu_wdata(busy ? wd : cpu_wdata), .cpu_ready(dev_ready),
+         .cpu_rsp(dev_rsp), .cpu_rdata(dev_data), .gpu_valid(gpu_valid), .gpu_write(gpu_write),
+diff --git a/rtl/uma_soc.sv b/rtl/uma_soc.sv
+index 2dddb95..17ec5e3 100644
+--- a/rtl/uma_soc.sv
++++ b/rtl/uma_soc.sv
+@@ -2,7 +2,8 @@ module uma_soc #(
+     parameter CPU_IMAGE = "programs/cpu_add.hex",
+     parameter GPU_IMAGE = "programs/gpu_add.hex",
+     parameter SPLIT = 0,
+-    parameter CPU_ONLY = 0, parameter DMA=0, parameter BANK_MODE=0, parameter BASED_LAUNCH=0
++    parameter CPU_ONLY = 0, parameter DMA=0, parameter BANK_MODE=0, parameter BASED_LAUNCH=0,
++    parameter RESIDENT_SWAP=0, parameter PORT_GAP=0, parameter DMA_GAP=0
+ )(
+     input clk, reset,
+ `ifdef FIR_INPUT
+@@ -15,6 +16,9 @@ module uma_soc #(
+ 
+     output reg busy, done,
+     output fault
++`ifdef CAL_MONITOR
++    , output wire cal_launch, cal_cpu_wait, cal_gpu_wait, cal_joint
++`endif
+ `ifdef UMA_AXI_MONITOR
+     , output wire marker_valid, read_response, dma_active, dma_error, dma_word
+     , output wire [31:0] marker_value, read_value
+@@ -45,9 +49,12 @@ module uma_soc #(
+     // Optional START encoding: line-aligned word offset in bits 11:4.
+     // Latch only at an accepted launch. Reject offsets outside device SRAM.
+     wire start_cmd = BASED_LAUNCH ?
+-        (cpu_wdata[3:0]==1 && cpu_wdata[31:12]==0 && (!SPLIT || !cpu_wdata[11])) :
++        (cpu_wdata[3:0]==1 && (RESIDENT_SWAP ? cpu_wdata[31:28]==0 : cpu_wdata[31:12]==0) && (!SPLIT || !cpu_wdata[11])) :
+         cpu_wdata==1;
+     reg [7:0] base_line;
++    // Optional launch fields [19:12] and [27:20] are distance and length
++    // in 16-word lines. Exchange state windows, leaving coefficients fixed.
++    reg [7:0] swap_lines, state_lines;
+     wire gpu_finished;
+     assign cpu_ready = control ? !reset && !control_rsp : ram_ready;
+     assign cpu_rsp = control_rsp || ram_rsp;
+@@ -56,6 +63,8 @@ module uma_soc #(
+         control_rsp <= cpu_valid && control && cpu_ready;
+         if (reset) begin
+             base_line <= 0;
++            swap_lines <= 0;
++            state_lines <= 0;
+             busy <= 0;
+             done <= 0;
+         end else begin
+@@ -67,6 +76,8 @@ module uma_soc #(
+                 control_data <= dma_control ? dma_status : cpu_addr == 32'h4004 ? {30'b0,done,busy} : 0;
+                 if (cpu_write && cpu_addr == 32'h4000 && start_cmd && !busy) begin
+                     base_line <= cpu_wdata[11:4];
++                    state_lines <= RESIDENT_SWAP ? cpu_wdata[27:20] : 0;
++                    swap_lines <= RESIDENT_SWAP ? cpu_wdata[19:12] : 0;
+                     busy <= 1;
+                     done <= 0;
+                 end
+@@ -92,8 +103,19 @@ module uma_soc #(
+ `endif
+ 
+     wire line_valid, line_write, line_ready, line_rsp;
++`ifdef CAL_MONITOR
++    assign cal_launch = cpu_valid && cpu_ready && cpu_write && cpu_addr==32'h4000 && start_cmd && !busy;
++    assign cal_cpu_wait = cpu_valid && !control && !cpu_ready;
++    assign cal_gpu_wait = busy && line_valid && !line_ready;
++    assign cal_joint = cpu_valid && !control && cpu_ready && busy && line_valid && line_ready;
++`endif
+     wire [15:0] line_addr, line_mask, line_read_mask;
+-    wire [16:0] physical = {1'b0,line_addr} + {5'b0,base_line,4'b0};
++    wire [15:0] span = {4'b0,swap_lines,4'b0};
++    wire [15:0] extent = {4'b0,state_lines,4'b0};
++    wire [15:0] mapped = !RESIDENT_SWAP ? line_addr :
++        line_addr < extent ? line_addr + span :
++        line_addr >= span && line_addr < span+extent ? line_addr - span : line_addr;
++    wire [16:0] physical = {1'b0,mapped} + {5'b0,base_line,4'b0};
+     wire [15:0] memory_line = BASED_LAUNCH ?
+         (physical[16] ? 16'hffff : physical[15:0]) : line_addr;
+     wire [31:0] line_wdata [0:15], line_rdata [0:15];
+@@ -127,7 +149,7 @@ module uma_soc #(
+             .rdata(ram_rdata), .fault(fault)
+         );
+     end else if (SPLIT) begin : separate_memories
+-        split_sram #(.DMA(DMA)) memory (
++        split_sram #(.DMA(DMA),.PORT_GAP(PORT_GAP),.DMA_GAP(DMA_GAP)) memory (
+ `ifdef UMA_AXI_MONITOR
+             .dma_word(dma_word),
+ `endif
+@@ -141,7 +163,7 @@ module uma_soc #(
+             .gpu_ready(line_ready), .gpu_rsp(line_rsp), .gpu_rdata(line_rdata)
+         );
+     end else begin : unified_memory
+-        shared_sram #(.BANK_MODE(BANK_MODE)) memory (
++        shared_sram #(.BANK_MODE(BANK_MODE),.PORT_GAP(PORT_GAP)) memory (
+             .clk(clk), .reset(reset), .fault(fault),
+             .cpu_valid(cpu_valid && !control), .cpu_write(cpu_write),
+             .cpu_addr(cpu_addr), .cpu_wdata(store_data), .cpu_ready(ram_ready),

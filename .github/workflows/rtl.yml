@@ -8,6 +8,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Audit captured hardware and Vivado reports
+        run: python3 research/cal/kd240/check_archive.py
       - name: Install simulators
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator python3-numpy
       - name: Lint and test the integrated system and SRAM arbitration
