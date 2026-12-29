@@ -20,12 +20,13 @@ CASES={
 FIELDS='cycles gpu dma simultaneous words checked total period cpu_wait gpu_wait joint'.split()
 def hexfile(path,v):
     path.write_text(''.join(f'{x:08x}\n' for x in v))
-def pack(name,folder):
+def pack(name,folder,interval=True):
     k,n,j,b,p,bank,g,d,lo,hi=CASES[name]
     assert n*j==512
     ident=0xCA100000+list(CASES).index(name)
     folder.mkdir(parents=True,exist_ok=True)
     cfg=dict(name=name,id=ident,shared_bank_mode=bank,gap=g,pace=d,records={})
+    if not interval: cfg["interval"]=False
     rows=[]
     for path in ('dependent','alternate','additional','triple'):
         with (OUT/(path+'.csv')).open() as f:rows.extend(csv.DictReader(f))
@@ -40,6 +41,7 @@ def pack(name,folder):
             words=[int(v,16) for v in image.split()[1:]]
             cpu+=words+[0]*(1024-len(words))
             stats=[int(x[z]) for z in FIELDS]+[j*r,ident]
+            if not interval: stats[7]=0
             cfg['records'][f'{split}-{cmd}']=dict(reuse=r,stats=stats,expected=final)
             hexfile(folder/f'stats{split}_{cmd}.hex',stats)
             hexfile(folder/f'gold{cmd}.hex',final)
@@ -48,6 +50,7 @@ def pack(name,folder):
     (folder/'expected.json').write_text(json.dumps(cfg,indent=1))
     vals=dict(BANK=bank,GAP=g,PACE=d,LOW=lo,HIGH=hi,ID=ident)
     defs=''.join(f'`define CAL_{key} {value}\n' for key,value in vals.items())
+    if not interval: defs+='`define CAL_NO_INTERVAL\n'
     src=folder/'src'
     src.mkdir(exist_ok=True)
     shutil.copytree(ROOT/'rtl',src/'rtl',dirs_exist_ok=True)
@@ -60,4 +63,4 @@ def pack(name,folder):
     (src/'axi_tb.sv').write_text(tb+(Path(__file__).parent/'checks.svh').read_text())
     shutil.copyfile(Path(__file__).parent/'verify.py',folder/'verify.py')
 if __name__=='__main__':
-    pack(sys.argv[1],Path(sys.argv[2]))
+    pack(sys.argv[1],Path(sys.argv[2]),'--no-interval' not in sys.argv)

@@ -8,7 +8,9 @@ trap 'rm -rf "$tmp"' EXIT
 export out tmp
 check_cal() {
  local tag=$1 split=$2 dir="$tmp/$1-$2"
- mkdir "$dir" && python3 research/cal/kd240/pack.py "$tag" "$dir" || return 1
+ local extra=()
+ if [[ "$tag" == *_off ]]; then extra+=(--no-interval); fi
+ mkdir "$dir" && python3 research/cal/kd240/pack.py "${tag%_off}" "$dir" "${extra[@]}" || return 1
  (
  cd "$dir" || exit 1
  verilator --binary --timing -j 2 -Wno-fatal --top-module axi_tb -GSPLIT="$split" \
@@ -20,4 +22,4 @@ check_cal() {
  echo "$tag $split PASS"
 }
 export -f check_cal
-for tag in "$@"; do for split in 0 1; do echo "$tag $split"; done; done | xargs -P4 -n2 bash -c 'check_cal "$@"' _
+for tag in "$@"; do for split in 0 1; do echo "$tag $split"; done; done | xargs -P"${AXI_JOBS:-4}" -n2 bash -c 'check_cal "$@"' _

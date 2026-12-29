@@ -10,12 +10,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Audit captured hardware and Vivado reports
         run: python3 research/cal/kd240/check_archive.py
+      - name: Replay prospective forecasts and board driver checks
+        run: |
+          python3 research/cal/blind.py audit results/cal/blind
+          python3 research/cal/kd240/test_driver.py
       - name: Install simulators
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator python3-numpy
       - name: Lint and test the integrated system and SRAM arbitration
         run: make lint test research-memory-test
       - name: Check the optical output digest
-        run: /usr/bin/python3 fpga/pynq/arm_baseline.py
+        run: |
+          /usr/bin/python3 fpga/pynq/arm_baseline.py
+          /usr/bin/python3 fpga/pynq/check_frames.py
+          gcc -Wall -Werror -O3 -fsyntax-only fpga/pynq/resident_frame.c
       - name: Generate firmware and exercise the board wrapper
         run: |
           make stream-demo

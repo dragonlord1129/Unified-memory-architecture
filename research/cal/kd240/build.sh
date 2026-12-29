@@ -4,8 +4,11 @@ cd "$(dirname "$0")/../../.."
 tag=${1:?Supply a case name from pack.py}
 stage=$(mktemp -d)
 echo "Vivado work directory: $stage"
-python3 research/cal/kd240/pack.py "$tag" "$stage"
-dest="$PWD/build/cal/kd240/$tag"
+shift
+suffix=""
+if [[ ${1:-} == --no-interval ]]; then suffix="_off"; fi
+python3 research/cal/kd240/pack.py "$tag" "$stage" "$@"
+dest="${CAL_BUILD_ROOT:-$PWD/build/cal/kd240}/$tag$suffix"
 mkdir -p "$dest"
 cd "$stage"
 export UMA_MODE=dual

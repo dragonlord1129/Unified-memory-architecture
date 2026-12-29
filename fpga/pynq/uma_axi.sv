@@ -174,10 +174,12 @@ module uma_axi #(
             if (cal_gpu_wait) cal_gpu <= cal_gpu + 1;
             if (cal_joint) cal_dual <= cal_dual + 1;
             if (cal_launch) begin
+`ifndef CAL_NO_INTERVAL
                 cal_index <= (cal_index+1'b1 == cal_reuse) ? 0 : cal_index+1'b1;
                 cal_previous <= cycles;
-                cal_count <= cal_count + 1;
                 if (cal_index >= 2) cal_period <= cal_period + (cycles-cal_previous);
+`endif
+                cal_count <= cal_count + 1;
             end
         end
     end

@@ -1,0 +1,632 @@
+{
+  "model": "ZynqMP KD240 revA/B/1",
+  "pynq": "3.0.1",
+  "mhz": 99.999,
+  "bit": "1fea0d8e1e163f83f06921751b0b1d6faa1a385915305aec15707935e464606e",
+  "samples": [
+    {
+      "frame": 0,
+      "sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c",
+      "times": {
+        "native_overlap": {
+          "ns": 174560881,
+          "writes": 272020
+        },
+        "native_uma": {
+          "ns": 170756789,
+          "writes": 272020
+        },
+        "arm": {
+          "ns": 5490541,
+          "writes": 0
+        },
+        "python_overlap": {
+          "ns": 300375074,
+          "writes": 276480
+        },
+        "python_uma": {
+          "ns": 296801789,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "sha256": "037779ee50881c4f5bcb151a3d2f6fdab71c287cf38807fd23808e03528a57fd",
+      "times": {
+        "native_uma": {
+          "ns": 171259448,
+          "writes": 274282
+        },
+        "native_overlap": {
+          "ns": 174875382,
+          "writes": 274282
+        },
+        "python_overlap": {
+          "ns": 300198727,
+          "writes": 276480
+        },
+        "python_uma": {
+          "ns": 295954890,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5433362,
+          "writes": 0
+        }
+      }
+    },
+    {
+      "frame": 2,
+      "sha256": "4d7456d39104d73c4b8ef39457b953eb91b3d3caab3b4c97ac3d0d209413e684",
+      "times": {
+        "python_uma": {
+          "ns": 295458439,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174944276,
+          "writes": 274522
+        },
+        "python_overlap": {
+          "ns": 299747933,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171255152,
+          "writes": 274522
+        },
+        "arm": {
+          "ns": 5489450,
+          "writes": 0
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "sha256": "398bbb6abe07284b02ba5b80019b7991e7b4a95717db272a326435e27de0a94b",
+      "times": {
+        "native_uma": {
+          "ns": 170976594,
+          "writes": 274938
+        },
+        "native_overlap": {
+          "ns": 174793183,
+          "writes": 274938
+        },
+        "arm": {
+          "ns": 5407401,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 296225248,
+          "writes": 276480
+        },
+        "python_overlap": {
+          "ns": 300419665,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "sha256": "ff5955e333c7465e29e93d7a96980e002980e514a0e852e2914a3500fab96fb1",
+      "times": {
+        "python_overlap": {
+          "ns": 299644281,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5434851,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 175298951,
+          "writes": 275142
+        },
+        "native_uma": {
+          "ns": 171306061,
+          "writes": 275142
+        },
+        "python_uma": {
+          "ns": 296053801,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "sha256": "f0c3691a8338ec72dbbad1acd04c18764fbf0ee30b30f41e914ff0df305925af",
+      "times": {
+        "native_uma": {
+          "ns": 171120554,
+          "writes": 274624
+        },
+        "native_overlap": {
+          "ns": 174774683,
+          "writes": 274624
+        },
+        "python_overlap": {
+          "ns": 299189223,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5422021,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 296079933,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "sha256": "df057c33805f05d758823d577b38ac4800e8dfc2c6584701944b90dc88f7f8ff",
+      "times": {
+        "arm": {
+          "ns": 5356102,
+          "writes": 0
+        },
+        "native_uma": {
+          "ns": 171096709,
+          "writes": 274160
+        },
+        "python_overlap": {
+          "ns": 299837998,
+          "writes": 276480
+        },
+        "python_uma": {
+          "ns": 295899876,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174914885,
+          "writes": 274160
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "sha256": "7faecf84f1ca6019ebee87f461c9c94497f7f2206ab47074dff7deb026d8af97",
+      "times": {
+        "native_uma": {
+          "ns": 171015894,
+          "writes": 274218
+        },
+        "python_uma": {
+          "ns": 296188957,
+          "writes": 276480
+        },
+        "python_overlap": {
+          "ns": 299669710,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174764882,
+          "writes": 274218
+        },
+        "arm": {
+          "ns": 5439200,
+          "writes": 0
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "sha256": "80adae33525942212ba3344a2f0c2cd8aa524b731f925c20c06d3ab8ba632fb8",
+      "times": {
+        "arm": {
+          "ns": 5343672,
+          "writes": 0
+        },
+        "native_uma": {
+          "ns": 170919611,
+          "writes": 273994
+        },
+        "python_uma": {
+          "ns": 296384117,
+          "writes": 276480
+        },
+        "python_overlap": {
+          "ns": 299883088,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174809606,
+          "writes": 273994
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "sha256": "3f6aeda13fc568f5477645721e6641c7ff0268a3de9f97e42180476109730a4f",
+      "times": {
+        "arm": {
+          "ns": 5335152,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 174726587,
+          "writes": 274160
+        },
+        "python_uma": {
+          "ns": 296730756,
+          "writes": 276480
+        },
+        "python_overlap": {
+          "ns": 301783465,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171026680,
+          "writes": 274160
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "sha256": "60bb063b147ab00f143421c5f71299779088f01665a992731c2770f9735d4141",
+      "times": {
+        "native_overlap": {
+          "ns": 174738733,
+          "writes": 272998
+        },
+        "python_overlap": {
+          "ns": 299795899,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5451210,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 296188559,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 170871937,
+          "writes": 272998
+        }
+      }
+    },
+    {
+      "frame": 11,
+      "sha256": "d9d9144442616490e15f7397e20e741213a01e8e7a7b8160873fe94051d45836",
+      "times": {
+        "native_uma": {
+          "ns": 170827637,
+          "writes": 273490
+        },
+        "python_uma": {
+          "ns": 296255857,
+          "writes": 276480
+        },
+        "python_overlap": {
+          "ns": 299624397,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5446819,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 174729013,
+          "writes": 273490
+        }
+      }
+    },
+    {
+      "frame": 12,
+      "sha256": "c05d31cf852e5e61822ca89999af97e216b8a2d6e918f8e8e2d3419516a1a1ee",
+      "times": {
+        "arm": {
+          "ns": 5345971,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 174751373,
+          "writes": 273968
+        },
+        "python_uma": {
+          "ns": 296288440,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171111386,
+          "writes": 273968
+        },
+        "python_overlap": {
+          "ns": 299728008,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "sha256": "6406cc70ca7d51aaa76ca40c404ea426b076ef11dbec0c26fe67dd96db90b75c",
+      "times": {
+        "python_uma": {
+          "ns": 295197996,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5444030,
+          "writes": 0
+        },
+        "python_overlap": {
+          "ns": 298696359,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174933831,
+          "writes": 274468
+        },
+        "native_uma": {
+          "ns": 170971822,
+          "writes": 274468
+        }
+      }
+    },
+    {
+      "frame": 14,
+      "sha256": "73d51ffdec10b0d0fe50ec54ac0dae6ee18b42c315ad5d98d1f0d6e31cdcda20",
+      "times": {
+        "python_uma": {
+          "ns": 295503315,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174879051,
+          "writes": 274626
+        },
+        "arm": {
+          "ns": 5439480,
+          "writes": 0
+        },
+        "python_overlap": {
+          "ns": 298913765,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171457781,
+          "writes": 274626
+        }
+      }
+    },
+    {
+      "frame": 15,
+      "sha256": "e16d20c8d6dc328cbcc4ba39b39796c8a5aa58f12abe7b6f2f5d3e870880a700",
+      "times": {
+        "python_overlap": {
+          "ns": 299140459,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 174826198,
+          "writes": 274118
+        },
+        "arm": {
+          "ns": 5464319,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 295429643,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171052692,
+          "writes": 274118
+        }
+      }
+    },
+    {
+      "frame": 16,
+      "sha256": "debfc7cab473f86da9890641e5a960ce2771fb9d902b02b2c23cc2c14cdff6d2",
+      "times": {
+        "native_overlap": {
+          "ns": 174632356,
+          "writes": 273390
+        },
+        "native_uma": {
+          "ns": 170903984,
+          "writes": 273390
+        },
+        "python_overlap": {
+          "ns": 299267140,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5445510,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 295592191,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 17,
+      "sha256": "30aaff7412c743950083525c4ae8667c14f5bd7bb40de1de0306862ee4727015",
+      "times": {
+        "native_uma": {
+          "ns": 171266716,
+          "writes": 274308
+        },
+        "python_overlap": {
+          "ns": 299259483,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5434889,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 174843969,
+          "writes": 274308
+        },
+        "python_uma": {
+          "ns": 295484736,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 18,
+      "sha256": "8880c72d5bbfe806430324b78f9215c70b9dd4e7afe4744b03aefb48696d223c",
+      "times": {
+        "python_overlap": {
+          "ns": 298939450,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5397249,
+          "writes": 0
+        },
+        "native_uma": {
+          "ns": 171018345,
+          "writes": 274180
+        },
+        "native_overlap": {
+          "ns": 174727446,
+          "writes": 274180
+        },
+        "python_uma": {
+          "ns": 296330159,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 19,
+      "sha256": "d962bf86b83ccb7a6b537d2ac25b523e84e690fa390f104595264d7492317e1c",
+      "times": {
+        "python_overlap": {
+          "ns": 299432146,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5403810,
+          "writes": 0
+        },
+        "native_overlap": {
+          "ns": 174983698,
+          "writes": 274462
+        },
+        "python_uma": {
+          "ns": 295511327,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171158155,
+          "writes": 274462
+        }
+      }
+    },
+    {
+      "frame": 20,
+      "sha256": "93b417cb9c7a1aa371a0163968673da5a286437985b6bae8231d055020929a25",
+      "times": {
+        "native_overlap": {
+          "ns": 175051304,
+          "writes": 273674
+        },
+        "python_uma": {
+          "ns": 297289336,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171119035,
+          "writes": 273674
+        },
+        "python_overlap": {
+          "ns": 298926603,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5465929,
+          "writes": 0
+        }
+      }
+    },
+    {
+      "frame": 21,
+      "sha256": "54d83bcc553c5416c7d3419d709b1be37d265160dd8429ccbd13c219232f9599",
+      "times": {
+        "native_overlap": {
+          "ns": 174734303,
+          "writes": 273256
+        },
+        "python_uma": {
+          "ns": 295363835,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5409579,
+          "writes": 0
+        },
+        "native_uma": {
+          "ns": 170844474,
+          "writes": 273256
+        },
+        "python_overlap": {
+          "ns": 299204273,
+          "writes": 276480
+        }
+      }
+    },
+    {
+      "frame": 22,
+      "sha256": "1ba153aaab3501356f36304fc9f4bf305fa1b4b921250d39e0ad2ca4903b0a09",
+      "times": {
+        "python_overlap": {
+          "ns": 299264927,
+          "writes": 276480
+        },
+        "arm": {
+          "ns": 5437909,
+          "writes": 0
+        },
+        "python_uma": {
+          "ns": 295358159,
+          "writes": 276480
+        },
+        "native_overlap": {
+          "ns": 175160783,
+          "writes": 274618
+        },
+        "native_uma": {
+          "ns": 171115627,
+          "writes": 274618
+        }
+      }
+    },
+    {
+      "frame": 23,
+      "sha256": "c9ab2249ee0852b49a0929601bc47f20d24d745115cf3a22eb697aa0543bba02",
+      "times": {
+        "native_overlap": {
+          "ns": 174741115,
+          "writes": 273918
+        },
+        "python_overlap": {
+          "ns": 299835443,
+          "writes": 276480
+        },
+        "python_uma": {
+          "ns": 295927844,
+          "writes": 276480
+        },
+        "native_uma": {
+          "ns": 171016874,
+          "writes": 273918
+        },
+        "arm": {
+          "ns": 5428199,
+          "writes": 0
+        }
+      }
+    }
+  ]
+}
