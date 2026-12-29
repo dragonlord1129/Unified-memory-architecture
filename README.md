@@ -48,6 +48,8 @@ Audit the archived measurements without a board using `python3 research/cal/kd24
 
 ## Follow-up experiments
 
+[Refactored hardware](results/cal/revalidation/) passed 100 MHz timing for all eleven standard images and the additional counter control. Ten images passed physical validation across 1,200 batches and 614,400 words. The last two phase images await board checks. All three adjacent crossover results reproduced.
+
 - [Previously unseen workloads](results/cal/blind/) added 864 short and 2,016 held-out RTL runs. With two calibration points the interval rule missed 0 of 336 fixed-load choices versus 2 for a line through two totals. With three points least squares matched the fixed-load accuracy and made fewer irregular-load mistakes, 11 versus 21 out of 672.
 - [Counter overhead](results/cal/revalidation/) on one matched dual image was 123 LUTs and 146 FFs. All execution cycles and outputs matched across both KD240 builds.
 - [Native frame processing](results/cal/revalidation/optical.md) grouped tiles that share input windows. Across 24 paired inputs, median UMA latency fell from 297.64 to 152.00 ms. Grouped overlapping DMA took 155.87 ms. ARM-only NumPy still won at 5.44 ms.

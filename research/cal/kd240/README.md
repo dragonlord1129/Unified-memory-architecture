@@ -1,6 +1,6 @@
 # KD240 resident launch experiments
 
-All eleven dual images passed routed timing at 100 MHz in Vivado 2025.2. The [archived board run](../../../results/cal/) passed all 1,320 trials on PYNQ 3.0.1 with PL0 at 99.999 MHz. This evidence predates the wrapper refactor. Use the matching KD240_CAL notebook and overlays together. Earlier optical and 26/27 crossover images have different firmware.
+All eleven dual images passed routed timing at 100 MHz in Vivado 2025.2. The [archived board run](../../../results/cal/) passed all 1,320 trials on PYNQ 3.0.1 with PL0 at 99.999 MHz. This original evidence predates the wrapper refactor. See [refactored builds and capture coverage](../../../results/cal/revalidation/) for the new run. Use the matching KD240_CAL notebook and overlays together. Earlier optical and 26/27 crossover images have different firmware.
 
 ## Rebuild and package
 Use a Vivado 2025.2 installation with KD240 board files and the repository root. For example

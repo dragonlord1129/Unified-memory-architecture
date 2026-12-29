@@ -9,7 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Audit captured hardware and Vivado reports
-        run: python3 research/cal/kd240/check_archive.py
+        run: |
+          python3 research/cal/kd240/check_archive.py
+          python3 research/cal/kd240/revalidate.py archive
       - name: Replay prospective forecasts and board driver checks
         run: |
           python3 research/cal/blind.py audit results/cal/blind

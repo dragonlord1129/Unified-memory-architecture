@@ -1,6 +1,6 @@
 # CAL resident-interval study
 
-Run commands from the UMA repository root. [Archived results](../../results/cal/) separate RTL sweeps, Vivado reports and the physical KD240 run. The measured images predate the CPU interface refactor. Keep new measurements separate from the archived data.
+Run commands from the UMA repository root. [Archived results](../../results/cal/) separate RTL sweeps, Vivado reports and the physical KD240 run. The original images predate the CPU interface refactor. See the separate [new implementation and board evidence](../../results/cal/revalidation/) and [prospective validation](../../results/cal/blind/).
 
 ## Reproduce
 Use Linux, Python 3.10+, Verilator 5.020, GNU make, g++, Icarus Verilog and Bash. No Python packages outside the standard library are required for simulation. Use a separate unpacked copy to preserve the reference CSVs. From its root run
