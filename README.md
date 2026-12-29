@@ -23,6 +23,8 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 │   ├── stream/          Independent FIR jobs and DMA overlap
 │   └── cal/             Dependent workloads and kd240/ build tools
 ├── results/cal/         Resident launch evidence
+│   ├── blind/           Frozen forecasts and held-out RTL results
+│   ├── revalidation/    Refactored hardware and optical driver measurements
 │   ├── rtl/             Simulation grids, predictions and errors
 │   ├── vivado/          Full-image utilization and routed reports
 │   ├── kd240/           Expected outputs, measured trials and notebook
@@ -44,7 +46,13 @@ These firmware counts belong to a different experiment from the independent FIR 
 
 Audit the archived measurements without a board using `python3 research/cal/kd240/check_archive.py`.
 
-## Measured optical receiver performance
+## Follow-up experiments
+
+- [Previously unseen workloads](results/cal/blind/) added 864 short and 2,016 held-out RTL runs. With two calibration points the interval rule missed 0 of 336 fixed-load choices versus 2 for a line through two totals. With three points least squares matched the fixed-load accuracy and made fewer irregular-load mistakes, 11 versus 21 out of 672.
+- [Counter overhead](results/cal/revalidation/) on one matched dual image was 123 LUTs and 146 FFs. All execution cycles and outputs matched across both KD240 builds.
+- [Native frame processing](results/cal/revalidation/optical.md) grouped tiles that share input windows. Across 24 paired inputs, median UMA latency fell from 297.64 to 152.00 ms. Grouped overlapping DMA took 155.87 ms. ARM-only NumPy still won at 5.44 ms.
+
+## Original optical receiver measurements
 
 Each frame has 512 complex outputs from a 512-tap equalizer. The channel is synthetic.
 The timings below come from the physical KD240. The FPGA notebook used PYNQ 3.0.1 and a 99.999 MHz PL clock.
@@ -104,8 +112,7 @@ A shallow clone needs the history containing that commit.
 2. Stop other FPGA clients. Running the notebook replaces the current FPGA configuration.
 3. Select the PYNQ kernel and **Run All**. Save new captures separately to preserve the reference data.
 
-The archived overlays predate the wrapper refactor. The current source is checked in simulation.
-New builds require their own implementation and board checks.
+The original optical and FIR overlays predate the wrapper refactor. The [new hardware checks](results/cal/revalidation/) cover the separate resident-launch design.
 Historical standalone timing sweeps in the documentation cover separate builds.
 
 ## Test the RTL

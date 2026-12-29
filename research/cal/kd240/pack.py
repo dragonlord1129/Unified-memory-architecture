@@ -57,6 +57,11 @@ def pack(name,folder,interval=True):
     original=ROOT/'fpga/pynq'
     (src/'uma_axi.sv').write_text(defs+(original/'uma_axi.sv').read_text())
     tcl=(original/'kd240.tcl').read_text().replace('set defines {UMA_AXI_MONITOR}', 'set defines {UMA_AXI_MONITOR CAL_MONITOR}')
+    # Preserve the thread settings of the matched pair and its calibration.
+    # Use a single Vivado process with more worker threads for the rest.
+    if name not in ('mix_switch','mix_cal'):
+        tcl=tcl.replace('set_param general.maxThreads 1','set_param general.maxThreads 2')
+        tcl=tcl.replace('set_param general.maxThreads 4','set_param general.maxThreads 8')
     (src/'kd240.tcl').write_text(tcl)
     tb=(original/'axi_tb.sv').read_text().split('    reg [31:0] gold')[0]
     tb=tb.replace('uma_axi #(.SPLIT(SPLIT))','uma_axi #(.CPU_IMAGE(SPLIT ? "dma_cpu.hex" : "cpu.hex"),.SPLIT(SPLIT))')
