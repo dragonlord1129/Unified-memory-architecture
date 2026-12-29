@@ -7,12 +7,16 @@ from firmware import RV, MARK, load, store, ROOT
 def shape(k,n):
     assert n%16==0 and n>=32
     if k=='mat': assert n==256
-    assert k in ('mat','affine','quad','stencil','fir','mix')
+    assert k in ('mat','affine','quad','stencil','fir','mix','shuffle','coupled')
     return n+(16 if k in ('stencil','fir','mix') else n)
 
 def reference(k,x,w):
     n=len(x)
-    if k=='affine': y=[3*a+b for a,b in zip(x,w)]
+    if k=='shuffle':
+        y=[x[(i+48)%n]+w[i] for i in range(n)]
+    elif k=='coupled':
+        y=[a+2*x[(i+16)%n]*x[(i-16)%n]+w[i] for i,a in enumerate(x)]
+    elif k=='affine': y=[3*a+b for a,b in zip(x,w)]
     elif k=='quad': y=[2*a*a+a+b for a,b in zip(x,w)]
     elif k=='mat':
         y=[sum(x[16*i+t]*w[t*16+j] for t in range(16))
@@ -38,7 +42,12 @@ def kernel(k,n):
     for warp in range(4):
         rom[64*warp]=0x90000000|pc
         for i in range(warp*16,n,64):
-            if k in ('affine','quad'):
+            if k=='shuffle':
+                read(1,(i+48)%n);read(2,n+i);op(0,3,1,2)
+            elif k=='coupled':
+                read(1,i);read(2,(i+16)%n);read(4,(i-16)%n);read(5,n+i)
+                op(5,6,2,4);op(0,6,6,6);op(0,3,1,6);op(0,3,3,5)
+            elif k in ('affine','quad'):
                 read(1,i);read(2,n+i)
                 if k=='quad':
                     op(5,3,1,1);op(0,3,3,3);op(0,3,3,1)
@@ -112,6 +121,18 @@ def program(k,n,jobs,reuse,blocks,split,pattern='seq'):
         for i,v in enumerate((src,dst,n if down else span,1)):
             p.li(25,v);p.code.append(store(25,24,4*i))
         wait(24,12)
+    # Independent scratch table, disjoint from the input, checksum and marker.
+    # Restart each job at the same prefix, including calibration firmware.
+    burst=pattern.startswith('burst')
+    if burst:
+        import random
+        assert reuse<=40 and blocks>0
+        rng=random.Random(int(pattern[5:]))
+        p.li(26,1936*4)
+        for i in range(40):
+            p.li(28,rng.randrange(2))
+            p.code.append(store(28,26,4*i))
+        pattern='stride'
     step=pattern=='step'
     if step:pattern='seq'
     triple=pattern=='triple'
@@ -124,7 +145,15 @@ def program(k,n,jobs,reuse,blocks,split,pattern='seq'):
             def reduce():
                 for i in indices:
                     p.code.append(load(20,19,4*i));p.alu(21,21,20)
-            if alternating or step:
+            if burst:
+                # A load-dependent branch chooses b or 3b+2 checksum blocks.
+                p.code.append(load(28,26,0));p.inc(26,4)
+                p.li(14,blocks);p.li(22,136*blocks)
+                tag=f'light{len(p.code)}'
+                p.branch(28,0,tag)
+                p.li(14,3*blocks+2);p.li(22,136*(3*blocks+2))
+                p.labels[tag]=len(p.code)
+            if alternating or step or burst:
                 # RV.loop normally emits a constant ADDI for its trip count.
                 at=len(p.code)
                 p.loop(blocks,23,reduce)
@@ -145,6 +174,7 @@ def program(k,n,jobs,reuse,blocks,split,pattern='seq'):
             p.li(15,3*blocks+1);p.li(16,136*(3*blocks+1))
     mark(1)
     for j in range(jobs):
+        if burst:p.li(26,1936*4)
         if step:
             p.li(28,9);p.li(29,1)
         if alternating or step:
