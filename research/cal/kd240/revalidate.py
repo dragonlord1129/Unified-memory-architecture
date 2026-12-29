@@ -95,27 +95,6 @@ def audit_one(tag):
     return row
 
 
-def partial_predictions():
-    """Only check forecasts for which both calibration and target were captured."""
-    data = {}
-    for tag in ('mix_cal','mix_switch','fir_cal','fir_long'):
-        with (OUT/'capture'/f'{tag}.jsonl').open() as f:
-            next(f)
-            for line in f:
-                t = json.loads(line)
-                data[tag,t['split'],t['reuse']] = t['stats']
-    for split in (0,1):
-        for r in (11,12):
-            start = 2+r%2
-            pred = data['mix_cal',split,start][0]+(r-start)*data['mix_cal',split,3][7]
-            require(pred==data['mix_switch',split,r][0],'mixed forecast')
-        for r in (13,22):
-            start = 3 if r%2 else 4
-            pred = data['fir_cal',split,start][0]+(r-start)//2*data['fir_cal',split,4][7]
-            require(pred==data['fir_long',split,r][0],'FIR forecast')
-    print('PASS 8 physical predictions across mixed and FIR workloads')
-
-
 def audit(write=False, builds_only=False):
     require(__debug__,'Run without -O')
     rows = [audit_build(tag) for tag in TAGS]
@@ -147,19 +126,9 @@ if __name__=='__main__':
     elif sys.argv[1]=='check':
         for name in sys.argv[2:]:
             print(name,audit_one(name)['WNS_ns'])
-    elif sys.argv[1]=='archive':
-        audit(builds_only=True)
-        names = {p.stem for p in (OUT/'capture').glob('*.jsonl')}
-        require(set(TAGS)-{'mat_phase_b','mat_phase_c'} <= names <= set(TAGS),'Unexpected capture set')
-        for name in sorted(names):
-            audit_one(name)
-        print('Verified',len(names)*120,'batches. Missing:',sorted(set(TAGS)-names))
-        partial_predictions()
-        if names==set(TAGS):
-            review([OUT/'capture'/f'{tag}.jsonl' for tag in CASES])
     elif sys.argv[1]=='builds':
         audit(write=True, builds_only=True)
-    elif sys.argv[1] in ('summarize','audit'):
+    elif sys.argv[1] in ('summarize','audit','archive'):
         audit(sys.argv[1]=='summarize')
     else:
         raise SystemExit('collect BUILD_DIR [TAG ...] | check TAG ... | builds | summarize | archive | audit')

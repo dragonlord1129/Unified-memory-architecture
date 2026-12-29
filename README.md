@@ -48,7 +48,7 @@ Audit the archived measurements without a board using `python3 research/cal/kd24
 
 ## Follow-up experiments
 
-[Refactored hardware](results/cal/revalidation/) passed 100 MHz timing for all eleven standard images and the additional counter control. Ten images passed physical validation across 1,200 batches and 614,400 words. The last two phase images await board checks. All three adjacent crossover results reproduced.
+[Refactored hardware](results/cal/revalidation/) passed 100 MHz timing for all eleven standard images and the additional counter control. All 12 images passed 1,440 physical batches and verified 737,280 output words. All three adjacent crossovers reproduced, and the ten selected timing predictions matched exactly. [View the executed PYNQ notebook](results/cal/revalidation/KD240_Results.ipynb).
 
 - [Previously unseen workloads](results/cal/blind/) added 864 short and 2,016 held-out RTL runs. With two calibration points the interval rule missed 0 of 336 fixed-load choices versus 2 for a line through two totals. With three points least squares matched the fixed-load accuracy and made fewer irregular-load mistakes, 11 versus 21 out of 672.
 - [Counter overhead](results/cal/revalidation/) on one matched dual image was 123 LUTs and 146 FFs. All execution cycles and outputs matched across both KD240 builds.

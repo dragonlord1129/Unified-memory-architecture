@@ -6,7 +6,7 @@ This directory contains fresh routed reports and PYNQ captures for the version w
 
 All [12 routed images](implementation.csv) passed timing at 100 MHz on the K24 in Vivado 2025.2. The eleven standard images plus the counter-disabled control have zero failing timing endpoints, zero unconstrained internal endpoints and zero routing errors. The smallest setup slack is +0.582 ns and the smallest hold slack is +0.004 ns. The latter is a narrow margin. Each image uses 11 BRAM tiles and 32 DSPs. Each has 129 DRC warnings, comprising 128 DSP pipeline advisories and one RTSTAT-10 on unloaded SmartConnect nets. No DRC errors or critical warnings were reported.
 
-[Physical captures](capture/) cover ten images including the control, 1,200 batches and 614,400 output words. All checks passed on PYNQ 3.0.1 at 99.999 MHz. The Ethernet link went down before mat_phase_b and mat_phase_c. Both have routed reports and AXI simulations only for this revision. The earlier captures are excluded from this count. The new data reproduce all three adjacent crossovers and all eight selected mixed and FIR cycle predictions. The two longer matrix predictions require the missing phase calibration. These targets were selected in the original study. The [prospective comparison](../blind/) uses separate RTL runs.
+[Physical captures](capture/) cover all 12 images including the counter-disabled control. The KD240 ran 1,440 batches on PYNQ 3.0.1 at 99.999 MHz and verified 737,280 output words with no mismatches. Each image ran 30 repetitions on each of two architectures and two firmware banks. The last two phase images were captured after reconnecting the board. The data reproduce all three adjacent crossovers and ten selected mixed, FIR and matrix timing predictions. The [prospective comparison](../blind/) uses separate RTL runs.
 
 | Marker cycles, overlapping DMA minus shared | Lower reuse | Higher reuse |
 |---|---:|---:|
@@ -15,6 +15,16 @@ All [12 routed images](implementation.csv) passed timing at 100 MHz on the K24 i
 | Paced matrix, precise | R=22, +10 | R=23, −428 |
 
 A positive difference means sharing was faster. These are firmware cycles. The Python and ARM frame measurements use different timing boundaries.
+
+## Executed PYNQ notebook
+
+Open [KD240_Results.ipynb](KD240_Results.ipynb) for a separate hardware repeat with saved cell outputs, the crossover figure, all 24 architecture pairs, ten timing predictions and the counter comparison. This repeat checks the same 1,440 batches. The headline count covers one campaign. The ZIP link in the final cell refers to the original Jupyter session. The saved outputs can be read without a board.
+
+To rerun, use the overlay files matching the notebook. From the repository root, generate a notebook directory from the local board bundle created below.
+
+    python3 research/cal/kd240/results_notebook.py build/new-board-bundle build/notebook-run
+
+Copy the complete notebook-run directory into Jupyter on the KD240. Stop other FPGA clients and use Run All. This programs the FPGA 12 times, checks every output, writes fresh logs and creates a new ZIP.
 
 ## Cost of measuring launch intervals
 
@@ -50,7 +60,7 @@ Run the [eleven-image build loop](../../../research/cal/kd240/) with CAL_BUILD_R
     python3 research/cal/kd240/revalidate.py builds
     python3 research/cal/kd240/package_recheck.py "$CAL_BUILD_ROOT" build/new-board-bundle
 
-Audit the currently archived reports and physical captures without hardware using the first command below. The second command requires all twelve captures and additionally checks all cross-image predictions.
+Audit all 12 physical captures and routed reports with the first command. The second creates a standalone HTML view of these captures and the separate optical benchmark.
 
-    python3 research/cal/kd240/revalidate.py archive
     python3 research/cal/kd240/revalidate.py audit
+    python3 research/cal/kd240/dashboard.py build/kd240-results.html
