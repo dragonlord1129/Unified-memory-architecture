@@ -16,6 +16,16 @@ jobs:
         run: |
           python3 research/cal/blind.py audit results/cal/blind
           python3 research/cal/kd240/test_driver.py
+      - name: Check phase predictions, dual-port results and KD240 crossover
+        run: |
+          python3 -B research/cal/v5/physical.py
+          python3 -B research/cal/v5/near.py audit
+          python3 -B research/cal/v6/audit.py
+          python3 -B research/cal/v6/cost.py
+          for spacing in '' --extra; do
+            python3 -B research/cal/v6/periodic.py $spacing
+            python3 -B research/cal/v6/score.py $spacing
+          done
       - name: Install simulators
         run: sudo apt-get update && sudo apt-get install -y iverilog verilator python3-numpy
       - name: Lint and test the integrated system and SRAM arbitration
