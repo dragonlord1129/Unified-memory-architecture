@@ -1,0 +1,7 @@
+{
+  "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "workers": 6,
+  "python": "3.12.3",
+  "verilator": "Verilator 5.020 2024-01-01 rev (Debian 5.020-1)",
+  "scope": "Fixed profiles only, precompiled. Includes fresh worker pool, firmware, oracle, process launch, RTL, verification, CSV I/O and ranking. Excludes post-timing archive comparison."
+}
