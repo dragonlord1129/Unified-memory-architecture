@@ -23,6 +23,7 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 │   ├── stream/          Independent FIR jobs and DMA overlap
 │   └── cal/             Dependent workloads and kd240/ build tools
 ├── results/cal/         Resident launch evidence
+│   ├── v5/              Phase calibration, arbitration and KD240 replays
 │   ├── blind/           Frozen forecasts and held-out RTL results
 │   ├── revalidation/    Refactored hardware and optical driver measurements
 │   ├── rtl/             Simulation grids, predictions and errors
@@ -45,6 +46,12 @@ These firmware counts belong to a different experiment from the independent FIR 
 [Timing and resources](results/cal/vivado/implementation.csv) · [Hardware trials](results/cal/kd240/capture/trials.csv) · [Measured gaps](results/cal/kd240/capture/gaps.csv) · [Executed notebook](results/cal/kd240/Executed.ipynb)
 
 Audit the archived measurements without a board using `python3 research/cal/kd240/check_archive.py`.
+
+## CPU phases and final buffers
+
+[New measurements](results/cal/v5/) cover 28 conditions across four KD240 images. All 840 batches passed, including 430,080 checked output words. With 22 matrix launches, precise sharing led DMA by four cycles under alternating priority and trailed by 77,810 under CPU priority. [View the executed cells](results/cal/v5/KD240_Results.ipynb) or [reproduce the experiments](research/cal/v5/).
+
+For periodic CPU demand, measure a whole CPU schedule and compare runs ending in the same output buffer. The timing-only rule reproduced every target time on the two- and three-phase grids. Across the fixed centered-difference grid, the odd pair took 0.788 s versus 7.140 s for direct RTL simulation. These are median host simulation times over five repetitions.
 
 ## Follow-up experiments
 

@@ -1,0 +1,21 @@
+Workload,R,Priority,Sharing,Shared cycles,DMA cycles,Gap,Faster
+fir_cal,3,Alternating,Precise,8119,11864,3745,Shared
+fir_cal,4,Alternating,Precise,11255,14428,3173,Shared
+fir_long,13,Alternating,Precise,36279,36904,625,Shared
+fir_long,22,Alternating,Precise,61943,59500,-2443,DMA
+matrix,13,Alternating,Precise,114771,117843,3072,Shared
+matrix,22,Alternating,Precise,194655,194659,4,Shared
+matrix,13,CPU first,Precise,159671,117843,-41828,DMA
+matrix,22,CPU first,Precise,272469,194659,-77810,DMA
+matrix,13,Alternating,Global,124939,117843,-7096,DMA
+matrix,22,Alternating,Global,213245,194659,-18586,DMA
+matrix,13,CPU first,Global,167217,117843,-49374,DMA
+matrix,22,CPU first,Global,285559,194659,-90900,DMA
+image,13,Alternating,Precise,25431,31464,6033,Shared
+image,23,Alternating,Precise,44173,49206,5033,Shared
+image,13,CPU first,Precise,36117,31464,-4653,DMA
+image,23,CPU first,Precise,57555,49206,-8349,DMA
+image,13,Alternating,Global,26981,31464,4483,Shared
+image,23,Alternating,Global,45427,49206,3779,Shared
+image,13,CPU first,Global,37475,31464,-6011,DMA
+image,23,CPU first,Global,59011,49206,-9805,DMA

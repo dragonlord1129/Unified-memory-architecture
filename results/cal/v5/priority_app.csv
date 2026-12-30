@@ -1,0 +1,5 @@
+kernel,n,jobs,reuse,blocks,pattern,mode,gap,pace,cycles,total,gpu,dma,simultaneous,moved,words,checked,cpu_wait,gpu_wait,joint,cpu_mem,gpu_mem,resident_gpu,resident_wait,resident_cpu,resident_joint,period,intervals,shortest,longest
+sharp,256,2,13,9,bands,0,2,0,37475,51030,37044,0,0,0,0,512,52,13124,0,3439,2912,34080,12000,48,0,31484,22,1377,1496
+sharp,256,2,13,9,bands,1,2,0,36117,49672,35744,0,0,0,0,512,52,11824,156,3439,2912,32880,10800,48,144,30322,22,1321,1447
+sharp,256,2,23,2,rng137,0,2,0,59011,72728,58248,0,0,0,0,512,92,15928,0,4153,5152,56136,15656,88,0,53970,42,1069,1447
+sharp,256,2,23,2,rng137,1,2,0,57555,71272,56948,0,0,0,0,512,92,14628,156,4153,5152,54836,14356,88,156,52626,42,1069,1391

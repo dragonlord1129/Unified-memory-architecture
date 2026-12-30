@@ -1,0 +1,22 @@
+{
+ "fir_cal": {
+  "fir_cal.bit": "9f4687f3a1bee3f6644047ec4f45d9a732baf93f5758c8e64de4bee5d2ddb9df",
+  "fir_cal.hwh": "80cda29771a7c3174e04c3145fdaa94c1ea054825d12c47dbd0cfe725cd453d2",
+  "fir_cal.json": "e47c72aa6a6dc4694d78acbcc44b4f969940d6665180f40a0f2c48b012fb7d82"
+ },
+ "fir_long": {
+  "fir_long.bit": "eea349fc32388378d70828616ba7d28be803226110b80da6a9fb02678391d725",
+  "fir_long.hwh": "78c9bc8652e3ed0ed6e3ada3fa5c029bcd77622f34d63a8b725190f12a83838e",
+  "fir_long.json": "fbb9f60b4b0b0143c6e021d28af190f4b1548d3a01690f761ce043ef6921f740"
+ },
+ "matrix": {
+  "matrix.bit": "0b2a41eed78a2f893c12a4557b8f2d2ecd9d688d21ac93868f46fd8d39b30b8c",
+  "matrix.hwh": "0ab976296050f56d436c077f36053381365def0b37de8726261286f3138d202f",
+  "matrix.json": "39c11e0a7dabd88dfeb0604852aaac3906eab6d44e59b230f08729b71980d5ea"
+ },
+ "image": {
+  "image.bit": "7942f893c2b2a2fd92e0f9d75930db49011019e9ed80d7363ef3260af0ac2473",
+  "image.hwh": "67bff6c5eec6b8bdcadf02f32eb6546cedf39d52a4e34e372428ef293a934b81",
+  "image.json": "d51f0aee1f1bff92a8497328f73a5ee217984bbfe3f07f6f1120c30f6342c0a9"
+ }
+}

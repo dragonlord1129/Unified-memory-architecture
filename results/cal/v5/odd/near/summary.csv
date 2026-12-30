@@ -1,0 +1,7 @@
+method,n,misses,lost_cycles,worst_pct,gap_mae,max_time_error
+adjacent,75,7,495,0.09836,56.93333,168
+odd,75,0,0,0.0,1.46667,8.0
+odd_exact,75,0,0,0.0,0.0,0.0
+ols,75,0,0,0.0,1.28444,5.33333
+i3,75,0,0,0.0,1.46667,8
+i23,75,0,0,0.0,0,0
