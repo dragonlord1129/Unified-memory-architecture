@@ -1,0 +1,124 @@
+\documentclass[10pt,journal,cspaper]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,cite}
+\input{authors}
+\begin{document}
+\title{Where Shared SRAM Saves Time in a\\ Hardware-Assisted Optical Equalizer}
+\markboth{IEEE Embedded Systems Letters, Manuscript Draft}{Jha and Poudel: Shared SRAM in an Optical Equalizer}
+\maketitle
+\begin{abstract}
+How much of a local memory optimization reaches an embedded application? We map a 512-tap complex dispersion equalizer to a RISC-V controller and a 16-lane programmable accelerator on a Kria KD240. We vary the memory organization while keeping the arithmetic and host interface fixed. Sharing 16 KiB of SRAM reduces the timed firmware interval from 26.33 to 14.54 ms per frame relative to serialized direct memory access (DMA). Double buffering reduces the DMA interval to 18.45 ms. Across six timed repetitions per schedule, median host latency spans only 300.29 to 311.43 ms. Hardware counters place about 237 ms per frame outside the programmable-logic intervals. All three schedules reproduce the integer reference exactly and achieve 1.797\% error vector magnitude on a synthetic dispersive channel. The measurements quantify the benefit of eliminating local copies and identify the larger cost of exchanging partial results with software.
+\end{abstract}
+\begin{IEEEkeywords}
+Embedded systems, FPGA, shared memory, finite impulse response filters, hardware/software codesign.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{A}{n} embedded processor can pass a buffer to an accelerator by sharing its storage or by copying it into private memory. Sharing removes transfers. Private memory gives each engine a local data path and can hide transfers behind useful computation. A third cost arises when an external host must supply and collect every tile. A timer around the kernel alone cannot tell a designer which cost matters to the application.
+
+This question is particularly concrete for finite impulse response (FIR) filtering. A short real dot product fits a narrow parallel datapath, but a long complex filter requires many reductions. We use chromatic dispersion compensation, a standard application of digital filtering in coherent receivers \cite{savory}, to expose the cost of those reductions. The experiment processes stored samples. The optical symbol rate specifies the waveform and does not describe the throughput of the board.
+
+Prior studies of accelerator coupling examine the interaction between local storage, communication, and compute \cite{cota}. DORY uses tiling and double buffering to move data through software-managed memories \cite{dory}. HERO supports heterogeneous offload with shared virtual memory \cite{hero}. We isolate a smaller design choice inside the programmable logic (PL). An embedded controller either shares physical SRAM with the accelerator or manages a copy engine. In both cases a separate Arm processor sees the same register interface. This separation lets us measure which portion of a local zero-copy advantage survives that interface.
+
+We contribute a matched implementation of three schedules, a bounded integer decomposition of a complex FIR into short real jobs, and a three-interval accounting of frame latency. A separate routed experiment checks whether the underlying kernels meet timing and return correct data. We use board counters for application measurements throughout.
+
+\section{Embedded Architecture}
+\subsection{Two levels of data movement}
+The Arm host runs Python under PYNQ. It writes a batch through an AXI memory-mapped aperture, selects firmware, starts the peripheral, polls completion, and reads counters and results. Inside each peripheral a five-stage RV32I-subset processor launches a single-instruction, multiple-thread (SIMT) core. Four warps share 16 physical lanes. The controller and accelerator execute separate instruction images and use a common clock. Whereas Vortex extends RISC-V for GPU workloads \cite{vortex}, this design uses a separate GPU instruction decoder and a compact lane datapath.
+
+\begin{figure}[t]
+\centering\input{mapping}
+\caption{Payload per batch at the Arm interface. The alternative memory paths reside inside the PL. The split path uses the same copy engine for both schedules.}
+\label{fig:map}
+\end{figure}
+
+In the shared design, the CPU addresses bytes and the GPU addresses words. The 4096 32-bit words are striped across 16 single-port banks. An aligned GPU line spans the banks and a store mask selects the updated words. Arbitration grants one requester at a time, with preference passing to the other requester after a grant. The controller establishes ownership by completing input preparation before launch and waiting for completion before consuming results. No cache-coherence protocol is needed.
+
+The split design devotes 8 KiB each to CPU and device SRAM. One bidirectional direct memory access (DMA) engine copies words. Serial firmware uploads one job, launches it, waits, and downloads the result before starting the next job. Overlap firmware alternates two device slots. During job $j$ it drains job $j-1$ and then fills the freed slot for job $j+1$ when those jobs exist. The first upload and final drain remain exposed. The controller waits for each copy to complete. A busy DMA can coincide with GPU work but also delay access to device storage.
+
+\subsection{What sharing removes}
+Each job consumes 131 input samples and four coefficients and returns 128 real values. An aligned slot occupies 272 words, including padding. The four jobs in Fig.~\ref{fig:map} require $4(135+128)=1052$ internal word transfers with either split schedule. Sharing removes all 1052. It leaves 540 input writes and 512 result reads at the host boundary, in addition to control traffic. A frame thus moves 538\,624 payload words across the host interface even with sharing. Combining both sets of transfers would obscure the effect of changing the SRAM.
+
+\section{Mapping and Numerical Checks}
+\subsection{Reference channel}
+We generate 4096 unit-energy quadrature phase-shift keying (QPSK) symbols with NumPy's default random generator seeded with 512. Periodic spectral zero padding interpolates to two samples per symbol at 32 GBd. At angular frequency $\omega$, the simulated link has response
+\begin{equation}
+ H(\omega)=\exp(-\mathrm{i}\beta_2 L\omega^2/2),\qquad
+ \beta_2=-D\lambda^2/(2\pi c).
+\end{equation}
+Here $L=800$ km, $D=17$ ps/(nm\,km), $\lambda=1550$ nm, and $c$ is the speed of light. We retain lags $-256$ through 255 of the inverse discrete Fourier transform of $H^*$. A valid convolution over 1023 received samples produces 512 complex outputs aligned to transmit indices 3840 through 4351. No noise, nonlinearity, clock recovery, or optical front end is modeled.
+
+\subsection{Keeping partial sums in range}
+Let $M_x$ and $M_h$ be the maximum absolute real or imaginary component of the input window and filter, respectively. Before tiling, the host rounds each component to the nearest integer after multiplying by
+\begin{equation}
+ s_x=64/M_x,\qquad s_h=30000/(4\cdot64M_h).
+\end{equation}
+The resulting component magnitudes are bounded by 64 and 117. A four-product sum therefore has magnitude at most $4\cdot64\cdot117=29952$, below the signed 16-bit limit. This also bounds every intermediate sum. The low 16 product bits suffice for the lane arithmetic. The host sign-extends each returned value before combining terms. The scales depend on the available frame and coefficients, which limits direct use in a streaming receiver.
+
+For each 128-output block, the host reverses the coefficients for forward-indexed dot products and iterates over 128 groups of four taps. Write $P_{ab}$ for a real partial vector using input component $a$ and coefficient component $b$, with $a,b\in\{r,i\}$. One batch returns four vectors. The Arm accumulates
+\begin{equation}
+ Y_r \gets Y_r+P_{rr}-P_{ii},\quad Y_i \gets Y_i+P_{ri}+P_{ir}
+\end{equation}
+in signed 64-bit integers and divides the complex result by $s_xs_h$. Four blocks require 512 batches, 2048 GPU launches, and $512\cdot512\cdot4=1\,048\,576$ real products. Repeated packing of overlapping windows trades host traffic for a fixed, small device footprint.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{symbols.pdf}
+\caption{The same 256 symbol instants before and after compensation. Crosses mark transmitted QPSK points. The three hardware reconstructions coincide. Error vector magnitude uses all 512 samples.}
+\label{fig:symbol}
+\end{figure}
+
+\section{Measurement Protocol}
+We use a Kria KD240 running Ubuntu 22.04 and PYNQ 3.0.1 with a reported PL clock of 99.999 MHz. The optical overlay contains shared and split peripherals. The latter selects serial or overlap firmware. We verify peripheral identity, mode, firmware bank, completion sequence, and the number of returned words. This guards against comparing stale outputs or two runs of the same schedule.
+
+One audit frame per schedule checks all 262\,144 real partials against independently computed integer correlations. A second reference computes direct full-length integer convolutions without the tile loop. Every timed reconstruction must match it exactly. Six further frames per schedule repeat the same signal, rotating the starting schedule each round. Each of the 21 frames advances the hardware sequence by 512 batches, for 10\,752 batches in total. Audit frames are excluded from host timings.
+
+We distinguish three nested intervals. The \emph{marker} counts firmware cycles between the start of processing and completion of the last required transfer. The \emph{full PL} counter includes controller setup and result collection. We sum each counter over all batches and divide by the measured clock. The \emph{host} interval starts immediately before the tile loop and ends after rescaling. It includes packing, AXI access, polling, counter reads, and reconstruction. Programming, signal generation, initial quantization, and final comparison are outside this timer. Per-batch checks inside the loop remain timed. Subtracting full PL time from host time measures the aggregate outside the counted intervals. It cannot separate Python execution, bus delay, and operating-system scheduling.
+
+\begin{table}[t]
+\caption{Time per 512-sample frame in ms. Host values are medians and ranges over six timed frames.}
+\label{tab:time}\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Schedule & Marker & Full PL & Host & Host range\\\midrule
+Shared &14.536&63.258&300.293&299.73--302.32\\
+Serial DMA &26.332&75.055&311.428&311.03--311.79\\
+Overlap DMA &18.448&67.170&304.045&303.75--304.29\\\bottomrule
+\end{tabular*}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{time.pdf}
+\caption{Partition of median frame time. The middle segment is full PL time less marker time. The right segment includes all time outside the 512 hardware intervals.}
+\label{fig:time}
+\end{figure}
+
+\section{Results}
+\subsection{Accuracy and activity}
+For an output $z$ and transmit window $t$, we report $100\|z-t\|_2/\|t\|_2$ in percent. Dispersion raises this error to 139.281\%. Floating-point filtering leaves 0.357\%, while all three hardware schedules give 1.797\% (Fig.~\ref{fig:symbol}). Exact agreement with the integer oracle locates the additional error in the chosen numerical representation. Sign decisions on the even-indexed samples give 254 erroneous bits before filtering and zero of 512 afterward. Repeating the same noiseless frame provides no estimate of field bit-error probability.
+
+The marker counts per batch are 2839, 5143, and 3603 cycles for shared, serial, and overlap execution. The serial engine is busy for 2120 cycles with no simultaneous GPU activity. Overlap raises DMA busy time to 2728 cycles, of which 2122 coincide with the GPU. GPU busy time also rises from 2784 to 2884 cycles. Thus 77.79\% overlap saves 1540 elapsed cycles, fewer than the 2122 simultaneous cycles. Counting simultaneous activity as time saved would miss the increased service intervals and scheduling costs.
+
+\subsection{Where the speedup goes}
+Table~\ref{tab:time} shows that sharing saves 11.797 ms of marker time relative to serial DMA. Overlap recovers 7.885 ms of that difference. The cost inside the PL but outside the markers is identical for all schedules at 9516 cycles per batch, or 48.722 ms per frame. This common cost alone reduces the serial-to-shared time ratio from $1.812$ to $1.186$.
+
+At the host boundary the ratio falls to $1.037$. Shared execution yields 3.330 frames/s or 1.705 thousand complex samples/s. The corresponding overlap and serial rates are 3.289 and 3.211 frames/s. The outside-PL residual ranges from 236.37 to 237.04 ms across schedule medians (Fig.~\ref{fig:time}). Even eliminating the entire shared marker interval while holding other costs fixed would improve host throughput by only $300.293/(300.293-14.536)=1.051$ times. This conditional bound does not require attributing the residual to a single software operation.
+
+\begin{table}[t]
+\caption{Separately routed four-job FIR cores at 100 MHz. Slack is in ns. Each configuration uses 16 DSPs.}
+\label{tab:route}\centering\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Schedule & LUTs & FFs & BRAM tiles & Setup & Hold\\\midrule
+Shared &18\,543&11\,425&8&0.798&0.019\\
+Serial DMA &20\,718&12\,204&2&1.002&0.040\\
+Overlap DMA &20\,728&12\,204&2&1.196&0.012\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Implementation cost and design implications}
+Table~\ref{tab:route} reports separate Vivado 2025.2 routes targeting the K24 with a 10 ns internal constraint. These builds execute a four-job ramp test with the same short FIR geometry. Maximum-delay back-annotated simulation checked 512 results per route with zero reported timing violations and reproduced the board marker counts. The shared core uses 2185 fewer LUTs than overlap at the expense of six more block RAM tiles. The two split routes differ in firmware specialization and placement. These counts exclude the combined optical overlay and cannot establish its area or power.
+
+A direct way to reduce host traffic would be to retain the four component sums on the device until all tap groups for a block finish. Returning only the two final components per sample would reduce the number of returned numeric values from 262\,144 to 1024. The accumulator would need wider storage and the interface might require multiple words per value. This is a traffic estimate. No speedup for that modification is included in the measurements.
+
+\section{Conclusion}
+Sharing local SRAM saved 2304 cycles per batch over serialized copies and 764 over double buffering. The frame-level experiment explains why the latter difference buys only 3.75 ms at the host. A useful next experiment is to vary the number of tap groups reduced per host transaction while keeping the integer oracle and all three timers. It would directly test whether the cost of wider on-device accumulation is justified by fewer host transactions.
+\input{references}
+\end{document}

@@ -1,0 +1,113 @@
+\begin{table}[t]
+\caption{Wrong choices on the original periodic grids. A and C denote alternating and CPU priority. The last column gives the largest absolute time error across both grids and policies, rounded to cycles.}
+\label{tab:legacy}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Two phases} & \multicolumn{2}{c}{Three phases} & Max.\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & A/384 & C/384 & A/432 & C/432 & error\\ \midrule
+One step &26&22&39&9&211,860\\
+OLS &26&22&3&3&211,860\\
+Period pair &0&0&2&0&3,193\\
+One trace &0&0&2&0&3,193\\
+CPU period &0&0&0&0&8\\
+Matched totals &0&0&0&0&0\\
+Matched counter &0&0&0&0&0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{An optional counter for screening}
+Let $a_{j,r}$ be the cycle when the accelerator accepts launch $r$ of job $j$. In a batch of $k+2$ launches per job, a counter sums $C_m(k)=\sum_{j=1}^J(a_{j,k+2}-a_{j,2})$. This skips the first interval and excludes job boundaries. The \emph{one-step rule} (I3) adds $C_m(1)$ to $T_m(3)$ for each extra launch per job. I23 uses the same slope with the matching anchor at 2 or 3. For ranking with fixed work, I3 needs only one run. It can miss the terminal cost at even counts.
+
+For periodic work, \emph{matched totals} denotes~(\ref{eq:delta})--(\ref{eq:rule}). The matched counter substitutes $C_m(L)$ for $\Delta_m$, saving the run at 2. The CPU-period variant substitutes $p$ for $L$ throughout that counter rule. The period pair fits a single line through $T_m(2)$ and $T_m(L+2)$. One trace uses just the latter time with slope $C_m(L)/L$. Ordinary least squares (OLS) fits one line to counts 3 through $L+2$.
+
+One step misses 96 of 1,632 choices (Table~\ref{tab:legacy}). The period pair and one trace each miss two, losing 159 cycles in total. The CPU period alone preserves every ranking despite errors of up to eight cycles. Both matched methods recover every time.
+
+If each time error is at most $\epsilon$, the minimum shared time also moves by at most $\epsilon$. Hence $|\widehat g-g|\le2\epsilon$, so a predicted gap larger than $2\epsilon$ in magnitude preserves the winning family. This bound requires an independent error limit.
+
+\begin{table}[t]
+\caption{Median seconds over five sweeps with alternating priority. Fixed denotes the centered-difference kernel. Speedup is direct time divided by calibration and ranking time.}
+\label{tab:wall}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Grid & Calibration & Cal. (s) & Direct (s) & Speedup\\ \midrule
+Two phases & Matched totals &1.072&14.157&$13.21\times$\\
+Three phases & Matched totals &3.217&14.114&$4.39\times$\\
+Fixed & Odd, two anchors &1.156&7.140&$6.18\times$\\
+Fixed & Odd pair &0.788&7.140&$9.06\times$\\
+Fixed & One step &0.453&7.140&$15.76\times$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{A Frozen Test of the Odd Pair}
+\subsection{From a retrospective observation to a new kernel}
+We noticed the odd pair retrospectively (Table~\ref{tab:hold}). On shuffle, the adjacent slope of 1,736 instead of 1,728 turned a 236-cycle DMA win into a predicted four-cycle sharing win at $R=32$.
+
+To test the rule independently, we committed the kernel, targets, tie policy, calibration and all six methods' predictions to a \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/2ba695e0abb0e706d8e9b62266f7f67871463bf1/results/cal/v5/odd}{\underline{public snapshot}} before collecting long runs. The centered-difference kernel (\texttt{flux} in the archive) updates 16 interleaved signals with circular indexing,
+\[
+ y_i=x_i+2w_i(x_{i+16}-x_{i-16})+w_i \pmod{2^{16}}.
+\]
+Each batch runs four jobs of 80, 128 or 160 words with $b=2,6,10$ checksum blocks. Fixed demand uses $b$ each launch. Irregular demand selects $b$ or $3b+2$ from seeded binary sequences (43 and 109), restarting each job. We use grant spacings of 2, 4 and 6 and both DMA speeds under alternating priority. Each profile uses its own calibration.
+
+\begin{table}[t]
+\caption{Wrong choices and mean absolute gap error in cycles. The earlier odd-pair results are retrospective. Counts give launches per calibration run.}
+\label{tab:hold}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Fixed} & \multicolumn{2}{c}{Irregular} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Counts & Method & Misses & Error & Misses & Error \\ \midrule
+\multicolumn{6}{@{}l}{\emph{Earlier kernels (336 fixed, 672 irregular)}}\\
+2,3 & Adjacent &2&44.95&18&546.48\\
+1,3 & Odd pair &0&1.52&11&364.92\\
+1,2,3 & OLS &0&1.40&11&370.73\\
+2,3 & I23 &0&0&21&672.92\\ \midrule
+\multicolumn{6}{@{}l}{\emph{New kernel (378 fixed, 756 irregular)}}\\
+2,3 & Adjacent &0&53.38&33&1,054.06\\
+1,3 & \textbf{Odd pair} &\textbf{0}&\textbf{1.81}&\textbf{2}&\textbf{129.91}\\
+1,2,3 & Odd, two anchors &0&0&2&120.74\\
+1,2,3 & OLS &0&1.66&2&124.07\\
+3 & One step (I3) &0&1.81&29&931.84\\
+2,3 & I23 &0&0&29&1,000.42\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We ran 972 simulations at $R=1,2,3$ and 2,268 at $R=5,8,11,16,23,32,40$. All methods rank every fixed case correctly, but maximum timing errors are 342 cycles for adjacent, nine for odd and zero with both anchors. OLS on 1--3 shares the odd slope. Both miss two irregular choices. $G$ and $P$ always tie, leaving 101 fixed and 248 irregular cases with unique winners.
+
+\subsection{A separate crossover check}
+After observing equal fixed-grid accuracy, we froze a \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0fad378850482ee6f2595fba903cfc4f21a60e31/results/cal/v5/odd/near}{\underline{second test}} on unused counts from 4 to 95. For each pair predicting both signs, we pooled the closest gaps above and below zero and any ties. The 75 cases span 34 fixed-demand profiles of the centered-difference kernel. The seven adjacent-pair misses cluster in four profiles, all with two-cycle DMA reads. They cost 495 cycles in total and at most 0.099\% per choice. The odd pair and all four other methods miss none. The 68-launch case in Fig.~\ref{fig:gaps}(a) uses 80 words, $b=2$ and grant/read spacings of 4/2 cycles. The adjacent pair predicts a 41-cycle sharing win and the odd pair a 24-cycle DMA win. This targeted sample cannot estimate error frequency.
+
+\subsection{Wall-clock cost}
+We used six workers on a Ryzen 7 6800H and precompiled Verilator 5.020 models (Table~\ref{tab:wall}). Five shuffled rounds include firmware, oracle generation, process launch, simulation, checks, I/O and ranking. All methods reuse shared runs across DMA speeds.
+
+On 54 fixed centered-difference profiles with seven targets each, the odd pair took 216 runs (0.788 s) versus 756 (7.140 s) for direct simulation. A separate five-round comparison on the same grid took 0.888 s for the odd pair, 1.212 s for OLS (324 runs) and 7.453 s directly ($8.39\times$ for the odd pair). For a single three-phase target at $R=31$, six-anchor calibration cost a median $1.67\times$ as many simulated cycles as direct evaluation.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.99\columnwidth]{figures/gaps.pdf}
+\caption{Predicted and observed DMA minus shared cycles. (a) Matching buffers fixes the centered-difference ranking. (b) Covering both CPU phases fixes the FIR ranking. Scales differ.}
+\label{fig:gaps}
+\end{figure}
+
+\section{Memory Ports and CPU Demand}
+\subsection{Independent SRAM ports}
+We replaced $P$ in RTL with 16 dual-port banks of unchanged total capacity. CPU and accelerator grants now have independent spacing limits. Same-word conflicts serialize. We recalibrated this design and compared it directly with the unchanged $D$ on the original alternating-priority grids. Sharing won all 816 periodic cases, reversing 348 decisions relative to $P$ versus $D$. This grid alone cannot distinguish ranking methods.
+
+In an exploratory sweep we increased only the shared ports' minimum grant spacing by one cycle. DMA then won 129 of 816 cases. One step missed 31 two-phase and 14 three-phase choices, losing up to 9.66\%. Matched totals reproduced every periodic time at both spacings. With the extra cycle, the adjacent and odd pairs missed 108 and 17 of 756 irregular centered-difference choices, respectively. OLS missed 18.
+
+\subsection{Changing checksum lengths}
+On a four-bit SciPy raccoon crop~\cite{face}, two 16-column tiles of height $H=8$ or 16 use circular row indices. \emph{Sharpen} computes $3x_i-x_{i-1}-x_{i+1}$ and \emph{Sparse} computes $3x_i+2x_{i-2}-4x_{i-5}$. Each launch, the CPU checksums rows from a separate input copy.
+
+The \emph{periodic} scan takes bands of $H$, $H/2+1$ or $\lceil H/3\rceil$ rows, shortening the last band to fit. This gives one, two or three phases. The \emph{irregular} scan uses 12 seeded sequences to select the first $H/8$ or $3H/8+2$ rows. Two \emph{step} scans switch permanently from short to long at launch 9 or 17.
+
+At Section~4 service settings, we froze predictions from counts 2--10 and tested 11, 12, 13, 16, 19, 23, 29, 34 and 40 (7,344 simulations per stage). Across 408 profiles, $G$ and $P$ differed on 3,008 of 3,672 decisions. On 648 periodic decisions, one step missed 14 and the period pair missed two. Matched totals reproduced every time.
+
+Without a known period, we tested the counter rule in~(\ref{eq:rule}) with $L=2$ or 6 and $C_m(L)$ in place of $\Delta_m$. On 2,592 irregular decisions, the two-launch rule missed 142 and the six-launch rule missed 48. A longer interval cannot reveal a change that occurs after calibration. When the CPU switched at launch 17, both rules missed 20 of 216 decisions, losing up to 13.31\%.

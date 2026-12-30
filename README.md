@@ -7,6 +7,12 @@ Both run on the AMD Kria KD240.
 **Where does sharing help?** It avoids copies for short jobs. As data reuse grows, private ports can save enough contention to repay the copy.
 For the complete optical demo, the KD240 ARM processor running NumPy is faster than either FPGA path.
 
+## Papers and hardware downloads
+
+[CAL v7 manuscript](papers/CAL-v7/IEEE-CAL-v7.pdf) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/IEEE-CAL-v7-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts and evidence](papers/) · [Downloads](https://github.com/dragonlord1129/Unified-memory-architecture/releases/tag/uma-cal-v7)
+
+[Open the executed crossover notebook](results/cal/v6/KD240_Crossover.ipynb) or [download the KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Crossover_v6.zip) with three bitstreams, hardware handoffs and saved outputs. At 67 launches shared SRAM won by 36 cycles. At 68, DMA won by 25 cycles. The odd pair predicted a 24-cycle DMA win, while the adjacent pair predicted a 41-cycle sharing win. All 360 batches passed at 99.999 MHz. [Hardware results](results/cal/v6/) · [Reproduce the comparison](research/cal/v6/)
+
 ## Repository structure
 
 ```text
@@ -23,6 +29,7 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 │   ├── stream/          Independent FIR jobs and DMA overlap
 │   └── cal/             Dependent workloads and kd240/ build tools
 ├── results/cal/         Resident launch evidence
+│   ├── v6/              Centered-difference KD240 runs and dual-port RTL tests
 │   ├── v5/              Phase calibration, arbitration and KD240 replays
 │   ├── blind/           Frozen forecasts and held-out RTL results
 │   ├── revalidation/    Refactored hardware and optical driver measurements
@@ -31,6 +38,7 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 │   ├── kd240/           Expected outputs, measured trials and notebook
 │   ├── evidence/        Regression and cross-simulator logs
 │   └── provenance/      Historical RTL delta for the measured builds
+├── papers/              CAL and ESL manuscripts, LaTeX and release links
 ├── docs/                Guides, module reference and ARM timings
 ├── report/              Architecture illustrations and earlier reports
 └── .github/workflows/   Automated verification
@@ -49,7 +57,7 @@ Audit the archived measurements without a board using `python3 research/cal/kd24
 
 ## CPU phases and final buffers
 
-[New measurements](results/cal/v5/) cover 28 conditions across four KD240 images. All 840 batches passed, including 430,080 checked output words. With 22 matrix launches, precise sharing led DMA by four cycles under alternating priority and trailed by 77,810 under CPU priority. [View the executed cells](results/cal/v5/KD240_Results.ipynb) or [reproduce the experiments](research/cal/v5/).
+[The phase study](results/cal/v5/) cover 28 conditions across four KD240 images. All 840 batches passed, including 430,080 checked output words. With 22 matrix launches, precise sharing led DMA by four cycles under alternating priority and trailed by 77,810 under CPU priority. [View the executed cells](results/cal/v5/KD240_Results.ipynb) or [reproduce the experiments](research/cal/v5/).
 
 For periodic CPU demand, measure a whole CPU schedule and compare runs ending in the same output buffer. The timing-only rule reproduced every target time on the two- and three-phase grids. Across the fixed centered-difference grid, the odd pair took 0.788 s versus 7.140 s for direct RTL simulation. These are median host simulation times over five repetitions.
 
@@ -140,6 +148,10 @@ The [AXI wrapper](fpga/pynq/uma_axi.sv) selects firmware banks, supplies the opt
 Standalone [SoC](rtl/uma_soc.sv) builds use the integrated CPU without optical data substitution.
 
 ## Documentation
+
+- [Project handoff and experiment map](docs/handoff.md)
+- [Architecture articles](docs/articles/) and [project poster](report/poster/NRNA-UMA.pdf)
+- [Optional board setup tools](fpga/pynq/setup/)
 
 - [Board results, timing boundaries and earlier experiments](docs/hardware.md)
 - [Architecture, programs, waveforms and verification](docs/architecture.md)

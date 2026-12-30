@@ -1,0 +1,1000 @@
+{
+  "frame_metrics": {
+    "UMA": {
+      "marker_ms": 14.535825358253584,
+      "full_fpga_ms": 63.25823258232583,
+      "host_ms": 300.2929415,
+      "marker_fps": 68.79554310496653,
+      "full_fpga_fps": 15.808219091460945,
+      "host_fps": 3.3300816030003157,
+      "host_kSa_s": 1.7050017807361617,
+      "marker_kSa_s": 35.22331806974287,
+      "gpu_busy_pct": 98.06269813314547,
+      "dma_busy_pct": 0.0,
+      "dma_overlap_pct": null,
+      "copied_words": 0,
+      "samples_per_kcycle": 0.3522367030644593,
+      "host_speedup_vs_serial": 1.0370795778428246,
+      "marker_speedup_vs_serial": 1.8115533638605141,
+      "baseline_marker_fps": 35223.31806974287
+    },
+    "Serial DMA": {
+      "marker_ms": 26.332423324233243,
+      "full_fpga_ms": 75.05483054830549,
+      "host_ms": 311.427677,
+      "marker_fps": 37.975995892475204,
+      "full_fpga_fps": 13.323592801350705,
+      "host_fps": 3.2110183964156787,
+      "host_kSa_s": 1.6440414189648276,
+      "marker_kSa_s": 19.443709896947308,
+      "gpu_busy_pct": 54.131829671398016,
+      "dma_busy_pct": 41.221077192300214,
+      "dma_overlap_pct": 0.0,
+      "copied_words": 538624,
+      "samples_per_kcycle": 0.19443904335990667,
+      "host_speedup_vs_serial": 1.0,
+      "marker_speedup_vs_serial": 1.0,
+      "baseline_marker_fps": 19443.709896947308
+    },
+    "Overlap DMA": {
+      "marker_ms": 18.447544475444758,
+      "full_fpga_ms": 67.169951699517,
+      "host_ms": 304.044618,
+      "marker_fps": 54.20775655703579,
+      "full_fpga_fps": 14.887609335696316,
+      "host_fps": 3.2889909598728697,
+      "host_kSa_s": 1.6839633714549092,
+      "marker_kSa_s": 27.754371357202327,
+      "gpu_busy_pct": 80.04440743824591,
+      "dma_busy_pct": 75.71468220927005,
+      "dma_overlap_pct": 77.78592375366568,
+      "copied_words": 538624,
+      "samples_per_kcycle": 0.2775464890369137,
+      "host_speedup_vs_serial": 1.024282814307208,
+      "marker_speedup_vs_serial": 1.4274215931168468,
+      "baseline_marker_fps": 27754.37135720233
+    }
+  },
+  "hardware_evidence": [
+    {
+      "schedule": "UMA",
+      "audit": true,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 10,
+      "after": 522,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": true,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 20,
+      "after": 532,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": true,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 532,
+      "after": 1044,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 522,
+      "after": 1034,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 1044,
+      "after": 1556,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 1556,
+      "after": 2068,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 2068,
+      "after": 2580,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 2580,
+      "after": 3092,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 1034,
+      "after": 1546,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 3092,
+      "after": 3604,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 1546,
+      "after": 2058,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 3604,
+      "after": 4116,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 2058,
+      "after": 2570,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 4116,
+      "after": 4628,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 4628,
+      "after": 5140,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 5140,
+      "after": 5652,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 5652,
+      "after": 6164,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 2570,
+      "after": 3082,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Overlap DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 27,
+      "before": 6164,
+      "after": 6676,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1476608,
+      "dma_words": 538624,
+      "overlap_cycles": 1086464,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "UMA",
+      "audit": false,
+      "address": "0xa0000000",
+      "peripheral": "0x554d4103",
+      "split": 0,
+      "bank": 26,
+      "before": 3082,
+      "after": 3594,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 0,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    },
+    {
+      "schedule": "Serial DMA",
+      "audit": false,
+      "address": "0xa0001000",
+      "peripheral": "0x554d4103",
+      "split": 1,
+      "bank": 26,
+      "before": 6676,
+      "after": 7188,
+      "hardware_batches": 512,
+      "gpu_busy_cycles": 1425408,
+      "dma_words": 538624,
+      "overlap_cycles": 0,
+      "output_sha256": "7c3a77e5ca0c6ef95685df37fbc97e93346503875be734190cab5816880fca8c"
+    }
+  ],
+  "clock_MHz": 99.999,
+  "architectures": [
+    "UMA",
+    "Serial DMA",
+    "Overlap DMA"
+  ],
+  "fields": [
+    "cycles",
+    "gpu_cycles",
+    "dma_cycles",
+    "overlap_cycles",
+    "dma_words",
+    "count",
+    "total"
+  ],
+  "baseline": [
+    [
+      2839,
+      2784,
+      0,
+      0,
+      0,
+      512,
+      12355
+    ],
+    [
+      5143,
+      2784,
+      2120,
+      0,
+      1052,
+      512,
+      14659
+    ],
+    [
+      3603,
+      2884,
+      2728,
+      2122,
+      1052,
+      512,
+      13119
+    ]
+  ],
+  "crossover": [
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 3.155732,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 3.013072,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.686479,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.779426,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.792127,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.865922,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.774155,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 3.031473,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 3.890094,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.936486,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.69566,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.741423,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.682689,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.743543,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.680409,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.742083,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.681808,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.742993,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    },
+    {
+      "R": 26,
+      "gap": 39,
+      "ms": 2.677888,
+      "stats": {
+        "uma": {
+          "cycles": 75799,
+          "gpu_cycles": 74256,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 85467
+        },
+        "overlap": {
+          "cycles": 75838,
+          "gpu_cycles": 72484,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 85506
+        }
+      }
+    },
+    {
+      "R": 27,
+      "gap": -29,
+      "ms": 2.745823,
+      "stats": {
+        "uma": {
+          "cycles": 78715,
+          "gpu_cycles": 77112,
+          "dma_cycles": 0,
+          "overlap_cycles": 0,
+          "dma_words": 0,
+          "count": 512,
+          "total": 88383
+        },
+        "overlap": {
+          "cycles": 78686,
+          "gpu_cycles": 75268,
+          "dma_cycles": 2728,
+          "overlap_cycles": 2122,
+          "dma_words": 1052,
+          "count": 512,
+          "total": 88354
+        }
+      }
+    }
+  ],
+  "optical_counters": [
+    [
+      1453568,
+      1425408,
+      0,
+      0,
+      0,
+      262144,
+      6325760
+    ],
+    [
+      2633216,
+      1425408,
+      1085440,
+      0,
+      538624,
+      262144,
+      7505408
+    ],
+    [
+      1844736,
+      1476608,
+      1396736,
+      1086464,
+      538624,
+      262144,
+      6716928
+    ]
+  ],
+  "host_ms": [
+    [
+      302.322203,
+      301.487413,
+      300.386527,
+      300.199356,
+      299.946115,
+      299.72645
+    ],
+    [
+      311.759492,
+      311.224721,
+      311.03278,
+      311.630633,
+      311.062663,
+      311.791459
+    ],
+    [
+      304.008226,
+      304.123377,
+      304.08101,
+      304.287274,
+      303.851005,
+      303.74876
+    ]
+  ],
+  "evm_percent": [
+    139.28114981006772,
+    0.35667536018328233,
+    1.7973876380666,
+    1.7973876380666,
+    1.7973876380666
+  ],
+  "bit_errors": [
+    254,
+    0,
+    0,
+    0,
+    0
+  ],
+  "taps": 512,
+  "samples": 512,
+  "verified_partials_per_design": 262144,
+  "verified_complex_per_frame": 512,
+  "hashes": {
+    "dual.bit": "78bf45e5b904cb96036c984bff0e7690bdb8ad72ae7a0cd439e6ff8b3911776b",
+    "dual.hwh": "0a014056621e9875e04815a7093f72b9212eb6d6cc2cd2f00f8b5e3d440c2c57",
+    "optical.bit": "1fea0d8e1e163f83f06921751b0b1d6faa1a385915305aec15707935e464606e",
+    "optical.hwh": "3f3bd39b7da08e978435728bde6a50b324aba291b2df65cf87450348afcd21cb"
+  }
+}

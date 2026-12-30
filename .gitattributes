@@ -4,3 +4,7 @@ results/cal/**/*.rpt -text -whitespace
 results/cal/**/*.patch -text -whitespace
 results/cal/**/*.json -text
 results/cal/**/*.jsonl -text
+
+# Keep the bundled LaTeX class and source measurements byte-identical.
+papers/**/IEEEtran.cls -text -whitespace linguist-vendored
+papers/**/*.csv -text whitespace=cr-at-eol

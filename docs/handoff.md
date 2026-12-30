@@ -1,0 +1,25 @@
+# Project handoff
+
+Start with the [main README](../README.md). The integrated RTL and its firmware live here. The standalone GPU and RISC-V processor repositories have separate histories.
+
+## Evidence map
+
+| Study | Records | Hardware download |
+|---|---|---|
+| Centered difference, CAL v6 and v7 | [360 batches](../results/cal/v6/) | [Three images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Crossover_v6.zip) |
+| CPU phases, CAL v5 | [840 batches](../results/cal/v5/) | [Four images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Phase_v5.zip) |
+| Refactored wrapper and counter control | [1,440 batches](../results/cal/revalidation/) | [Results notebook and overlays](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Notebook.zip) |
+| Original resident workloads | [1,320 batches](../results/cal/kd240/) | [Eleven images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_CAL.zip) |
+| Optical receiver | [Study](../fpga/pynq/study/) | [Optical and dual overlays](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Optical.zip) |
+
+Each archive has its own firmware, expected values and measurement boundaries. Use matching bitstreams and hardware handoffs. Running a notebook replaces the active FPGA design. The [offline dashboard](kd240-results.html) displays the earlier refactored run. Open the downloaded HTML locally.
+
+## Continuing the experiments
+
+Read the [v6 replay instructions](../research/cal/v6/README.md) first. The CPU and accelerator share single-port banks on the deployed images. The independent dual-port variant is an RTL experiment. The extra-cycle sensitivity sweep was exploratory. Avoid counting repeated batches as independent workloads. Preserve prediction locks and original trial files. Use separate output directories for new trials.
+
+The [papers](../papers/) link each draft to its source archive. The current CAL draft uses the v6 evidence. Remaining questions include the calibration cost of exact timing versus ranking alone, recurrence under variable response latency, and generalization across processor implementations.
+
+## Suggested starting prompt for a new session
+
+Read README.md, docs/handoff.md, papers/README.md and research/cal/v6/README.md in this checkout. Inspect Git status and replay the existing offline checks before modifying measurement scripts. Distinguish simulation, timing reports, physical marker cycles and host wall time. Report any discrepancies, keep the original evidence intact, and continue from the latest verified results using the task I provide.

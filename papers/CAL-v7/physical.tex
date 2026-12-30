@@ -1,0 +1,35 @@
+\section{Physical Validation}
+\begin{table}[t]
+\caption{KD240 batch cycles with 4-cycle grants and 7-cycle DMA reads. The split design uses the same DMA engine for both policies.}
+\label{tab:hw}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Alternating} & \multicolumn{2}{c}{CPU first} & Split\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Workload ($R$) & $G$ & $P$ & $G$ & $P$ & $D$\\\midrule
+Matrix (13)&124,939&114,771&167,217&159,671&117,843\\
+Matrix (22)&213,245&194,655&285,559&272,469&194,659\\
+\midrule
+Sharpen, periodic (13)&26,981&25,431&37,475&36,117&31,464\\
+Sharpen, irregular (23)&45,427&44,173&59,011&57,555&49,206\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Vivado 2025.2 routed the matrix and Sharpen images at 100 MHz with 44,052 and 45,211 LUTs. Both latch the policy at batch start. An earlier matched build added 123 LUTs (0.28\%) and 146 registers (0.57\%) for the optional counter. On PYNQ 3.0.1 at 99.999 MHz, four images passed 840 batches across 28 conditions in 30 shuffled rounds, checking 430,080 words.
+
+Two 256-word matrix jobs alternate 24 and 49 checksum blocks. At $R=22$, precise sharing wins by four cycles under alternating priority (Table~\ref{tab:hw}). Giving the CPU priority eliminates 38,148 CPU wait cycles but raises accelerator waits from 2,024 to 84,810. Synchronization delays the next launch, and DMA wins by 77,810 cycles.
+
+On 16-row Sharpen tiles, CPU priority reverses both the periodic (nine then seven rows) and irregular (seed 137) decisions (Table~\ref{tab:hw}).
+
+Four 128-word FIR jobs alternate four and nine blocks with grant/read spacings of 4/2 cycles. At $R=13$, I3 predicts 39,479 cycles for $P$ and 37,504 for $D$. Both phases give 36,279 and 36,904, matching the board (Fig.~\ref{fig:gaps}(b)). At 22 launches the same rule correctly predicts a 2,443-cycle DMA win.
+
+For centered difference, three new 100 MHz images had minimum setup/hold slacks of 0.707/0.012 ns. We checked 115,200 words in 360 batches (30 rounds per condition). Measured counts 1--3 gave the predictions in Fig.~\ref{fig:gaps}(a). At 67, 68 and 69 launches, $T_D-T_P$ was $+36$, $-25$ and $-84$ cycles. At 68, $P$ took 71,255 cycles and $D$ took 71,230. The adjacent estimate picked the wrong design. The odd pair was one cycle off and chose correctly.
+
+\emph{Scope.} Both memory microarchitectures share one CPU and accelerator. Only the single-port banks were deployed. Repeated trials check consistency. Related counts are correlated. The filter tests exclude host I/O and use one crop.
+
+\section{Conclusion}
+Cover every CPU phase and compare runs ending in the same buffer. One counter run can screen fixed demand. Exact timing may need both anchors. Measure directly if demand may change.
+
+\noindent\emph{Artifacts.} The \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0b986d13e404e71da87ec50d3343efc9d3f9553d/rtl}{\underline{RTL}}, \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0b986d13e404e71da87ec50d3343efc9d3f9553d/research/cal/v5}{\underline{scripts}} and \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0b986d13e404e71da87ec50d3343efc9d3f9553d/results/cal/v5}{\underline{measurement archive}} cover the baseline. The separate v6 evidence archive contains the dual-port runs, new timing reports and executed crossover notebook.
