@@ -1,0 +1,9 @@
+{
+  "research/cal/v5/odd.py": "bc7693b567b2f1152b88ee9750e81395dfb653ee72585b553c3636d5f340145c",
+  "research/cal/workload.py": "7e82a88e8f630381e22bfecfcb5eafcb4e63ff3e05b2c920405eaed5b4080b34",
+  "research/cal/run.py": "bdc2106b217aaeb9f9edaec819266dddb19521e74ec4e050264e4340e8ce41f6",
+  "research/cal/cal_tb.sv": "09a14e6fffc7e08842af5f309b78a3122b9113d20d50ee447609ba16dce5b923",
+  "research/firmware.py": "53ddb932a016d09a2f646e5825d301d3c407a0313cbd486d88d30b591049bd77",
+  "results/cal/v5/odd/calibration.csv": "0e319d1cececd766e9ba0313e859705985c252c76639346fdc498607a7b97545",
+  "results/cal/v5/odd/forecasts.csv": "40de2c21f69060cee9654eb5f760edce77a93b54e39e5d25760a9937260b9bf9"
+}
