@@ -22,6 +22,7 @@ jobs:
           python3 -B research/cal/v5/near.py audit
           python3 -B research/cal/v6/audit.py
           python3 -B research/cal/v6/cost.py
+          bash research/cal/v8/replay.sh
           for spacing in '' --extra; do
             python3 -B research/cal/v6/periodic.py $spacing
             python3 -B research/cal/v6/score.py $spacing

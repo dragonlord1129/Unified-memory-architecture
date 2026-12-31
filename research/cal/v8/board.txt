@@ -1,0 +1,12 @@
+KD240 · CAL v8 · Equalized DMA return-address firmware
+
+Extract the whole ZIP into a fresh writable KD240_Control_v8 folder in PYNQ.
+Keep the .bit, .hwh, .json and notebook files together. Do not mix them with
+v6 files, even though the launch counts and filenames are similar.
+Stop other FPGA clients. Open KD240_Control_v8.ipynb in the board's Python
+kernel and Run All. This replaces the active PL design three times.
+The notebook checks image hashes, hardware ID, clock, all 320 output words
+and 13 counters/status values for each batch. A full run writes a new
+capture_<timestamp>.zip and displays measured and predicted gaps.
+Save the executed notebook and capture ZIP. A fresh kit contains no
+executed outputs. The original comparison column is from the v6 campaign.
