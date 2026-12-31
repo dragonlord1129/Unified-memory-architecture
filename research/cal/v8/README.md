@@ -10,7 +10,7 @@ These are retrospective controls. The 75 crossover cases are exactly the disjoin
 bash research/cal/v8/replay.sh
 ```
 
-The check compares the original and padded firmware at 126 settings, rescoring the two-run lines against the same 75 measured RTL gaps. Each pair gets two batches per candidate. Their durations differ. Address counts refer to instructions that load the source and destination pointers, not to complete program instruction counts. The original generator and its forecast locks are untouched. The separate CPU-period timing baseline substitutes the CPU period for the joint period in both the slope and anchor. Unlike the earlier CPU counter it uses batch totals only.
+The replay audits the [executed notebook campaign](../../../results/cal/v8/Executed.ipynb) against the image manifest, reference word digests, counters and AXI simulations. The check compares the original and padded firmware at 126 settings, rescoring the two-run lines against the same 75 measured RTL gaps. Each pair gets two batches per candidate. Their durations differ. Address counts refer to instructions that load the source and destination pointers, not to complete program instruction counts. The original generator and its forecast locks are untouched. The separate CPU-period timing baseline substitutes the CPU period for the joint period in both the slope and anchor. Unlike the earlier CPU counter it uses batch totals only.
 
 ## Regenerate the experiments
 

@@ -2,7 +2,21 @@
 
 [Methods and replay](../../../research/cal/v8/) · [Original crossover data](../v5/odd/near/) · [Original PYNQ capture](../v6/capture/) · [Phase experiments](../v5/)
 
-All v8 execution times here are RTL or host simulations until a separate physical capture is added. No new board measurement is implied by AXI tests or Vivado implementation.
+## Measured KD240 crossover
+
+[Executed notebook](Executed.ipynb) · [Physical measurements](capture/gaps.csv) · [Raw captures](capture/) · [Original firmware](../v6/capture/gaps.csv)
+
+The three equalized-firmware images passed all 360 batches at 99.999 MHz on PYNQ 3.0.1. Each condition ran in 30 shuffled rounds. The notebook checked 115,200 words and 4,680 status and counter values. Times are marker-to-marker cycles, excluding host I/O. Gap is DMA minus precise sharing. Positive values favor sharing.
+
+| Launches | Shared | DMA | Original measured gap | Equalized measured gap | Adjacent prediction after padding | Odd prediction after padding |
+|---:|---:|---:|---:|---:|---:|---:|
+| 67 | 70,207 | 70,243 | +36 | +36 | +36 | +36 |
+| 68 | 71,255 | 71,231 | −25 | −24 | −24 | −24 |
+| 69 | 72,303 | 72,219 | −84 | −84 | −84 | −84 |
+
+The adjacent prediction error fell from +64, +66 and +66 cycles to zero at all three counts. At 68 launches the intervention added one DMA cycle and corrected the predicted winner. It did not change the measured winner. The 75-case study below is RTL only.
+
+## RTL experiments
 
 | RTL comparison | Decisions | Incorrect choices | Maximum individual timing error |
 |---|---:|---:|---:|
@@ -26,11 +40,11 @@ All 75 selected targets exceed four launches. On the original firmware the two-r
 
 [Seven randomized rounds](target.csv) at 31 launches compare direct evaluation (96 runs), the three totals at 2, 7 and 8 (288 runs), and all seven totals (672 runs). All predicted times are checked against the original triple schedule. The timings are host-specific.
 
-## Ready for KD240 validation
+## Implementation and rerun kit
 
 [Notebook](KD240_Control_v8.ipynb) · [Board kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8/KD240_Control_v8.zip) · [Vivado summary](implementation.csv) · [Routed reports](routed/)
 
-Vivado 2025.2 implemented the three equalized-firmware images at 100 MHz. All 12 shared/split AXI cases passed simulation. The notebook has no saved board output. Its offline test uses simulated register replies only. The [earlier executed notebook](../v6/KD240_Crossover.ipynb) uses the original DMA firmware.
+Vivado 2025.2 implemented the three equalized-firmware images at 100 MHz. All 12 shared/split AXI cases passed simulation. The kit contains a fresh notebook. The executed copy above preserves the actual board outputs. The [earlier executed notebook](../v6/KD240_Crossover.ipynb) uses the original DMA firmware.
 
 | Launch counts | Setup slack (ns) | Hold slack (ns) | LUTs | Registers | Occupied CLBs |
 |---|---:|---:|---:|---:|---:|

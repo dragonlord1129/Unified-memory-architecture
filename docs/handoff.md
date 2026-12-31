@@ -4,12 +4,13 @@ Start with the [main README](../README.md). The integrated RTL and its firmware 
 
 ## CAL v8 status
 
-Start with [v8 results](../results/cal/v8/) and [verification instructions](../research/cal/v8/). The equalized-firmware run is pending. Extract the v8 kit separately, execute the notebook on the KD240 and audit the timestamped ZIP after extraction. Preserve the original v6 measurements. The serial CPU and variable grant schedules were simulated only.
+Start with [v8 results](../results/cal/v8/) and [verification instructions](../research/cal/v8/). The [equalized-firmware notebook](../results/cal/v8/Executed.ipynb) passed 360 physical batches. Replay the saved data with `python3 -B research/cal/v8/audit.py`. Preserve the original v6 measurements. The serial CPU and variable grant schedules were simulated only.
 
 ## Evidence map
 
 | Study | Records | Hardware download |
 |---|---|---|
+| Equalized DMA return addresses, CAL v8 | [360 batches](../results/cal/v8/capture/) | [Three images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8/KD240_Control_v8.zip) |
 | Centered difference, CAL v6 and v7 | [360 batches](../results/cal/v6/) | [Three images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Crossover_v6.zip) |
 | CPU phases, CAL v5 | [840 batches](../results/cal/v5/) | [Four images](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Phase_v5.zip) |
 | Refactored wrapper and counter control | [1,440 batches](../results/cal/revalidation/) | [Results notebook and overlays](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Notebook.zip) |
