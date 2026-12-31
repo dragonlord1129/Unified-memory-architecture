@@ -65,12 +65,18 @@ box(55,23,44,14,'DMA engine',rust,'#fff2e9')
 ax.text(50,7,'Final buffer by launch count     1 → B     2 → A     3 → B',fontsize=6.6,ha='center',color=navy)
 save(fig,'architecture')
 with (OUT.parent/'v6/capture/gaps.csv').open() as f:rows=list(csv.DictReader(f))
+with (OUT.parent/'v8/capture/gaps.csv').open() as f: padded=list(csv.DictReader(f))
+assert len(padded)==len(rows)==3
+for a,b in zip(rows,padded):
+    assert a['launches']==b['launches']
+    assert float(a['odd_gap'])==float(b['measured_gap'])==float(b['adjacent_gap'])==float(b['odd_gap'])
+    a['padded']=b['measured_gap']
 fig,ax=plt.subplots(figsize=(3.3,1.47))
 ax.set(xticks=[67,68,69],yticks=[-100,-50,0,50,100],xlim=(66.9,69.12),ylim=(-105,116),xlabel='Launches per job',ylabel='DMA − shared (cycles)')
 ax.axhline(0,c=grey,ls=':',lw=.9)
-for k,label,c,sym,ls,size in [('adjacent_gap','Adjacent',rust,'^','--',4),('measured_gap','KD240',navy,'o','-',6),('odd_gap','Odd pair',teal,'x',':',4)]:
+for k,label,c,sym,ls,size in [('adjacent_gap','Orig. adjacent',rust,'^','--',4),('measured_gap','Orig. board',navy,'o','-',6),('padded','Padded board',teal,'x',':',4)]:
     ax.plot([int(r['launches']) for r in rows],[float(r[k]) for r in rows],ls=ls,c=c,marker=sym,ms=size,mfc='white',label=label,lw=1)
-ax.legend(loc='lower left',fontsize=6.6,handlelength=1.6,borderaxespad=0.1,labelspacing=.16)
+ax.legend(loc='lower left',fontsize=6.2,handlelength=1.3,borderaxespad=0.1,labelspacing=.16)
 ax.text(68.08,50,'+41',color=rust,fontsize=7)
 ax.text(68.08,-21,'−25 / −24',color=navy,fontsize=7)
 save(fig,'gaps')

@@ -6,9 +6,9 @@ These are public author drafts. The version numbers track this project's revisio
 
 **Predicting Shared-SRAM and DMA Performance Crossovers in RISC-V SIMT Accelerators Using CPU Phase Coverage and Output-Buffer Parity**
 
-[Read v8](CAL-v8/IEEE-CAL-v8.pdf) · [Edit LaTeX](CAL-v8/main.tex) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8/IEEE-CAL-v8-Overleaf.zip) · [New experiments](../results/cal/v8/) · [Board kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8/KD240_Control_v8.zip)
+[Read v8](CAL-v8/IEEE-CAL-v8.pdf) · [Edit LaTeX](CAL-v8/main.tex) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/IEEE-CAL-v8-Overleaf.zip) · [New experiments](../results/cal/v8/) · [Board kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/KD240_Control_v8.zip)
 
-V8 separates measured original-firmware results from the new equalized-firmware control, whose board validation is pending. The [replication guide](../research/cal/v8/) covers the serial processor, service stalls and single-target benchmark.
+V8 compares two physical KD240 campaigns. The [equalized-firmware run](../results/cal/v8/Executed.ipynb) removed the 66-cycle prediction error at 68 launches. The [replication guide](../research/cal/v8/) covers the serial processor, service stalls and single-target benchmark.
 
 ### Previous draft
 
