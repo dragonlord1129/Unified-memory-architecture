@@ -2,6 +2,10 @@
 
 Start with the [main README](../README.md). The integrated RTL and its firmware live here. The standalone GPU and RISC-V processor repositories have separate histories.
 
+## CAL v8 status
+
+Start with [v8 results](../results/cal/v8/) and [verification instructions](../research/cal/v8/). The equalized-firmware run is pending. Extract the v8 kit separately, execute the notebook on the KD240 and audit the timestamped ZIP after extraction. Preserve the original v6 measurements. The serial CPU and variable grant schedules were simulated only.
+
 ## Evidence map
 
 | Study | Records | Hardware download |
@@ -16,10 +20,10 @@ Each archive has its own firmware, expected values and measurement boundaries. U
 
 ## Continuing the experiments
 
-Read the [v6 replay instructions](../research/cal/v6/README.md) first. The CPU and accelerator share single-port banks on the deployed images. The independent dual-port variant is an RTL experiment. The extra-cycle sensitivity sweep was exploratory. Avoid counting repeated batches as independent workloads. Preserve prediction locks and original trial files. Use separate output directories for new trials.
+For the original board run, read the [v6 replay instructions](../research/cal/v6/README.md) first. The CPU and accelerator share single-port banks on the deployed images. The independent dual-port variant is an RTL experiment. The extra-cycle sensitivity sweep was exploratory. Avoid counting repeated batches as independent workloads. Preserve prediction locks and original trial files. Use separate output directories for new trials.
 
 The [papers](../papers/) link each draft to its source archive. The current CAL draft uses the v6 evidence. Remaining questions include the calibration cost of exact timing versus ranking alone, recurrence under variable response latency, and generalization across processor implementations.
 
 ## Suggested starting prompt for a new session
 
-Read README.md, docs/handoff.md, papers/README.md and research/cal/v6/README.md in this checkout. Inspect Git status and replay the existing offline checks before modifying measurement scripts. Distinguish simulation, timing reports, physical marker cycles and host wall time. Report any discrepancies, keep the original evidence intact, and continue from the latest verified results using the task I provide.
+Read README.md, docs/handoff.md, papers/README.md and research/cal/v8/README.md in this checkout. Inspect Git status and replay the existing offline checks before modifying measurement scripts. Distinguish simulation, timing reports, physical marker cycles and host wall time. Report any discrepancies, keep the original evidence intact, and continue from the latest verified results using the task I provide.
