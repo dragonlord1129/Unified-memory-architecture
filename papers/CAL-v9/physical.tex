@@ -1,0 +1,37 @@
+\section{Physical Validation}
+\begin{table}[t]
+\caption{KD240 batch cycles with 4-cycle grants and 7-cycle DMA reads. The split design uses the same DMA engine for both policies.}
+\label{tab:hw}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Alternating} & \multicolumn{2}{c}{CPU first} & Split\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Workload ($R$) & $G$ & $P$ & $G$ & $P$ & $D$\\\midrule
+Matrix (13)&124,939&114,771&167,217&159,671&117,843\\
+Matrix (22)&213,245&194,655&285,559&272,469&194,659\\
+\midrule
+Sharpen, periodic (13)&26,981&25,431&37,475&36,117&31,464\\
+Sharpen, irregular (23)&45,427&44,173&59,011&57,555&49,206\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Vivado 2025.2 routed the matrix and Sharpen images at 100 MHz with 44,052 and 45,211 LUTs. An earlier matched build added 123 LUTs (0.28\%) and 146 registers (0.57\%) for the optional counter. On PYNQ 3.0.1 at 99.999 MHz, ten images passed 1,560 batches and 660,480 word checks in 30 shuffled rounds.
+
+At 22 matrix launches, $P$ wins by four cycles (Table~\ref{tab:hw}). CPU priority removes 38,148 CPU wait cycles but increases accelerator waits from 2,024 to 84,810. DMA then wins by 77,810 cycles. Priority also reverses both Sharpen decisions.
+
+Four 128-word FIR jobs alternate four and nine checksum blocks with spacings 4/2. At $R=13$, I3 predicts a 1,975-cycle DMA win. Covering both phases predicts 36,279 cycles for $P$ and 36,904 for $D$, matching the board.
+
+Centered difference (80 words, $b=2$, spacings 4/2) used three images per firmware version. Padded images met 100 MHz with minimum setup and hold slacks of 0.532 and 0.010 ns.
+
+At 68 launches, padding left $P$ at 71,255 cycles and raised $D$ from 71,230 to 71,231. Recalibrating at counts 1--3 moved the adjacent prediction from $+41$ to $-24$ cycles, correcting the choice without changing the measured winner. Both predictors exactly matched the padded gaps of $+36$, $-24$ and $-84$ at 67, 68 and 69 launches (Fig.~\ref{fig:gaps}).
+
+\emph{Scope.} Hardware tests used the pipelined CPU and single-port banks. Markers exclude host I/O. All 30 marker times per setting were identical and matched RTL. Repetitions test consistency.
+
+\section{Conclusion}
+For resident, periodic batches, span every CPU phase and estimate slope between equal final buffers. The phase error can be costly. The buffer effect matters chiefly near ties. Recalibrate after arbiter changes and measure directly when demand or service varies unpredictably.
+
+\noindent\emph{Artifacts.} \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/uma-cal-v9/research/cal/v9}{\underline{RTL replay guide}},
+\href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/uma-cal-v9/results/cal/v9}{\underline{measurements}} and
+\href{https://github.com/dragonlord1129/Unified-memory-architecture/releases/tag/uma-cal-v9}{\underline{single-notebook KD240 kit}}.

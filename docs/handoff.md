@@ -2,6 +2,10 @@
 
 Start with the [main README](../README.md). The integrated RTL and its firmware live here. The standalone GPU and RISC-V processor repositories have separate histories.
 
+## CAL v9 status
+
+[Paper](../papers/CAL-v9/) · [Replay guide](../research/cal/v9/) · [Single executed notebook](../results/cal/v9/CAL_v9.ipynb). The latest rerun matches all 5,376 host records and all 1,560 physical batches. Preserve earlier archives as comparison data.
+
 ## CAL v8 status
 
 Start with [v8 results](../results/cal/v8/) and [verification instructions](../research/cal/v8/). The [equalized-firmware notebook](../results/cal/v8/Executed.ipynb) passed 360 physical batches. Replay the saved data with `python3 -B research/cal/v8/audit.py`. Preserve the original v6 measurements. The serial CPU and variable grant schedules were simulated only.

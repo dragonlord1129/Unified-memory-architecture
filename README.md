@@ -9,13 +9,13 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 
 ## Papers and hardware downloads
 
-[CAL v8 manuscript](papers/CAL-v8/IEEE-CAL-v8.pdf) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/IEEE-CAL-v8-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts and evidence](papers/) · [Downloads](https://github.com/dragonlord1129/Unified-memory-architecture/releases/tag/uma-cal-v8-measured)
+[CAL v9 manuscript](papers/CAL-v9/IEEE-CAL-v9.pdf) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/IEEE-CAL-v9-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts](papers/)
 
-[KD240 control kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/KD240_Control_v8.zip) · [v8 measurements and timing](results/cal/v8/) · [Replay guide](research/cal/v8/)
+[Executed PYNQ notebook](results/cal/v9/CAL_v9.ipynb) · [Single-notebook KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/KD240_CAL_v9.zip) · [Measurements](results/cal/v9/) · [Replay guide](research/cal/v9/)
 
-Equalizing DMA return-address instruction counts removed all seven adjacent-line misses in 75 targeted RTL cases. A second processor reversed 93 of 816 choices. All three control images met 100 MHz timing. [All 360 equalized-firmware batches passed on the KD240](results/cal/v8/Executed.ipynb). Both predictors matched the measured gaps of +36, −24 and −84 cycles at 67, 68 and 69 launches. The following board results use the original firmware.
+All 1,560 KD240 batches passed across 52 settings. Matching CPU phase and final buffer reproduced all timings on 1,632 fixed-service RTL decisions. The adjacent line missed 126 choices, including 27 with losses above 5%. Seeded grant stalls caused three matched misses in 102 tests.
 
-[Open the executed crossover notebook](results/cal/v6/KD240_Crossover.ipynb) or [download the KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v7/KD240_Crossover_v6.zip) with three bitstreams, hardware handoffs and saved outputs. At 67 launches shared SRAM won by 36 cycles. At 68, DMA won by 25 cycles. The odd pair predicted a 24-cycle DMA win, while the adjacent pair predicted a 41-cycle sharing win. All 360 batches passed at 99.999 MHz. [Hardware results](results/cal/v6/) · [Reproduce the comparison](research/cal/v6/)
+At 68 centered-difference launches, DMA won by 25 cycles. Equalizing return-address setup changed that margin to 24 cycles and removed a 66-cycle prediction error. [Original](results/cal/v6/) · [Padded firmware and timing reports](results/cal/v8/)
 
 ## Repository structure
 
@@ -33,6 +33,7 @@ Equalizing DMA return-address instruction counts removed all seven adjacent-line
 │   ├── stream/          Independent FIR jobs and DMA overlap
 │   └── cal/             Dependent workloads and kd240/ build tools
 ├── results/cal/         Resident launch evidence
+│   ├── v9/              Adjacent baseline and combined KD240 run
 │   ├── v8/              Firmware control, serial CPU, stalls and routed images
 │   ├── v6/              Centered-difference KD240 runs and dual-port RTL tests
 │   ├── v5/              Phase calibration, arbitration and KD240 replays

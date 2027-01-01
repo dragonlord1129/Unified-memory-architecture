@@ -1,0 +1,125 @@
+\begin{table}[t]
+\caption{Periodic ranking misses by priority (A alternating, C CPU first) and maximum timing error in cycles.}
+\label{tab:legacy}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Two phases} & \multicolumn{2}{c}{Three phases} & Max.\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & A/384 & C/384 & A/432 & C/432 & error\\ \midrule
+Adjacent &60&17&41&8&287,340\\
+One step &26&22&39&9&211,860\\
+OLS &26&22&3&3&211,860\\
+Period pair &0&0&2&0&3,193\\
+CPU totals &0&0&0&0&240\\
+CPU counter &0&0&0&0&8\\
+Matched totals &0&0&0&0&0\\
+Matched counter &0&0&0&0&0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{An optional counter for screening}
+Let $a_{j,r}$ be the cycle when the accelerator accepts launch $r$ of job $j$. In a batch of $k+2$ launches per job, a counter sums $C_m(k)=\sum_{j=1}^J(a_{j,k+2}-a_{j,2})$. This skips the first interval and excludes job boundaries. The \emph{one-step rule} (I3) adds $C_m(1)$ to $T_m(3)$ for each extra launch per job. I23 uses the same slope with the matching anchor at 2 or 3. For ranking with fixed work, I3 needs only one run. It can miss the terminal cost at even counts.
+
+For periodic work, \emph{matched totals} denotes~(\ref{eq:delta})--(\ref{eq:rule}). The matched counter substitutes $C_m(L)$ for $\Delta_m$, saving the run at 2. CPU totals and CPU counter replace $L$ by $p$ in each rule. The period pair fits a single line through $T_m(2)$ and $T_m(L+2)$. Ordinary least squares (OLS) fits one line to counts 3 through $L+2$.
+
+The adjacent line misses 126 of 1,632 decisions (Table~\ref{tab:legacy}). Its loss, excess cycles divided by the measured minimum, exceeds 5\% in 27 cases and peaks at 16.90\%. One step misses 96 (worst 9.69\%). Both CPU-period rules preserve all rankings. For three phases, CPU totals use four runs per design versus seven matched totals, trading exact timing for up to 240 cycles of error.
+
+\subsection{How slope error moves a crossover}
+On one parity with a fixed winning shared design, let the local gap be $g(R)=a+bR$. If the fitted gap agrees at $r_0$ but has slope $b+\delta$, its continuous zero shifts by
+\begin{equation}
+ \widehat R^*-R^*=\frac{\delta(r_0-R^*)}{b+\delta},\quad b(b+\delta)\ne0.
+\end{equation}
+Thus a distant anchor magnifies slope error near a shallow crossing. Actual choices use integer launch counts.
+
+\begin{table}[t]
+\caption{Median seconds over five sweeps with alternating priority. Fixed denotes the centered-difference kernel. Speedup is direct time divided by calibration and ranking time.}
+\label{tab:wall}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Grid & Calibration & Cal. (s) & Direct (s) & Speedup\\ \midrule
+Two phases & Matched totals &1.072&14.157&$13.21\times$\\
+Three phases & Matched totals &3.217&14.114&$4.39\times$\\
+Fixed & Odd, two anchors &1.156&7.140&$6.18\times$\\
+Fixed & Odd pair &0.788&7.140&$9.06\times$\\
+Fixed & One step &0.453&7.140&$15.76\times$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Validation and Cost}
+\subsection{Centered difference}
+An earlier shuffle test motivated the odd pair. We locked six predictors, targets and tie rules in a \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/2ba695e0abb0e706d8e9b62266f7f67871463bf1/results/cal/v5/odd}{\underline{public snapshot}} before collecting long runs. The centered-difference kernel (\texttt{flux} in the archive) updates 16 interleaved signals with circular indexing,
+\[
+ y_i=x_i+2w_i(x_{i+16}-x_{i-16})+w_i \pmod{2^{16}}.
+\]
+Each batch runs four jobs of 80, 128 or 160 words with $b=2,6,10$ checksum blocks. Fixed demand uses $b$ each launch. Irregular demand selects $b$ or $3b+2$ from seeded binary sequences (43 and 109), restarting each job. We use grant spacings of 2, 4 and 6 and both DMA speeds under alternating priority. Each profile uses its own calibration.
+
+\begin{table}[t]
+\caption{Wrong choices and mean absolute gap error in cycles. Counts give launches per calibration run.}
+\label{tab:hold}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Fixed} & \multicolumn{2}{c}{Irregular} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Counts & Method & Misses & Error & Misses & Error \\ \midrule
+\multicolumn{6}{@{}l}{\emph{Centered difference (378 fixed, 756 irregular)}}\\
+2,3 & Adjacent &0&53.38&33&1,054.06\\
+1,3 & \textbf{Odd pair} &\textbf{0}&\textbf{1.81}&\textbf{2}&\textbf{129.91}\\
+1,2,3 & Odd, two anchors &0&0&2&120.74\\
+1,2,3 & OLS &0&1.66&2&124.07\\
+3 & One step (I3) &0&1.81&29&931.84\\
+2,3 & I23 &0&0&29&1,000.42\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $R=5,8,11,16,23,32,40$, all methods rank every fixed case correctly (Table~\ref{tab:hold}). Maximum timing errors are 342 cycles for adjacent, nine for odd and zero with both anchors. OLS on 1--3 has the odd slope. $G$ and $P$ tie on this kernel.
+
+\subsection{Crossover stress test}
+After observing equal fixed-grid accuracy, we froze a \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0fad378850482ee6f2595fba903cfc4f21a60e31/results/cal/v5/odd/near}{\underline{second test}} on unused counts from 4 to 95. For lines predicting both signs, we pooled the nearest positive and negative gaps and ties from both predictors. The 75 cases span 34 fixed-demand profiles of the centered-difference kernel. Seven adjacent misses cluster in four profiles with two-cycle DMA reads. They cost 495 cycles in total and at most 0.099\% per choice. The odd pair and all four other methods miss none. These targeted near-ties cannot estimate prevalence.
+
+\subsection{Controlling the terminal cost}
+We padded shorter DMA return-address sequences with a no-op, preserving addresses, data and hardware. At 80 words, job three loads byte address 1,920 in one instruction or 2,560 in two. Padding adds one instruction at even counts. At 68 launches, the RTL gap changes from $-25$ to $-24$ cycles and the adjacent estimate from $+41$ to $-24$.
+
+With two calibration runs per design, pairs $(1,2)$ and $(2,3)$ missed six and seven original choices, respectively. Both same-buffer pairs $(1,3)$ and $(2,4)$ missed none. Their mean absolute gap errors were 1.47 and 0.92 cycles. After padding, all four lines reproduced all 75 gaps exactly. This control isolates return-address setup.
+
+\subsection{Wall-clock cost}
+Five shuffled rounds on six Ryzen 7 6800H workers used precompiled Verilator 5.020 models. Times include firmware and oracle generation, simulation, checks, I/O and ranking. Sharing runs are reused across DMA speeds. On the seven-target fixed centered-difference sweep (54 profiles), the odd pair used 216 simulations versus 756 directly ($9.06\times$, Table~\ref{tab:wall}). Savings depend on sweep size. For $R=31$ alone across 48 three-phase profiles, median times over seven rounds were 1.434 s for counts 2, 7 and 8, 3.111 s for all seven counts and 1.708 s directly.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.99\columnwidth]{figures/gaps.pdf}
+\caption{KD240 centered difference. The adjacent line crosses one launch late. Right, predicted minus measured gap before and after padding.}
+\label{fig:gaps}
+\end{figure}
+
+\section{When Does Calibration Transfer?}
+\subsection{Processor and memory state}
+A nonpipelined CPU with separate fetch and execute states waits for each memory response. With identical firmware, it reversed 93 of 816 alternating-priority $P$ versus $D$ choices. The adjacent line missed 116 (worst loss 14.56\%). CPU totals missed one, predicting a three-cycle sharing win at 31 quadratic launches where DMA won by 13. Matched totals were exact.
+
+Independent CPU and accelerator ports per bank gave sharing all 816 wins on the pipelined CPU. Increasing shared grant spacing by one cycle gave DMA 129 wins. Matched totals remained exact.
+
+At spacings 4/2 (SRAM/DMA cycles), each port added one stall cycle every fifth grant, on the last four of 16 grants, or when the low two bits of a seeded 16-bit shift register advancing on grants were zero. On periodic $P$ versus $D$ targets (Table~\ref{tab:stalls}), only seeded stalls caused matched misses (worst loss 1.11\%). Port state can outlast the CPU and buffer period.
+\begin{table}[t]
+\caption{Misses and maximum matched error on 102 targets.}\label{tab:stalls}
+\centering
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Service & Adj. misses & Matched misses & Max. cycles\\ \midrule
+Fixed &36&0&0\\
+Every fifth &25&0&992\\
+Burst &25&0&1,350\\
+Seeded &25&3&2,374\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Changing checksum lengths}
+Two vertical filters used a four-bit SciPy image crop~\cite{face} and CPU checksums over a separate copy. Matched totals were exact on 648 periodic decisions. On 2,592 irregular decisions, two- and six-launch counter spans missed 142 and 48. After a permanent switch at launch 17, both missed 20 of 216 and lost up to 13.31\%.

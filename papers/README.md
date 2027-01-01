@@ -4,6 +4,10 @@ These are public author drafts. The version numbers track this project's revisio
 
 ## Computer Architecture Letters
 
+[Read v9](CAL-v9/IEEE-CAL-v9.pdf) · [LaTeX](CAL-v9/main.tex) · [Overleaf and board downloads](https://github.com/dragonlord1129/Unified-memory-architecture/releases/tag/uma-cal-v9) · [All 52 board settings](../results/cal/v9/CAL_v9.ipynb)
+
+### Earlier versions
+
 **Predicting Shared-SRAM and DMA Performance Crossovers in RISC-V SIMT Accelerators Using CPU Phase Coverage and Output-Buffer Parity**
 
 [Read v8](CAL-v8/IEEE-CAL-v8.pdf) · [Edit LaTeX](CAL-v8/main.tex) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/IEEE-CAL-v8-Overleaf.zip) · [New experiments](../results/cal/v8/) · [Board kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v8-measured/KD240_Control_v8.zip)
