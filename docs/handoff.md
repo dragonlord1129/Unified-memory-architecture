@@ -2,6 +2,10 @@
 
 Start with the [main README](../README.md). The integrated RTL and its firmware live here. The standalone GPU and RISC-V processor repositories have separate histories.
 
+## CAL v10 status
+
+Start with [the reproduction steps](../research/cal/v10/) and [the data](../results/cal/v10/). The dense sweep covers every integer from 9 through 93 in 48 three-phase alternating-priority profiles. It includes the original 432 decisions. The two-run joint pair misplaces eight of 36 switches and the anchored intervals recover all 36. The separate PicoRV32 fixture is simulation only. V10 retains the single physical v9 notebook. No submission has been made.
+
 ## CAL v9 status
 
 [Paper](../papers/CAL-v9/) · [Replay guide](../research/cal/v9/) · [Single executed notebook](../results/cal/v9/CAL_v9.ipynb). The latest rerun matches all 5,376 host records and all 1,560 physical batches. Preserve earlier archives as comparison data.

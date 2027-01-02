@@ -11,7 +11,9 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 
 [CAL v9 manuscript](papers/CAL-v9/IEEE-CAL-v9.pdf) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/IEEE-CAL-v9-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts](papers/)
 
-[Executed PYNQ notebook](results/cal/v9/CAL_v9.ipynb) · [Single-notebook KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/KD240_CAL_v9.zip) · [Measurements](results/cal/v9/) · [Replay guide](research/cal/v9/)
+[Executed PYNQ notebook](results/cal/v9/CAL_v9.ipynb) · [Single-notebook KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/KD240_CAL_v9.zip) · [Board measurements](results/cal/v9/) · [v10 data](results/cal/v10/) · [Replay guide](research/cal/v10/)
+
+Across 4,080 three-phase RTL comparisons, the two-run joint-period line selected the faster design 99.78% of the time but located only 28 of 36 crossovers exactly. Target-matched anchors recovered all 36. The largest loss from a shifted boundary was 0.3271%. The separate PicoRV32 streaming system was tested in RTL simulation.
 
 All 1,560 KD240 batches passed across 52 settings. Matching CPU phase and final buffer reproduced all timings on 1,632 fixed-service RTL decisions. The adjacent line missed 126 choices, including 27 with losses above 5%. Seeded grant stalls caused three matched misses in 102 tests.
 
@@ -33,6 +35,7 @@ At 68 centered-difference launches, DMA won by 25 cycles. Equalizing return-addr
 │   ├── stream/          Independent FIR jobs and DMA overlap
 │   └── cal/             Dependent workloads and kd240/ build tools
 ├── results/cal/         Resident launch evidence
+│   ├── v10/             Crossover intervals, timing and PicoRV32 evidence
 │   ├── v9/              Adjacent baseline and combined KD240 run
 │   ├── v8/              Firmware control, serial CPU, stalls and routed images
 │   ├── v6/              Centered-difference KD240 runs and dual-port RTL tests
@@ -63,7 +66,7 @@ Audit the archived measurements without a board using `python3 research/cal/kd24
 
 ## CPU phases and final buffers
 
-[The phase study](results/cal/v5/) cover 28 conditions across four KD240 images. All 840 batches passed, including 430,080 checked output words. With 22 matrix launches, precise sharing led DMA by four cycles under alternating priority and trailed by 77,810 under CPU priority. [View the executed cells](results/cal/v5/KD240_Results.ipynb) or [reproduce the experiments](research/cal/v5/).
+[The phase study](results/cal/v5/) covers 28 conditions across four KD240 images. All 840 batches passed, including 430,080 checked output words. With 22 matrix launches, precise sharing led DMA by four cycles under alternating priority and trailed by 77,810 under CPU priority. [View the executed cells](results/cal/v5/KD240_Results.ipynb) or [reproduce the experiments](research/cal/v5/).
 
 For periodic CPU demand, measure a whole CPU schedule and compare runs ending in the same output buffer. The timing-only rule reproduced every target time on the two- and three-phase grids. Across the fixed centered-difference grid, the odd pair took 0.788 s versus 7.140 s for direct RTL simulation. These are median host simulation times over five repetitions.
 
