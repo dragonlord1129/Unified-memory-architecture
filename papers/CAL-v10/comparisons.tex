@@ -1,0 +1,100 @@
+\begin{table}[t]
+\caption{Fixed-service RTL decisions. Entries give wrong choices / targets with any inexact time. Columns use different candidate sets.}
+\label{tab:rank}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+ & Pipeline & Serial CPU & PicoRV32\\
+Rule & 1,632 & 816 & 648\\ \midrule
+Adjacent pair & 126 / 1,632 & 116 / 816 & 131 / 648\\
+CPU pair & 3 / 1,200 & 4 / 600 & 6 / 504\\
+Joint pair & 2 / 1,038 & 3 / 518 & 6 / 504\\
+CPU anchors & 0 / 720 & 1 / 360 & 0 / 0\\
+Joint anchors & 0 / 0 & 0 / 0 & 0 / 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Ranking versus timing}
+For the pipelined CPU with $G,P,D$, adjacent calibration misses 126 choices across all six kernels and 72 of 192 policy-specific profiles (Table~\ref{tab:rank}). Loss exceeds 5\% in 27 cases and peaks at 16.90\%. One least-squares line through counts 3 to $L+2$ misses 54. The CPU pair misses three. Each shifted pair $(3,6)$, $(4,7)$ or $(5,8)$ misses two of 864 three-phase choices.
+
+The joint pair misses twice (102 and 57 cycles lost). Yet 1,038 targets have an inexact time, off by up to 3,193 cycles. CPU anchors rank this grid correctly but err by up to 240 cycles. Joint anchors recover every time.
+
+An optional counter sums $C_m(d)$, the cycles between acceptance of launches 2 and $2+d$ within each job, across jobs. Replacing $\Delta_m(d)$ by $C_m(d)$ saves the run at 2 for joint anchors and remains exact here. A one-step estimate extending $T_m(3)$ by $C_m(1)$ per additional launch misses 96 decisions.
+
+\begin{table}[t]
+\caption{Alternating priority, 48 profiles per schedule. Median seconds over five shuffled rounds. Speedup divides median direct time by median method time.}
+\label{tab:wall}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}clrrrr@{}}
+\toprule
+$p$ & Rule & Runs & Seconds & Speedup & Misses\\ \midrule
+2 & Direct &768&13.540&$1.00\times$&--\\
+2 & Joint pair &192&0.699&$19.38\times$&0\\
+2 & Joint anchors &288&1.030&$13.15\times$&0\\ \midrule
+3 & Direct &864&13.635&$1.00\times$&--\\
+3 & CPU pair &192&0.772&$17.67\times$&2\\
+3 & Joint pair &192&0.904&$15.08\times$&2\\
+3 & CPU anchors &384&1.537&$8.87\times$&0\\
+3 & Joint anchors &672&3.153&$4.32\times$&0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Cost of an architecture sweep}
+Six Ryzen 7 6800H workers ran precompiled Verilator 5.020 models. Times include firmware, oracle, startup, simulation, checks, I/O and ranking. We reuse shared runs across DMA speeds. All 17,760 runs matched archived cycles. For $p=3$, both pairs miss the same two choices (Table~\ref{tab:wall}). CPU anchors double CPU-pair cost to remove those misses. Joint anchors add 1.616 s for exact times. For $R=31$ alone, seven-round medians are 1.434 s for counts 2, 7 and 8, 3.111 s for all seven and 1.708 s directly.
+
+\begin{table}[t]
+\caption{Three-phase sweep at every integer from 9 to 93. A hit locates the measured change of winning family exactly.}
+\label{tab:dense}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+ & Wrong choices & Crossover & Extra\\
+Rule & out of 4,080 & hits / 36 & boundaries\\ \midrule
+Adjacent pair &220&2&29\\
+CPU pair &12&26&10\\
+Least squares (2--8) &18&19&17\\
+Joint pair &9&28&8\\
+CPU anchors &7&31&5\\
+Joint anchors &0&36&0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Finding integer crossovers}
+For each anchor $q$, write $R=q+kL$ and $A_m(q)=T_D(q)-T_m(q)$. By~(\ref{eq:rule}), DMA wins strictly when
+\begin{equation}
+ A_m(q)+k\big[\Delta_D(L)-\Delta_m(L)\big]<0,\quad m\in\{G,P\}.
+ \label{eq:interval}
+\end{equation}
+Each inequality gives an upper or lower bound on integer $k$, or admits all or no values for zero slope. Intersect both bounds with the target range, then interleave the $L$ residue classes. This allows the fastest shared design to change and requires no monotonicity across classes.
+
+We filled 76 skipped counts per three-phase profile under alternating priority using unchanged calibration. The 7,296 runs add 3,648 choices to the original 432. A switch at $R$ changes the winning family from $R-1$. There were 36 profiles with one switch, 12 with none and no ties.
+
+The joint pair ranked 4,071 cases correctly but shifted seven boundaries by one launch and one by two (Table~\ref{tab:dense}). Loss never exceeded 0.33\%. CPU anchors missed seven new choices despite perfect ranking at the original counts. Using identical counts 2--8, least squares located 19 crossings exactly and joint anchors recovered all 36 via~(\ref{eq:interval}). For matrix at spacings 4/2, DMA first wins at 15 launches by 96 cycles. The joint pair predicts a 327-cycle sharing win there and switches at 17.
+
+\subsection{Transfer to other RTL systems}
+With identical firmware and alternating priority, a nonpipelined CPU reversed 93 of 816 $P$ versus $D$ choices. At five matrix launches with SRAM/DMA spacings 4/7, the joint pair $(2,4)$ predicts a 376-cycle DMA win. Anchoring at 3 adds $-1,398$ cycles to $P$ and $+10$ to $D$ by~(\ref{eq:offset}). This gives the measured 48,997 cycles for $P$ and 50,029 for $D$, avoiding a 2.11\% loss. CPU anchors still miss one three-phase choice by 13 cycles.
+
+A separate PicoRV32~\cite{pico} system uses a scalar three-tap filter and new firmware. One CPU-first port serves 512 words or DMA links two 256-word memories. We vary length (32, 64, 96), reads per work unit (2, 4, 8), DMA spacing (1, 3), blocking or polling completion and work sequence $(1,3,2,4)$ or $(2,1,4,3,5)$. All 1,944 runs check sums, copies and outputs. Across nine targets (14--81 launches), both designs win within 60 of 72 profiles. Return setup is buffer-independent. CPU anchors suffice (Table~\ref{tab:rank}).
+
+\section{Isolating the Final Buffer Effect}
+\subsection{How a terminal cost moves the crossover}
+With fixed CPU work, suppose $T(R)=a+cR+e(R\bmod 2)$. The adjacent slope is $c+e$, giving error $(R-2)e$ at even $R$. If startup is compatible, the odd pair $(1,3)$ gives slope $c$ and leaves only $e$ at even targets. Adding the even anchor $T(2)$ removes that residual.
+
+At fixed parity and shared winner, approximate the gap by a line of slope $b$ with root $R^*$. Perturbing the slope by $\delta$ at fixed point $r_0$ shifts the continuous root by
+\begin{equation}
+ \widehat R^*-R^*=\frac{\delta(r_0-R^*)}{b+\delta},\quad b(b+\delta)\ne0.
+\end{equation}
+A small slope error can therefore change an integer decision far from calibration.
+
+\subsection{Held-out kernel and targeted near ties}
+A shuffle test suggested the odd pair. We \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/2ba695e0abb0e706d8e9b62266f7f67871463bf1/results/cal/v5/odd}{\underline{froze six predictors}} before long runs of centered difference, $y_i=x_i+2w_i(x_{i+16}-x_{i-16})+w_i$ modulo $2^{16}$ with circular indexing. Four jobs span three lengths (80, 128, 160 words), three checksum sizes (2, 6, 10 blocks) and six service settings under alternating priority. At $R=5,8,11,16,23,32,40$, both adjacent and odd rank all 378 fixed cases correctly. Their mean absolute gap errors are 53.38 and 1.81 cycles. The odd pair used 216 simulations versus 756 directly, taking 0.788 s versus 7.140 s ($9.06\times$, separate five-round medians).
+
+We \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/0fad378850482ee6f2595fba903cfc4f21a60e31/results/cal/v5/odd/near}{\underline{froze a second test}} on unused counts from 4 to 95, pooling the nearest gaps of either sign and ties for each line predicting both signs. Among 75 targets in 34 profiles, adjacent misses seven and odd none. These misses cost 495 cycles combined, each below 0.099\%. This selected sample tests sensitivity near ties.
+
+At 80 words, job three loads DMA return byte address 1,920 in one instruction or 2,560 in two. We padded shorter sequences with a no-op, preserving addresses and data. Before padding, pairs $(1,2)$ and $(2,3)$ miss six and seven choices, while $(1,3)$ and $(2,4)$ miss none. After padding all four reproduce all 75 gaps exactly. This control isolates return-address setup.

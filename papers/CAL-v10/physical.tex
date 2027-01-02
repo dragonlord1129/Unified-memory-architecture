@@ -1,0 +1,66 @@
+\begin{figure}[t]
+\centering\includegraphics[width=.99\columnwidth]{figures/gaps.pdf}
+\caption{KD240 centered difference. Left, the original adjacent line crosses one launch late. Right, predicted minus measured gap before and after padding.}
+\label{fig:gaps}
+\end{figure}
+\section{Limits of a Short Check}
+\begin{table}[t]
+\caption{One extra check per design. Only later targets in passing profiles enter the last two columns.}
+\label{tab:probe}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+ & Profiles & Targets & Wrong\\
+Test & passing & retained & choices\\ \midrule
+Fixed, original &192/192&1,440/1,440&0\\
+Every fifth grant &3/12&23/90&0\\
+Burst stalls &1/12&7/90&0\\
+Seeded stalls &0/12&0/90&--\\
+Periodic filters &72/72&648/648&0\\
+Irregular filters &120/288&1,080/2,592&56\\
+Switch at 17 &24/24&216/216&20\\
+\bottomrule
+\end{tabular*}
+\end{table}
+At spacings 4/2 on the pipelined CPU, each port maintains separate grant state. Adding one cycle every fifth grant, on the final four of 16 grants, or when the low two bits of a seeded 16-bit shift register advancing on grants were zero raised maximum joint-anchor errors to 992, 1,350 and 2,374 cycles. Only seeded stalls caused ranking misses (3/102 $P$ versus $D$ decisions, worst loss 1.11\%).
+
+Retrospectively we flagged a profile if any design had $T_m(L+3)\ne T_m(3)+\Delta_m(L)$. Table~\ref{tab:probe} excludes this point. All 192 original policy profiles passed with exact times on 1,440 later targets. Seeded stalls flagged all 12 profiles, leaving no coverage. With a stall every fifth grant, three profiles passed yet 14 of their 23 later predictions had timing errors.
+
+Vertical sharpening and sparse filtering on a four-bit image crop~\cite{face} expose another failure. The CPU checksums bands of a separate copy. For periodic bands we use their schedule period. For irregular or changing demand we test a two-launch span. On seeded irregular schedules 56 misses survive the check. All 24 profiles with constant demand through launch 16 passed at $R=5$. After a permanent change at 17, 20 of 120 subsequent choices were wrong (worst loss 13.31\%). A passing check cannot establish future stationarity.
+
+\section{KD240 Measurements}
+\begin{table}[t]
+\caption{Batch cycles at spacings 4/7. Precise sharing wins under alternating priority and DMA wins under CPU priority in every row.}
+\label{tab:hw}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Alternating} & \multicolumn{2}{c}{CPU first} & Split\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Workload ($R$) & $G$ & $P$ & $G$ & $P$ & $D$\\\midrule
+Matrix (13)&124,939&114,771&167,217&159,671&117,843\\
+Matrix (22)&213,245&194,655&285,559&272,469&194,659\\
+Sharpen, periodic (13)&26,981&25,431&37,475&36,117&31,464\\
+Sharpen, irregular (23)&45,427&44,173&59,011&57,555&49,206\\
+\bottomrule
+\end{tabular*}
+\end{table}
+Vivado 2025.2 routed ten pipelined SIMT images at 100 MHz with minimum setup and hold slacks of 0.532 and 0.010 ns. On PYNQ 3.0.1 at 99.999 MHz, 52 settings passed 30 shuffled rounds (1,560 batches, 660,480 words). All marker times matched RTL. They exclude host I/O. Repeats test consistency. The serial CPU, PicoRV32 and stall variants were simulated only.
+
+At 22 matrix launches (Table~\ref{tab:hw}), CPU priority removes 38,148 CPU wait cycles in $P$ but increases accelerator waits from 2,024 to 84,810. A four-cycle sharing win becomes a 77,810-cycle DMA win.
+
+At spacings 4/2, four 128-word FIR jobs alternate four and nine checksum blocks. At $R=13$, the one-step counter predicts $T_D-T_P=-1,975$. The two-phase counter predicts 36,279 cycles for $P$ and 36,904 for $D$, matching the board. An earlier paired build added 123 LUTs and 146 registers for the counter.
+
+At 68 centered-difference launches (80 words, two blocks, 4/2), padding keeps $P$ at 71,255 cycles and raises $D$ from 71,230 to 71,231. The adjacent prediction for $T_D-T_P$ moves from $+41$ to $-24$ cycles (Fig.~\ref{fig:gaps}), eliminating a 66-cycle error.
+
+\section{Conclusion}
+Screen periodic resident workloads with two runs spanning the CPU schedule and ending in the same buffer. When state repeats, match target phases and buffers to locate crossovers. Recalibrate after arbitration changes. Measure directly under unpredictable demand or service. Cache coherence, external DRAM and dynamic scheduling remain untested.
+
+{\raggedright\noindent\emph{Artifacts.} \href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/b15e317ab75d441ea7e0db5ec338ae1abec8490c/research/cal/v10}{\underline{RTL and replay scripts}},
+\href{https://github.com/dragonlord1129/Unified-memory-architecture/tree/b15e317ab75d441ea7e0db5ec338ae1abec8490c/results/cal/v10}{\underline{data}} and
+\href{https://github.com/dragonlord1129/Unified-memory-architecture/releases/tag/uma-cal-v9}{\underline{KD240 notebook kit}}.\par}
+
+\section*{Acknowledgments}
+OpenAI Codex helped draft the abstract and Sections 1--7, generate tables and figures from logs, and implement and check RTL and analysis code.

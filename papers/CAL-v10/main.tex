@@ -1,0 +1,82 @@
+\documentclass[10pt,journal,compsoc,letterpaper]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Predicting Shared-SRAM and DMA Performance Crossovers in RISC-V--Based SIMT Accelerator Systems Using CPU Phase Coverage and Output-Buffer Parity}}
+\input{authors}
+\hyphenation{ar-bi-tra-tion ac-cel-er-a-tor cal-i-bra-tion}
+\begin{document}
+\title{Predicting Shared-SRAM and DMA Performance Crossovers in RISC-V--Based SIMT Accelerator Systems Using CPU Phase Coverage and Output-Buffer Parity}
+\markboth{IEEE Computer Architecture Letters, Manuscript Draft}{Jha et al.: Predicting the Shared SRAM and DMA Performance Crossover}
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Accurate design rankings can conceal misplaced performance crossovers. Across 4,080 register-transfer level (RTL) comparisons of shared SRAM and private memory with direct memory access (DMA), a two-point line selected the faster design in 99.78\% of cases. Its calibration runs span the CPU schedule and end in the same buffer. It located 28 of 36 crossovers exactly, with losses below 0.33\% on wrong choices. Anchoring the same slope at the target CPU phase and output buffer recovered all 36 under fixed service. On a Kria KD240, missing a CPU phase hid a 625-cycle sharing advantage. Equalizing DMA address setup removed a 66-cycle prediction error while changing execution by one cycle. Grant stalls and changing demand can defeat extrapolation.
+\end{abstract}
+\begin{IEEEkeywords}
+Accelerator memory, SRAM arbitration, DMA, FPGA, performance prediction.
+\end{IEEEkeywords}}
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\raggedbottom
+\section{Introduction}
+\IEEEPARstart{H}{ow} many dependent launches justify copying a resident array into private SRAM? On our Kria KD240, a CPU alternates short and long checksums while an accelerator filters the array. Repeating one observed launch interval predicts a 1,975-cycle DMA win at 13 launches. Shared SRAM wins by 625 cycles.
+
+Architects exploring many reuse counts can save simulation time by extrapolating from short batches. One risk is sampling only the short CPU phase. Another is treating the cost of returning the final buffer as a recurring charge. We show why accurate rankings can hide shifted crossovers, derive integer ranges where DMA wins and isolate the terminal effect by changing only DMA address setup.
+
+Interface design~\cite{shao} and DMA tiling~\cite{dory} affect data movement. LogCA~\cite{logca} models break-even data size for offloading. SimPoint~\cite{simpoint} samples program regions, Photon~\cite{photon} samples GPU execution and STEM+ROOT~\cite{stem} groups kernel invocations. We vary launch count at fixed size and ask when sampling preserves the sign of a finite-batch time difference.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.99\columnwidth]{figures/architecture.pdf}
+\caption{The CPU launches work and checks status. Each job starts in A. The private design returns only the final output by DMA.}
+\label{fig:arch}
+\end{figure}
+\section{Choosing a Memory Organization}
+A five-stage RV32I-subset CPU drives a four-warp, 16-lane single-instruction, multiple-thread accelerator (Fig.~\ref{fig:arch}). We match data capacity (16\,KiB of 32-bit words). Area and power are unconstrained. Global sharing ($G$) grants one request at a time across 16 single-port banks. Precise sharing ($P$) allows concurrent CPU and accelerator accesses to disjoint banks. Under alternating priority, a single grant gives the other requester priority next. Under CPU priority, the CPU wins every conflict. The private design ($D$) has separate 8\,KiB CPU and device SRAMs and a fixed DMA engine.
+
+A batch contains $J$ independent jobs. Each job swaps input and output buffers across $R$ dependent launches. DMA uploads data and coefficients once and returns the result once per job. A second device slot permits overlap with other jobs. For design $m$, the cycles $T_m(R)$ between two firmware stores (markers) include CPU work, polling and transfers. We define
+\begin{equation}
+ g(R)=T_D(R)-\min\{T_G(R),T_P(R)\}.
+ \label{eq:gap}
+\end{equation}
+Positive gaps favor sharing. A miss selects a design slower than the measured minimum. Predicted ties favor $G$, then $P$, then $D$. Loss is excess cycles divided by that minimum.
+
+\begin{figure}[t]
+\centering\includegraphics[width=.96\columnwidth]{figures/reversals.pdf}
+\caption{RTL gap as a percentage of DMA time. Triangles mark strict sign reversals in 816 policy comparisons. The diagonal marks equal gaps. Points can coincide.}
+\label{fig:reversals}
+\end{figure}
+
+\subsection{Why recalibrate after an arbiter change?}
+We simulate affine, quadratic, stencil, four-tap FIR, mixed and matrix updates in Verilator. Before polling, the CPU checks blocks of 16 reads. Each job restarts a sequence of $b,2b+1$ or $b,2b+1,3b+2$ blocks per launch. SRAM grants are spaced by at least 2, 3, 4 or 6 cycles and DMA reads by 2 or 7 cycles.
+
+A profile fixes kernel, size, job count, CPU schedule and service settings. Six kernels and eight settings give 48 profiles per schedule. Sizes and checksum lengths can differ across schedules. Two phases use eight targets spanning 5--94 launches, three phases nine spanning 9--93. Each policy uses 2,688 simulations including calibration. We check intermediate outputs, CPU readback, transfer volumes and buffer exclusion.
+
+Switching to CPU priority reverses 119 of 816 decisions (Fig.~\ref{fig:reversals}), 108 toward DMA. Retaining the old family costs a median 14.31\% among reversals, allowing the faster shared design within that family. This measures policy transfer alone. We calibrate each policy separately below.
+
+\section{Separating Slope from Endpoint Cost}
+\subsection{Two runs for screening}
+A CPU phase is a position in the repeating work schedule of period $p$. Each launch also switches buffers. The shortest span restoring both labels is $L=\mathrm{lcm}(p,2)$. We allow two launches for startup. With span $d$ and a measured time (anchor) at $q$, the estimate is
+\begin{align}
+ \Delta_m(d)&=T_m(2+d)-T_m(2),\label{eq:delta}\\
+ \widehat T_m(R)&=T_m(q)+\frac{R-q}{d}\Delta_m(d).\label{eq:rule}
+\end{align}
+A two-run line fixes $q=2$. The adjacent, CPU-period and joint-period pairs use $d=1,p,L$, respectively. For odd $p$, the CPU pair covers every phase but ends in opposite buffers. The joint pair restores both labels.
+
+\subsection{When extra anchors matter}
+For CPU or joint anchors use $d=p$ or $L$, respectively. Set $q=3+((R-3)\bmod d)$ to match the target residue. For $R\ge d+2$, one target needs only the distinct counts in $\{2,q,2+d\}$. A full sweep can use all $d+1$ counts from 2 through $2+d$. With $p=3$, joint anchors predict $T_m(7)+4\Delta_m(6)$ at $R=31$.
+
+Dataflow analysis detects recurrence of explicit states~\cite{sdf}. Our labels are proxies. At a launch boundary, timing can also depend on arbiter priority, outstanding transfers, polling and port cooldowns. If inserting $L$ launches per job restores timing-equivalent state and adds the same $\Delta_m(L)$ at every phase after startup, repeated insertion gives~(\ref{eq:rule}) for joint anchors. Matching labels alone offers no guarantee.
+
+To see what the extra run buys, subtract the pair prediction from the anchored prediction at the same span. The correction is
+\begin{equation}
+ h_m(q)=T_m(q)-T_m(2)-\frac{q-2}{d}\Delta_m(d).
+ \label{eq:offset}
+\end{equation}
+For two designs, a common offset cancels. A predicted lead of $i$ over $j$ reverses if $h_i(q)-h_j(q)$ exceeds that lead. Thus a large absolute timing error may leave the winner unchanged, while a small differential error can move a crossover.
+
+\input{comparisons}
+\input{physical}
+\input{references}
+\end{document}

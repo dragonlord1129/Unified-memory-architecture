@@ -9,7 +9,7 @@ For the complete optical demo, the KD240 ARM processor running NumPy is faster t
 
 ## Papers and hardware downloads
 
-[CAL v9 manuscript](papers/CAL-v9/IEEE-CAL-v9.pdf) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/IEEE-CAL-v9-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts](papers/)
+[CAL v10 manuscript](papers/CAL-v10/IEEE-CAL-v10.pdf) · [LaTeX folder](papers/CAL-v10/) · [Overleaf ZIP](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v10/IEEE-CAL-v10-Overleaf.zip) · [ESL manuscript](papers/ESL/IEEE-ESL.pdf) · [All drafts](papers/)
 
 [Executed PYNQ notebook](results/cal/v9/CAL_v9.ipynb) · [Single-notebook KD240 kit](https://github.com/dragonlord1129/Unified-memory-architecture/releases/download/uma-cal-v9/KD240_CAL_v9.zip) · [Board measurements](results/cal/v9/) · [v10 data](results/cal/v10/) · [Replay guide](research/cal/v10/)
 
