@@ -25,7 +25,7 @@ jobs:
           bash research/cal/v8/replay.sh
           python3 -B research/cal/v9/verify.py
           python3 -B research/cal/v9/board_audit.py
-          for study in pairs wall diagnostic pico/score dense intervals check_claims; do
+          for study in pairs wall diagnostic pico/score dense intervals check_claims equal_budget; do
             python3 -B research/cal/v10/$study.py
           done
           for spacing in '' --extra; do

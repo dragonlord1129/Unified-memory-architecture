@@ -19,3 +19,7 @@ See [measurements](../../../results/cal/v10/), [original arbitration data](../..
 ## Integer crossover test
 
 Run `python3 -B research/cal/v10/intervals.py` to verify Eq. (5). For each residue, a strict inequality a + kb < 0 yields k ≤ floor((-a-1)/b) for positive b, k ≥ floor(a/(-b))+1 for negative b, and either every k or no k for b = 0. Intersect the two candidate bounds with the requested range. The script constructs all intervals before loading new comparison data. It checks signed integer rounding and compares each predicted winner to the RTL records.
+
+## Same calibration budget
+
+The retrospective control in equal_budget.py fits an ordinary least-squares line to counts 2 through 8 separately for each of G, P and D. This uses exactly the same seven calibration records per design as the joint anchors. It scores all 4,080 choices without using target measurements to fit the lines. Predictions are scaled by 28 for exact integer comparisons. This differs from the legacy least-squares fit on 3 through L+2. Run python3 -B research/cal/v10/equal_budget.py to replay the additional comparison.

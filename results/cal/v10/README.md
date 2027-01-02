@@ -13,3 +13,5 @@
 | [KD240 results](../v9/) | Archived 52 settings, 30 rounds each. No new board design in v10. |
 
 A two-point line estimates recurring cost. Anchor correction adds the phase-specific offset. For the five-launch serial matrix case, the P and D offsets are −1,398 and +10 cycles, respectively. Their difference moves the predicted gap from −376 to +1,032 cycles. CPU-phase anchors alone match the separate streaming system, whose copy setup is independent of buffer choice.
+
+[Same-budget OLS control](equal_budget.csv) uses all seven calibration counts in the dense three-phase study. A single fitted line per design misranks 18 choices and locates 19 of 36 switches exactly. This retrospective comparison holds the simulation inputs fixed.
